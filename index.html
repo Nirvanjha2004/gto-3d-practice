@@ -53,7 +53,7 @@ header nav button.cur{background:var(--acc);color:#2a2100;border-color:var(--acc
 #warn b{display:block;font-size:16px;margin-bottom:4px}#warn div{margin-top:4px}#warn span{font-size:13px;opacity:.85}
 #load{position:absolute;inset:0;display:grid;place-items:center;font:600 20px Barlow;color:#34421f}
 .tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--ol2);margin-right:6px}
-.tag.CT{background:#f8e3a0;color:#3d3000}.tag.HGT{background:#cfe3f5;color:#0f2d47}.tag.PGT{background:#dfe7c9;color:#25300f}
+.tag.CT{background:#f8e3a0;color:#3d3000}.tag.HGT{background:#cfe3f5;color:#0f2d47}.tag.PGT{background:#dfe7c9;color:#25300f}.tag.FGT{background:#f3d3c9;color:#4a1a0d}#fuBox .fuq{font:700 17px Barlow;margin:4px 0}#fuBox textarea{width:100%;box-sizing:border-box;margin:6px 0}#fuBox .src{padding:1px 6px;border-radius:6px;background:#e6efd6;color:#25300f}#fuBox .src.PV{background:#f5e6c8;color:#4a3300}#fuBox.ping{animation:ping 1.2s 2}@keyframes ping{50%{box-shadow:0 0 0 4px #f2c230}}#twistBar{border-color:#d6a21e;background:#fff7dc}
 .sw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid #555;vertical-align:-2px;margin-right:5px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -147,10 +147,12 @@ section.g{padding-top:16px}
    <p id="brief"></p>
    <div id="mat"></div>
    <div class="box"><b>Objects</b> <span class="mut" style="font-size:14px">(click, or press Tab)</span><div id="objs"></div></div>
+   <div id="twistBar" class="box" hidden></div>
    <div class="box"><b>Rule check</b><div id="judge"></div><div id="goal" class="mut" style="margin-top:4px"></div></div>
+   <div class="box" id="fuBox"><b>GTO asks</b> <span class="mut">follow-up twists, as at the board</span><div id="fu"></div></div>
    <div class="box">
     <div class="row" style="justify-content:space-between"><div class="timer" id="tm">10:00</div>
-    <div class="row"><select id="tSel" aria-label="Time limit"><option value="2">2 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="40">40 min</option></select><button id="tGo" class="pri">Start</button><button id="tRe">Reset</button></div></div>
+    <div class="row"><select id="tSel" aria-label="Time limit"><option value="2">2 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="40">40 min</option></select><button id="tGo" class="pri">Start</button><button id="tRe">Reset</button></div></div>
    </div>
    <div class="row"><button id="hintB">Hint</button><button id="solB2" class="acc">▶ Show full solution</button></div>
    <p id="hint"></p>
@@ -332,6 +334,41 @@ ${W('drum-hop','the last man and the material coming across')} ${W('load-up','ha
 <li>If an idea fails twice, switch to another one. Freezing is worse than a failed attempt.</li>
 <li>Thank your helpers. Pick different helpers in different tasks if you can.</li></ul>
 ${W('cantilever','a command task solution')}`},
+{t:'When the GTO changes the task',b:()=>`
+<p class="lead">Once you have solved a task, or are about to, the GTO often takes something away or changes a rule and watches what you do next. This is not a trick. It is a second, harder test of whether you understood <i>why</i> your first solution worked.</p>
+<h3>What GTOs actually do</h3>
+<div class="grid">
+<div class="card"><b>Take material away</b><p>"I'm taking your plank, here's another rope. How will you change the plan?" Reported first-hand at 34 SSB Allahabad.</p></div>
+<div class="card"><b>Remove a structure</b><p>"What if the structure you put your plank on wasn't there?" Reported at AFSB Gandhinagar, and filmed as "this structure got destroyed".</p></div>
+<div class="card"><b>Repaint something</b><p>"The rotating bar has become red." "The rear goalpost is now blue." Seen in every filmed command task.</p></div>
+<div class="card"><b>Ask for another way</b><p>"Complete it by all three ways." "Give me three solutions from the same structure." Reported first-hand.</p></div>
+<div class="card"><b>Take a person out</b><p>"One of your helpers has been neutralised." "You are injured now."</p></div>
+<div class="card"><b>Squeeze the time</b><p>"Two minutes of your task time are over." Sometimes the opposite: five minutes of grace.</p></div>
+<div class="card"><b>Give a gift</b><p>"A miracle: your balli is now longer." This tests whether you re-think or carry on out of habit.</p></div>
+<div class="card"><b>Ask about the process</b><p>"Do you need to tie that?" "Has any rule been broken?" "Whose responsibility is the task?"</p></div>
+</div>
+<h3>The answer, every time</h3>
+<ol><li><b>"Right sir."</b> Accept it. Never argue or ask why.</li>
+<li><b>Pause only briefly.</b> About 20 seconds of freezing reads as slow decision-making.</li>
+<li><b>Ask what the lost thing was doing.</b> Every item in a solution has one job: <i>support</i>, <i>pivot</i>, <i>counterweight</i> or <i>tie-off</i>.</li>
+<li><b>Give that job to something else</b> that is still legal (see the swaps below).</li>
+<li><b>Say the new plan out loud and re-brief your helpers</b>, then do it with your own hands.</li></ol>
+<h3>Quick swaps</h3>
+<ul><li><b>Support gone:</b> rope tied to a white structure as a sling or anchor, or a counterweighted cantilever from the last support.</li>
+<li><b>Rope gone:</b> men become the counterweight, standing on the tail of the piece.</li>
+<li><b>Contact point repainted:</b> move the bearing to the nearest white part, such as a weld lug, a brace or the lower half of a pole.</li>
+<li><b>Person gone:</b> the commander takes the heavy job; the load moves in shorter passes.</li>
+<li><b>"Another way":</b> change which piece does the key job (plank, balli or rope), or change the route.</li>
+<li><b>Rope slipping:</b> a loop over parallel poles slides. Take a round turn and tie a clove hitch, or move the loop onto a tapering pole.</li></ul>
+<h3>Penalties</h3>
+<p>If a rule is broken, you go back to where you were before the foul. Call your own foul before the GTO does: it is rated well. After the task, put the material back and thank your helpers.</p>
+<p><b>Practise it:</b> every task on the ground now has a <b>GTO asks</b> box. Solve the task or watch its solution and the GTO asks follow-ups, with a 20-second clock. Many can be tried in 3D with the twist applied.</p>
+${W('rod-cross','a command task where the GTO repaints things')} ${W('red-goal','a command task where a helper is neutralised')}
+<h3>Check yourself</h3>${quizHTML(QZ.g=[
+Q('The GTO says "your rope is gone". The rope was anchoring your cantilevered plank. Best fix?',['Give up on the cantilever','Put a man on the plank tail as counterweight','Tie the plank to the balli'],1,'The rope was a counterweight or tie-off, and a man can do that job. Tying wood to wood breaks the rigidity rule.'),
+Q('Your plank rested on a drum that is now blue. What do you do?',['Keep the plank there: blue is fine','Move the bearing to a white part, or support it another way','Argue that the colour was white'],1,'Blue (or yellow at AFSB) takes the body only. Move the bearing to white.'),
+Q('The GTO asks "give me another solution". Which counts?',['The same plan, done faster','Swapping which piece does the key job, or a different route','Asking a helper for ideas'],1,'A new solution changes what does the key job, or the route. In a command task you decide; helpers do not suggest ideas.')],'g')}`},
+
 {t:'Test yourself',b:()=>`<p class="lead">Ten questions on what you've learnt. Your best score is saved on this device.</p>${quizHTML(QZ.f=[
 Q('You see a 9 ft gap, an 8 ft plank, no balli, nothing in the middle, and a pole on the far side. Best idea?',['Jump it','Cantilever the plank, then tie its tip to the pole','Rest the plank on the ground in the middle'],1,'Overhang about 5 ft, jump the last 4 ft, then anchor the tip with rope for the others.'),
 Q('The landing bench is 6 ft higher and 5 ft away. Can an 8 ft plank make the ramp?',['Yes, √(25+36) ≈ 7.8 ft','No'],0,'√(5² + 6²) ≈ 7.8 ft, which just fits an 8 ft plank.'),
@@ -447,7 +484,71 @@ SC:[
  it:[['start',5],['ob',5,10],['table',10,4,6,'w',4],['post',13.4,9,'w'],['dim',5,10,'5 ft']],
  sol:[['balli',5,0,10.2,6,1,99,-0.6],['plank',5.3,0,10.5,6,2,99,0.6],['man',11,6,3],['rope',13.5,8.5,8.2,4.2,4],['load',8,3.9,4]],
  steps:['Lift the balli and lean it from the start line to the platform edge as a ramp (7.9 ft).','Lay the plank beside it to make a wider ramp. Side by side, not tied.','First man climbs up and ties the rope round the pole on top.','Tie the load to the other end. The man on top hauls while a helper pushes it up the ramp.','Helpers climb the ramp; last man pulls the material up.'],
- hint:'Heavy load plus height means slope plus rope. Is there something on top to tie to?',lesson:'Haul the load with rope from an anchor; let the ramp take the weight.',tech:['Ramp','Load haul']}
+ hint:'Heavy load plus height means slope plus rope. Is there something on top to tie to?',lesson:'Haul the load with rope from an anchor; let the ramp take the weight.',tech:['Ramp','Load haul']},
+{id:'rod-cross',t:'Rotating rod and crosses',ty:'CT',lv:'Medium',src:'Layout seen in a filmed command task (LWS SSB Interview). Sizes estimated from footage.',brief:'Command task. Four white pipe frames in a row: H-frame A, a cross B with a rotating rod, H-frame C and frame D. Their pads are blue, so material may rest only on the white pipe. Every gap is just over 4 ft.',
+ mat:{plank:6.5,balli:9,rope:18},load:1,goal:{x:26.5},
+ it:[['ob',2,26.5],['start',2],['hframe',6,3,'w',4.5,{pad:'b'}],['hframe',11.5,3,'w',4.5,{style:'x',rod:'w',pad:'b'}],['hframe',17,3,'w',4.5,{pad:'b'}],['table',21.5,1.5,3,'w',2.4],['finish',26.5],['dim',2,5.85,'4 ft'],['dim',6.15,11.35,'5.2 ft'],['dim',11.65,16.85,'5.2 ft'],['dim',17.15,21.5,'4.3 ft'],['dim',23,26.5,'3.5 ft']],
+ sol:[['plank',0.6,0,6.3,3.12,1,1],['balli',5.4,3.12,14.4,3.12,2,2,-0.6],['plank',11.2,3.12,17.7,3.12,2,99,0.6],['balli',16.6,3.12,25.6,3.12,3,99,-0.6],['man',6,3.12,1,1],['man',11.5,3.12,2,2],['man',17,3.12,3,3],['load',22,3,4]],
+ steps:['Lean the plank from the start line up onto crossbar A (5.2 ft slope). Commander goes up first.','Lay the balli from A across to the cross B, on one side of the bar.','Everyone gets onto A and the balli, then the plank is drawn up and laid from B to C on the other side.','Tie the rope from B\'s rotating rod to C\'s upright as a hand line.','Pass the load forward. Draw the balli forward and lay it from C to D.','Jump the 3.5 ft down from D. The last man brings the plank and rope.'],
+ hint:'Four frames and two pieces: leapfrog. The pads are blue, so the wood must always rest on pipe.',lesson:'Leapfrog on crossbars: keep one piece under the group while the other moves forward, and keep both off blue.',tech:['Leapfrog','Colour check','Hand line'],
+ fu:[{q:'"The rotating rod has become red." Your hand line was tied to it. What now?',a:'Untie the rope from the rod and re-tie it to the white arm of cross B, or drop the hand line: the plank resting on B and C does the real work. Tell both helpers what changed before moving.',s:'S',src:'Said by the GTO on this layout in filmed footage (LWS command task).'},
+  {q:'"The entire cross B is now red." How do you get from A to C?',a:'A to C is about 11 ft, longer than the 9 ft balli. Push the balli out from A as a cantilever: about 2–3 ft of tail on A, a helper standing on the tail as counterweight, and the tail tied to A\'s white upright with the rope. Walk out and lay the plank from the balli tip onto C\'s crossbar. Re-brief both helpers before anyone moves.',s:'S',src:'Said by the GTO on this layout in filmed footage.',mod:{it:{3:['hframe',11.5,3,'r',4.5,{style:'x',rod:'r',pad:'b'}]}}},
+  {q:'"Your rope is misbehaving. You have no rope."',a:'Here the rope was only a hand line, so the plan still works: the plank and balli leapfrog on the white crossbars. If you had used it as an anchor, a man on the tail of the piece takes its place as counterweight.',s:'S',src:'Said by the GTO on this layout in filmed footage.',mod:{mat:{rope:0}}}]},
+{id:'red-goal',t:'L-frame and red-centre goalpost',ty:'CT',lv:'Medium',src:'Layout seen in a filmed command task (LWS SSB Interview, CT-2). Sizes estimated.',brief:'Command task. A white L-frame whose front edge is blue, then a goalpost with a red centre on its crossbar and weld lugs on both uprights at 3.5 ft. Finish is 3 ft past the goalpost.',
+ mat:{plank:7,balli:9,rope:18},load:1,goal:{x:17.5},
+ it:[['ob',2,17.5],['start',2],['table',5,4.5,3,'w',4,{capF:'b'}],['hframe',14.5,6.5,'w',6,{mid:'r',midW:2.2,lugs:3.5}],['finish',17.5],['dim',2,5,'3 ft'],['dim',9.5,14.1,'4.6 ft'],['dim',14.5,17.5,'3 ft']],
+ sol:[['plank',7.5,3,14.4,3.94,1],['man',6,3,1,1],['man',14.1,3.94,2,2],['load',18.6,0,3]],
+ steps:['Jump the 3 ft onto the L-frame; helpers hand up the balli and plank.','Push the balli out and lay it across both weld lugs, parallel to the crossbar. It becomes a pivot at 3.5 ft.','Lay the plank from the white rear of the L-frame onto the balli, passing above the blue edge without touching it.','Sit and walk along the plank (no jumping on a slope), step onto the balli and down to the finish.','Pass the load along. The last man hands the plank down, then the balli is lifted off the lugs.'],
+ hint:'The crossbar is too high and partly red, but the uprights have lugs. What could rest across them?',lesson:'Make your own support: a piece laid across two white points (here the weld lugs) becomes a pivot for the other piece.',tech:['Pivot','Colour check','Bridge'],
+ fu:[{q:'"Do you need to tie the balli there? Would you like to waste your time?"',a:'Answer in one line and act. If the lugs hold it: "No sir, the lugs stop it sliding", and carry on. If it can roll: "It may roll, sir, I\'ll take ten seconds to tie it", and tie it fast. Don\'t argue or over-explain.',s:'S',src:'Asked by the GTO on this layout in filmed footage.'},
+  {q:'"One of your helpers has been neutralised. Step out." You have one helper now.',a:'Re-brief the remaining helper at once. Take the heavy job yourself: you push the balli out and hold the plank. Cross first so you can receive the load in shorter passes.',s:'S',src:'Said by the GTO on this layout in filmed footage.',mod:{men:2}},
+  {q:'"A miracle: your balli is now 12 ft long." Does your plan change?',a:'Re-assess instead of carrying on out of habit. A 12 ft balli can reach from the white rear of the L-frame past the goalpost almost to the finish, so it can be a direct bridge. Check it passes over the blue edge and clear of the red centre.',s:'S',src:'Said by the GTO on this layout in filmed footage.',mod:{mat:{balli:12}}}]},
+{id:'tyre',t:'Hanging-tyre see-saw',ty:'PGT',lv:'Hard',src:'Obstacle 4 of a filmed PGT (Cavalier, presented by an ex-GTO). Sizes estimated.',brief:'A flush white tile, then 8 ft of open ground to a goalpost with a blue top bar and a tyre hanging from it, then a short white post. The tall pole with the red band beside the lane must not be touched. Load must never touch the ground.',
+ mat:{plank:6.5,balli:9,rope:18},load:1,goal:{x:23.9},
+ it:[['ob',2,23.9],['start',2],['pad',5.5,2,'w'],['hframe',15.5,5,'w',6,{bar:'b',tyre:1}],['post',19.5,2.5,'w',0.9],['post',11.5,8,'w',0.4,{z:-4.6,band:'r'}],['finish',23.9],['dim',2,5.5,'3.5 ft'],['dim',7.5,14.7,'7.2 ft'],['dim',16.3,19.5,'3.2 ft'],['dim',20.4,23.9,'3.5 ft']],
+ sol:[['balli',6.45,0.25,15.38,1.35,1],['plank',13.9,1.61,20.3,2.5,2],['man',6.4,0.25,1,1],['man',14.9,1.6,2,2],['load',24.5,0,3]],
+ steps:['Jump the 3.5 ft onto the tile.','Lay the balli on the tile end and push its tip through the centre of the tyre, so the tyre carries it.','Hold the butt down on the tile and steady the tyre while men walk up the balli.','From the tyre, lay the plank across to the short post. Walk it and jump 3.5 ft to the finish.','Pass the load along the line: it never touches the ground. Last man pulls the plank, then draws the balli forward through the tyre.'],
+ hint:'Nothing to stand on for 8 ft, but something hangs in the middle at the right height.',lesson:'Anything that hangs can carry wood: thread the piece through it, and steady it.',tech:['Hanging support','Bridge','Load chain'],
+ fu:[{q:'"Very little time left. Assume some of you can stand on the ground."',a:'Accept it at once: "Right sir." Put the freed men under the load and the balli to steady them, and get everyone across fast. Don\'t ask for more time or argue about what "some" means.',s:'S',src:'Said by the GTO on this obstacle in filmed footage (Cavalier PGT).'},
+  {q:'"The tyre is now red." The balli was resting in it.',a:'Move the support to the white uprights: tie the rope across between them at about 1.5 ft as a sling and rest the balli tip on the sling, clear of the tyre.',s:'PV',src:'Practice variant: no source reports this exact twist, but recolouring is a common GTO move.',mod:{it:{3:['hframe',15.5,5,'w',6,{bar:'b',tyre:1,tyreC:'r'}]}}},
+  {q:'"Give me another way."',a:'Swap which piece does the long job: run the plank out from the tile as a cantilever with two men on its tail and rest its tip in the tyre, then the balli goes from the tyre to the post. Say it in one sentence, then do it.',s:'S',src:'Candidates report being asked for three solutions to the same structure (SSBCrack, 2018).'}]},
+{id:'twin-stump',t:'Twin stumps with blue caps',ty:'PGT',lv:'Medium',src:'Based on a filmed PGT at a replica ground (Invincio, Sainik School Ambikapur). Sizes estimated.',brief:'Two stumps with blue caps (men only, room for two), joined by a white brace. Then a low white H-frame, then a V of poles whose top halves are blue. Wood may rest only on white.',
+ mat:{plank:6.5,balli:9,rope:18},load:1,goal:{x:20},
+ it:[['ob',2,20],['start',2],['stump',5.5,2.5,'w',{cap:'b',brace:1.8}],['hframe',11.5,2.5,'w',4.5],['vpair',16.5,4,'w',{top:'b',crotch:1.6}],['finish',20],['dim',2,5.5,'3.5 ft'],['dim',6.3,11.35,'5 ft'],['dim',11.65,16.3,'4.7 ft'],['dim',16.7,20,'3.3 ft']],
+ sol:[['plank',6.0,1.8,12.45,2.62,1],['balli',10.6,2.8,19.4,1.0,2],['man',5.75,2.5,1,1],['man',11.5,2.62,2,2],['load',21.6,0,3]],
+ steps:['Two men jump the 3.5 ft onto the stumps. Blue caps take men, not material.','Lay the plank from the white brace to the H-frame crossbar (5 ft gap, 6.5 ft plank).','Walk to the crossbar; the next man jumps onto the free stump.','Lay the balli from the crossbar down into the white bottom of the V. Its tip ends near the finish.','Walk down and step off. Cycle people through the stumps two at a time; pass the load along.','Last man pulls the plank forward and the balli comes in after him.'],
+ hint:'Where on the stumps is white? Only white can take the plank.',lesson:'Read every colour band on a structure: the white part (here a brace) is your support, the blue part is only for feet.',tech:['Colour check','Leapfrog','Load chain'],
+ fu:[{q:'"You are injured now. You can\'t walk." (said to one member)',a:'He still has to cross, so the group carries him across as a person. Give his job to someone else, seat him where he can still help as a counterweight on the plank tail, and move him between two strong men.',s:'S',src:'Said by the GTO in this filmed PGT (Invincio).'},
+  {q:'"You cannot tie anything to blue." Someone wanted to lash the plank to a stump cap.',a:'Correct, blue is body only. Tie to the white brace or the white lower part of the V, or skip the tie and put a man on the plank tail. If you already tied to blue, say so before the GTO does and undo it.',s:'S',src:'Said by the GTO in this filmed PGT.'},
+  {q:'"There is room for only two on the stumps. How many can move ahead?"',a:'Two at a time. The rest stay at the start line holding material and passing the load. As soon as one man steps onto the plank, the next jumps onto the free stump. Don\'t crowd the stumps.',s:'S',src:'Asked by the GTO in this filmed PGT.'}]},
+{id:'hurdle-chain',t:'T-post hurdle chain',ty:'HGT',lv:'Medium',src:'Layout seen in a filmed HGT (SSB Sure Shot). No load, one rope. Sizes estimated.',brief:'Half group task, no load. Two white hurdles (3.5 ft and 3 ft) and a T-post (3.5 ft) with 5 ft gaps. Men may sit astride the crossbars. One rope.',
+ mat:{plank:6.5,balli:9,rope:18},load:0,goal:{x:19},
+ it:[['ob',2,19],['start',2],['hframe',5,3.5,'w',4.5],['hframe',10.5,3,'w',4.5],['hframe',16,3.5,'w',3,{style:'t'}],['finish',19],['dim',2,4.85,'3 ft'],['dim',5.15,10.35,'5.2 ft'],['dim',10.65,15.85,'5.2 ft'],['dim',16.15,19,'3 ft']],
+ sol:[['plank',-0.1,0,5.3,3.62,1,1],['balli',4.4,3.67,13.4,2.86,2,99,-0.7],['plank',10.1,3.12,16.5,3.62,3,99,0.7],['man',5,3.62,1,1],['man',10.5,3.12,2,2],['man',16,3.62,3]],
+ steps:['Lean the plank from the start line up onto hurdle A. The lightest man goes up and sits astride.','Pass the balli up and lay it from A to B. Tie it to B\'s crossbar with a simple loop, keeping the rope straight so it can\'t slide.','Everyone comes up onto A; the plank is drawn up and laid from B up to the T-post C.','Cross to C and drop the 3 ft to the finish.','Last man pins the balli, unties it, and brings the material across.','Check each bridge is steady before anyone uses it.'],
+ hint:'Three crossbars, two pieces: one piece is always under you while the other moves forward.',lesson:'On thin crossbars, bearing and steadiness matter: tie with a straight rope or keep a man on the tail.',tech:['Leapfrog','Rope tie','Bearing'],
+ fu:[{q:'"Now do it without the rope."',a:'The rope only stopped the balli sliding on B. Rest it with at least 1 ft of bearing past each crossbar and have one man sit on its tail at A as counterweight while the others cross. Plank and balli can be stacked but never tied together.',s:'PV',src:'Practice variant, based on coaching sources that list "remove the rope" as a GTO twist.',mod:{mat:{rope:0}}},
+  {q:'"Chest number 2, go back to the start line and don\'t give any ideas."',a:'Comply at once with no argument. Keep working with your hands: hold the plank, be the counterweight, pass material. A candidate told exactly this kept helping and was recommended.',s:'S',src:'First-hand candidate report (SSBCrack, 2018).'},
+  {q:'"What if hurdle B weren\'t there?"',a:'A to C becomes about 11 ft, longer than either piece. Cantilever the balli out from A: about 2 ft of tail on A, tied to A\'s upright with the rope, and a man sitting on the tail. A light man goes out on it and lays the plank from the balli tip onto C. Say the plan out loud first.',s:'S',src:'First-hand pattern: "what if one of the structures wasn\'t there" (AFSB Gandhinagar, c. 2019).',mod:{drop:[3]}}]},
+{id:'v-lane',t:'Drum-and-stump V lane',ty:'FGT',lv:'Medium',src:'Based on a filmed final group task (Centurion Defence Academy). Sizes estimated; the stump\'s hole is replaced by a flat top.',brief:'Final group task. A V-shaped lane: a low bench, a white drum off to the left, a stump to the right, then a goalpost frame. The start and finish lines extend to infinity: no walking round them and no cutting the corner.',
+ mat:{plank:6.5,balli:9,rope:18},load:1,goal:{x:28.5},
+ it:[['ob',2,28.5],['start',2],['table',5,4,1.5,'w',3],['ring',13.5,3,'w',{z:-2.5}],['post',19.5,2,'w',0.9,{z:1.5}],['hframe',24.5,4.5,'w',5],['finish',28.5],['dim',2,5,'3 ft'],['dim',9,13.5,'4.5 ft*'],['dim',24.7,28.5,'4 ft']],
+ sol:[['balli',24.0,4.95,31.6,0,3,99,-0.8],['man',5.6,1.5,1,1],['man',14.5,3,2,2,-2.5],['man',19.95,2,3,3,1.5],['load',31,0,4]],
+ steps:['Jump the 3 ft onto the bench.','Lay the plank diagonally from the bench up to the drum (turn it with Q/E). Two men can stand on the drum.','Lay the balli from the drum across to the stump.','Everyone moves up; the plank is drawn forward and laid from the stump up to the frame\'s crossbar.','Pass the balli up and lay it from the crossbar down to the finish as a slide.','Slide down one by one; pass the load hand to hand; the last man brings the plank.'],
+ hint:'The lane bends. Turn each piece to point at the next structure, and only ever move the piece nobody is standing on.',lesson:'In a bent lane, measure each gap along the diagonal, not straight ahead.',tech:['Leapfrog','Diagonal bridge','Slide'],
+ fu:[{q:'"The line extends to infinity." Someone stepped round the end of the start line to cut the V.',a:'Acknowledge it, go back to where you were before the foul, and follow the V. Nobody walks round the ends of the start or finish lines.',s:'S',src:'Said by the GTO on this layout in filmed footage (Centurion FGT).'},
+  {q:'"Your time is up."',a:'Stop at once; don\'t rush one last move. Step back and, if asked, give the rest of your plan in one sentence. Then put the material back neatly.',s:'S',src:'Said by the GTO on this layout in filmed footage.'},
+  {q:'"The stump is not there any more."',a:'Drum to frame is about 10 ft, longer than the 9 ft balli. Run the balli out from the drum as a cantilever with two men standing on its tail, tie the tail to the white drum with the rope, and lay the plank from the balli tip up onto the crossbar. Re-brief the group in one sentence.',s:'S',src:'First-hand pattern ("what if this structure wasn\'t there"); this layout is a practice variant.',mod:{drop:[4]}}]},
+{id:'chevron',t:'Chevron bench (Air Force colours)',ty:'HGT',lv:'Medium',src:'Based on a ground diagram shown in a coaching video (Doitnow). AFSB colours: yellow means men only. Sizes estimated.',brief:'Half group task, no load. A straight bench, a chevron bench whose outer ends are red, then another straight bench. Yellow ends take men but no material.',
+ mat:{plank:6.5,balli:9,rope:18},load:0,goal:{x:36.5},
+ it:[['ob',2,36.5],['start',2],['table',5,5.5,1.5,'w',1.6,{capB:'y'}],['abench',14.6,-1.8,19,1.2,1.5,'w',{c0:'r'}],['abench',19,1.2,23.4,-1.8,1.5,'w',{c1:'r'}],['table',28,5.5,1.5,'w',1.6,{capF:'y'}],['finish',36.5],['dim',2,5,'3 ft'],['dim',10.5,14.6,'5.4 ft*'],['dim',23.4,28,'5.4 ft*'],['dim',33.5,36.5,'3 ft']],
+ sol:[['man',9.2,1.5,1,1],['man',19,1.5,2,2,1.2],['man',30,1.5,3,3]],
+ steps:['All jump the 3 ft onto bench A (its yellow end takes men).','Lay the plank from A\'s white middle to the white part of arm 1, clear of its red end.','Walk arm 1 to the apex. Tie the rope from A to the apex as a hand line.','Pass the balli along and lay it from arm 2\'s white part to bench C.','Cross and jump 3 ft to the finish. The last man unties the rope and brings the plank.'],
+ hint:'Every structure has a coloured end. Where is the white you can actually rest wood on?',lesson:'Air Force colours: yellow is for men only. Read each band before you lay anything.',tech:['Colour check','Diagonal bridge','Hand line'],
+ fu:[{q:'"The apex of the chevron is now red."',a:'Re-tie the hand line to the white middle of an arm and step across the apex without touching it: one long step from arm 1 to arm 2 (Shift+W in the sandbox), steadied by the hand line.',s:'PV',src:'Practice variant: no source reports this exact twist.',mod:{it:{3:['abench',14.6,-1.8,19,1.2,1.5,'w',{c0:'r',c1:'r'}],4:['abench',19,1.2,23.4,-1.8,1.5,'w',{c0:'r',c1:'r'}]}}},
+  {q:'"Yellow means no material, remember."',a:'Check out loud that every plank and balli end sits on white. If one rests on yellow, say so before the GTO does ("Sir, the plank was on yellow, correcting it"), move it and carry on.',s:'S',src:'AFSB colour rule, stated on camera by an ex-GTO (Cavalier).'},
+  {q:'"Give me another solution."',a:'Swap the pieces: the longer balli goes from A to arm 1 for more bearing, and the plank goes from arm 2 to C. Or use the rope to drag the plank forward instead of carrying it. Changing which piece does the key job counts as a new solution.',s:'S',src:'Candidates report being asked for several solutions (SSBCrack, 2018 and 2021).'}]}
+
 ],
 IO:[
 [1,'Single ramp jump','Run up a slope and jump clear of a line about 4 ft from its end.','Easy point; drive off the top, land on both feet.'],
@@ -532,13 +633,14 @@ const P=0.17;
 function mesh(geo,mat,x,y,z){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;return m}
 const SUP=[];let OB=[];
 function addSup(x0,x1,z0,z1,top,c,kind){SUP.push({x0,x1,z0,z1,top,c,kind})}
-function buildTable(g,x,w,h,c,d=3.4){const m=paint(c),hz=d/2;
+function buildTable(g,x,w,h,c,d=3.4,o={}){const m=paint(c),hz=d/2;
  for(const xx of[x+P/2,x+w-P/2])for(const zz of[-hz+P/2,hz-P/2])g.add(mesh(new THREE.BoxGeometry(P,h,P),m,xx,h/2,zz));
  g.add(mesh(new THREE.BoxGeometry(w,0.12,d),m,x+w/2,h-0.06,0));
  for(const zz of[-hz+P/2,hz-P/2])g.add(mesh(new THREE.BoxGeometry(w,P,P),m,x+w/2,h*0.3,zz));
  for(const xx of[x+P/2,x+w-P/2])g.add(mesh(new THREE.BoxGeometry(P,P,d),m,xx,h*0.3,0));
  const base=new THREE.MeshStandardMaterial({color:'#c9302a',roughness:.6});for(const xx of[x+P/2,x+w-P/2])for(const zz of[-hz+P/2,hz-P/2])g.add(mesh(new THREE.BoxGeometry(P*1.6,0.4,P*1.6),c=='w'?base:m,xx,0.2,zz));
- addSup(x,x+w,-hz,hz,h,c,'bench')}
+ const cl=.6,cb=o.capB,cf=o.capF;if(cb)g.add(mesh(new THREE.BoxGeometry(cl,.14,d+.02),paint(cb),x+cl/2,h-.05,0));if(cf)g.add(mesh(new THREE.BoxGeometry(cl,.14,d+.02),paint(cf),x+w-cl/2,h-.05,0));
+ const a0=cb?x+cl:x,b0=cf?x+w-cl:x+w;if(cb)addSup(x,a0,-hz,hz,h,cb,'bench');addSup(a0,b0,-hz,hz,h,c,'bench');if(cf)addSup(b0,x+w,-hz,hz,h,cf,'bench')}
 function buildRing(g,x,h,c){const m=concrete(c),r=1;
  const o=mesh(new THREE.CylinderGeometry(r,r,h,40,1,true),m,x+1,h/2,0);g.add(o);
  const inn=new THREE.Mesh(new THREE.CylinderGeometry(r-.15,r-.15,h,40,1,true),new THREE.MeshStandardMaterial({color:PAINT[c],roughness:1,side:THREE.BackSide}));inn.position.set(x+1,h/2,0);g.add(inn);
@@ -582,11 +684,44 @@ const structG=new THREE.Group(),pieceG=new THREE.Group(),ghostG=new THREE.Group(
 let cur=null,pieces=[],objs=[],pick=[],sel=null,showSol=false,step=1,mode='gt';
 const inOB=(x,z)=>Math.abs(z)<=6&&OB.some(o=>x>o[0]+.15&&x<o[1]-.15);
 
+function cyl(g,m,x,y,z,len,ax,r=.12){const geo=new THREE.CylinderGeometry(r,r,len,14);if(ax=='x')geo.rotateZ(Math.PI/2);if(ax=='z')geo.rotateX(Math.PI/2);const o=mesh(geo,m,x,y,z);g.add(o);return o}
+function buildHFrame(g,xc,h,c,w=4.5,o={}){const m=paint(c),bc=o.bar||c,hw=w/2,ph=o.post||h;
+ if(o.style=='t')cyl(g,m,xc,h/2,0,h,'y',.14);
+ else if(o.style=='x'){const L=Math.hypot(h,1.6),a=Math.atan2(1.6,h);for(const z of[-hw,hw])for(const s of[-1,1]){const p=cyl(g,m,xc,h/2,z,L,'y',.11);p.rotation.z=s*a}}
+ else for(const z of[-hw,hw])cyl(g,m,xc,ph/2,z,ph,'y',.13);
+ const mw=o.mid?(o.midW||2):0,ew=(w-mw)/2;
+ cyl(g,paint(bc),xc,h,-hw+ew/2,ew,'z',.13);cyl(g,paint(bc),xc,h,hw-ew/2,ew,'z',.13);if(mw)cyl(g,paint(o.mid),xc,h,0,mw,'z',.135);
+ addSup(xc-.15,xc+.15,-hw,-hw+ew,h+.12,bc,'bar');addSup(xc-.15,xc+.15,hw-ew,hw,h+.12,bc,'bar');if(mw)addSup(xc-.15,xc+.15,-mw/2,mw/2,h+.12,o.mid,'bar');
+ if(o.pad)for(const z of(o.style=='t'?[0]:[-hw,hw]))g.add(mesh(new THREE.BoxGeometry(1.1,.22,1.1),paint(o.pad),xc,.11,z));
+ if(o.rod)cyl(g,paint(o.rod),xc+1,h,hw-.6,2,'x',.07);
+ if(o.lugs)for(const z of[-hw,hw]){g.add(mesh(new THREE.BoxGeometry(.45,.12,.4),m,xc-.38,o.lugs-.06,z));addSup(xc-.6,xc-.15,z-.25,z+.25,o.lugs,c,'lug')}
+ if(o.tyre!=null){const b=o.tyre,tc=o.tyreC,tm=tc?paint(tc):new THREE.MeshStandardMaterial({color:'#2a2a2a',roughness:.9});const t=mesh(new THREE.TorusGeometry(.8,.22,12,28).rotateY(Math.PI/2),tm,xc,b+1,0);g.add(t);
+  for(const z of[-.45,.45])g.add(mesh(new THREE.TubeGeometry(new THREE.LineCurve3(new THREE.Vector3(xc,h,z*1.3),new THREE.Vector3(xc,b+1.75,z)),2,.05,6),ropeMat,0,0,0));
+  addSup(xc-.3,xc+.3,-.45,.45,b+.38,tc||'w','tyre')}}
+function buildStump(g,x,h,c,o={}){const cap=o.cap||c,ch=.4;
+ for(const z of[-.6,.6]){cyl(g,paint(c),x+.25,(h-ch)/2,z,h-ch,'y',.25);cyl(g,paint(cap),x+.25,h-ch/2,z,ch,'y',.26);addSup(x,x+.5,z-.25,z+.25,h,cap,'stump')}
+ if(o.brace){const bc=o.braceC||c;g.add(mesh(new THREE.BoxGeometry(.3,.25,1.9),paint(bc),x+.65,o.brace-.125,0));addSup(x+.5,x+.8,-.95,.95,o.brace,bc,'brace')}}
+function buildV(g,x,h,c,o={}){const top=o.top||c,L=Math.hypot(h,.9),a=Math.atan2(.9,h);
+ for(const s of[-1,1]){const lo=cyl(g,paint(c),x,h/4,s*(.1+.225),L/2,'y',.11),hi=cyl(g,paint(top),x,3*h/4,s*(.1+.675),L/2,'y',.11);lo.rotation.x=hi.rotation.x=s*a}
+ g.add(mesh(new THREE.BoxGeometry(1,.2,1),paint(c),x,.1,0));addSup(x-.2,x+.2,-.3,.3,o.crotch||1.6,c,'vee')}
+function buildPad(g,x,w,c){g.add(mesh(new THREE.BoxGeometry(w,.25,2.4),paint(c),x+w/2,.125,0));addSup(x,x+w,-1.2,1.2,.25,c,'pad')}
+function buildABench(g,x1,z1,x2,z2,h,c,o={}){const dx=x2-x1,dz=z2-z1,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,cap=.6,d=1.4,grp=new THREE.Group();grp.position.set((x1+x2)/2,0,(z1+z2)/2);grp.rotation.y=Math.atan2(-dz,dx);g.add(grp);
+ const c0=o.c0||c,c1=o.c1||c,seg=(a,b,col)=>grp.add(mesh(new THREE.BoxGeometry(b-a,.14,d),paint(col),(a+b)/2-L/2,h-.07,0));
+ seg(0,cap,c0);seg(cap,L-cap,c);seg(L-cap,L,c1);
+ for(const s of[.3,L-.3])for(const zz of[-d/2+.12,d/2-.12])grp.add(mesh(new THREE.BoxGeometry(P,h,P),paint(c),s-L/2,h/2,zz));
+ for(let s=0;s<L-.01;s+=.25){const cx=x1+ux*(s+.125),cz=z1+uz*(s+.125),col=s<cap-.01?c0:s>=L-cap-.01?c1:c;addSup(cx-.3,cx+.3,cz-.3,cz+.3,h,col,'bench')}}
+const itemOpt=e=>{const l=e[e.length-1];return l&&typeof l=='object'?l:null};
+function itemX(e){const k=e[0];return k=='table'||k=='wall'?[e[1],e[1]+e[2]]:k=='ob'?[e[1],e[2]]:k=='abench'?[e[1],e[3]]:['start','finish','ring','post','goal','hframe','stump','vpair','pad'].includes(k)?[e[1]]:[]}
+function itemCols(e){const i={ring:3,table:4,post:3,wall:4,goal:3,hframe:3,stump:3,vpair:3,pad:3,abench:6}[e[0]];if(i==null)return[];const o=itemOpt(e)||{};return[e[i],o.capF,o.capB,o.mid,o.bar,o.cap,o.top,o.c0,o.c1,o.rod,o.band,o.tyreC,o.pad].filter(c=>typeof c=='string'&&PAINT[c])}
 function buildScenario(s){structG.clear();SUP.length=0;OB=[];
- for(const e of s.it){const[k,a,b,c,d,w]=e;
-  if(k=='ob')buildOB(structG,a,b);else if(k=='start')buildLine(structG,a,'Start');else if(k=='finish')buildLine(structG,a,'Finish');
-  else if(k=='ring')buildRing(structG,a,b,c);else if(k=='table')buildTable(structG,a,b,c,d,w);else if(k=='post')buildPost(structG,a,b,c,d);
-  else if(k=='wall')buildWall(structG,a,b,c,d);else if(k=='goal')buildGoal(structG,a,b,c);else if(k=='dim')buildDim(structG,a,b,c)}}
+ for(const e0 of s.it){const o=itemOpt(e0)||{},e=itemOpt(e0)?e0.slice(0,-1):e0,[k,a,b,c,d,w]=e;
+  const g=new THREE.Group();g.position.z=o.z||0;structG.add(g);const n0=SUP.length;
+  if(k=='ob')buildOB(g,a,b);else if(k=='start')buildLine(g,a,'Start');else if(k=='finish')buildLine(g,a,'Finish');
+  else if(k=='ring')buildRing(g,a,b,c);else if(k=='table')buildTable(g,a,b,c,d,w,o);
+  else if(k=='post'){buildPost(g,a,b,c,d);if(o.band){const pw=d||.4;g.add(mesh(new THREE.BoxGeometry(pw+.04,1.2,pw+.04),paint(o.band),a+pw/2,b*.42,0));SUP[SUP.length-1].c=o.band}}
+  else if(k=='wall')buildWall(g,a,b,c,d);else if(k=='goal')buildGoal(g,a,b,c);else if(k=='dim')buildDim(g,a,b,c);
+  else if(k=='hframe')buildHFrame(g,a,b,c,d,o);else if(k=='stump')buildStump(g,a,b,c,o);else if(k=='vpair')buildV(g,a,b,c,o);else if(k=='pad')buildPad(g,a,b,c);else if(k=='abench')buildABench(g,a,b,c,d,w,e[6],o);
+  if(o.z)for(let i=n0;i<SUP.length;i++){SUP[i].z0+=o.z;SUP[i].z1+=o.z}}}
 
 /* ---------- physics-ish helpers ---------- */
 const isWood=p=>p.t=='plank'||p.t=='balli';
@@ -613,7 +748,7 @@ function rideHeight(p,base){if(isWood(p)){const{ux,uz}=woodAxis(p),hh=p.len/2;le
 
 /* ---------- pieces ---------- */
 function startPlat(s){const sx=s.it.find(e=>e[0]=='start')[1];return s.it.find(e=>e[0]=='table'&&e[1]<=sx&&e[1]+e[2]>sx)}
-function initPieces(s){const out=[],sx=s.it.find(e=>e[0]=='start')[1],pl=startPlat(s),y0=pl?pl[3]:0,n=s.ty=='CT'?3:4;
+function initPieces(s){const out=[],sx=s.it.find(e=>e[0]=='start')[1],pl=startPlat(s),y0=pl?pl[3]:0,n=s.men||(s.ty=='CT'?3:4);
  const cx=len=>pl?pl[1]+pl[2]/2:sx-len/2-.7;
  if(s.mat.plank)out.push({t:'plank',len:s.mat.plank,x:cx(s.mat.plank),y:y0+2,z:pl?-1.2:-3.2,yaw:0,tilt:0});
  if(s.mat.balli)out.push({t:'balli',len:s.mat.balli,x:cx(s.mat.balli),y:y0+2,z:pl?-.35:-1.8,yaw:0,tilt:0});
@@ -644,7 +779,7 @@ const ghostMan=new THREE.MeshStandardMaterial({color:'#38b6ff',transparent:true,
 function buildGhost(){ghostG.clear();if(!showSol)return;
  for(const e of cur.sol){const k=e[0];let s,en,o;
   if(k=='plank'||k=='balli'){const[,x1,y1,x2,y2,s0,e0=99,z=0]=e;s=s0;en=e0;if(step<s||step>en)continue;const len=Math.hypot(x2-x1,y2-y1),L=cur.mat[k]||len;o=makeWood(k,L,ghostMat);const tilt=Math.atan2(y2-y1,x2-x1);o.position.set((x1+x2)/2,(y1+y2)/2+T[k]/2/Math.cos(tilt),z);o.rotation.set(0,0,tilt)}
-  else if(k=='man'||k=='load'){const[,x,y,s0,e0=99]=e;if(step<s0||step>e0)continue;o=k=='man'?makeMan(0,ghostMan):makeLoad(ghostMat);o.position.set(x,y,k=='load'?1.3:0)}
+  else if(k=='man'||k=='load'){const[,x,y,s0,e0=99,gz=0]=e;if(step<s0||step>e0)continue;o=k=='man'?makeMan(0,ghostMan):makeLoad(ghostMat);o.position.set(x,y,k=='load'?1.3:gz)}
   else if(k=='rope'){const[,x1,y1,x2,y2,s0]=e;if(step<s0)continue;o=new THREE.Mesh(new THREE.TubeGeometry(ropeCurve(new THREE.Vector3(x1,y1,0),new THREE.Vector3(x2,y2,0)),24,.09,6),ghostMat)}
   else if(k=='arrow'){const[,x1,y1,x2,y2,s0]=e;if(step<s0)continue;const c=new THREE.QuadraticBezierCurve3(new THREE.Vector3(x1,y1+1,0),new THREE.Vector3((x1+x2)/2,y1-1.5,0),new THREE.Vector3(x2,y2+1,0));o=new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(40)),new THREE.LineDashedMaterial({color:'#d33a2c',dashSize:.5,gapSize:.3}));o.computeLineDistances()}
   if(o)ghostG.add(o)}}
@@ -667,6 +802,7 @@ function judge(){const v=violations();
  const g=cur.goal,ok=p=>p.x>=g.x&&(g.y==null||p.y>=g.y-.2),men=pieces.filter(p=>p.t=='man'),acr=men.filter(ok).length,ld=pieces.find(p=>p.t=='load'),mats=pieces.filter(isWood),ma=mats.filter(ok).length;
  const done=acr==men.length&&(!ld||ok(ld))&&ma==mats.length;
  $('goal').innerHTML=`Across: ${acr}/${men.length} men${ld?`, load ${ok(ld)?'✓':'✗'}`:''}${mats.length?`, material ${ma}/${mats.length}`:''}${done&&!v.length?' · <span class="good">Obstacle cleared!</span>':''}`;
+ if(done&&!v.length&&!cur.var&&!fuShown&&fuList().length){fuShown=true;openFu(0);pingFu()}
  chip()}
 const K=(k,t)=>`<span><kbd>${k}</kbd> ${t}</span>`;
 const CAMK=K('← → ↑ ↓','move view')+K('+ / −','zoom')+K('0','whole view');
@@ -749,28 +885,79 @@ $('bFit').onclick=fitView;$('bNext').onclick=()=>cycleSel(1);$('zIn').onclick=()
 /* ---------- camera ---------- */
 let fly=null;
 function flyTo(pos,target){fly={p0:cam.position.clone(),t0:controls.target.clone(),p1:pos,t1:target,t:0}}
-function courseCx(){const xs=cur.it.filter(e=>['start','finish','ob','table','ring','wall','post','goal'].includes(e[0])).flatMap(e=>e[0]=='table'||e[0]=='wall'?[e[1],e[1]+e[2]]:e[0]=='ob'?[e[1],e[2]]:[e[1]]);return(Math.min(...xs)+Math.max(...xs))/2}
+function courseCx(){const xs=cur.it.flatMap(itemX);return(Math.min(...xs)+Math.max(...xs))/2}
 function camView(v){if(mode=='io'){ioCam(v);return}const cx=courseCx(),sx=cur.it.find(e=>e[0]=='start')[1];const V={side:[[cx,7,32],[cx,3,0]],iso:[[cx-16,17,25],[cx,2.5,0]],top:[[cx,42,.1],[cx,0,0]],eye:[[sx-6,5.4,0],[sx+8,3,0]]}[v];flyTo(new THREE.Vector3(...V[0]),new THREE.Vector3(...V[1]))}
 document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>camView(b.dataset.cam));
 
 /* ---------- scenario load / UI ---------- */
 const pickSel=$('pick');pickSel.innerHTML=G.SC.map(s=>`<option value="${s.id}">${s.ty=='CT'?'Command task':s.ty} · ${s.t}</option>`).join('');
 const strip=p=>{const{float,...r}=p;return r};
-function save(){if(cur)ls.set('gto3d.p.'+cur.id,pieces.map(strip))}
-function load(id,keepCam){stopPlay();cur=G.SC.find(s=>s.id==id)||G.SC[0];pickSel.value=cur.id;buildScenario(cur);
- const saved=ls.get('gto3d.p.'+cur.id,null);pieces=saved&&saved.length?saved:initPieces(cur);
+function save(){if(cur&&!cur.var)ls.set('gto3d.p.'+cur.id,pieces.map(strip))}
+function load(id,keepCam){base=null;fuOpen=false;fuShown=false;fuI=0;loadSc(G.SC.find(s=>s.id==id)||G.SC[0],keepCam)}
+function loadSc(sc,keepCam){stopPlay();cur=sc;pickSel.value=(base||cur).id;buildScenario(cur);
+ const saved=cur.var?null:ls.get('gto3d.p.'+cur.id,null);pieces=saved&&saved.length?saved:initPieces(cur);
  if(!saved)for(const p of pieces){if(isWood(p))settleWood(p);else if(p.t!='rope')settlePoint(p)}
  sel=null;showSol=false;step=1;buildPieces();buildGhost();highlight();
- $('title').textContent=cur.t;$('tags').innerHTML=`<span class="tag ${cur.ty}">${cur.ty=='CT'?'Command task':cur.ty}</span><span class="tag">${cur.lv}</span>`;
+ $('title').textContent=cur.t+(cur.var?' · GTO twist':'');$('tags').innerHTML=`<span class="tag ${cur.ty}">${cur.ty=='CT'?'Command task':cur.ty}</span><span class="tag">${cur.lv}</span>`;
  $('brief').textContent=cur.brief;
- const cols=[...new Set(cur.it.filter(e=>['ring','table','post','wall','goal'].includes(e[0])).map(e=>e[0]=='ring'?e[3]:e[0]=='table'?e[4]:e[0]=='post'?e[3]:e[0]=='wall'?e[4]:e[3]))];
+ const cols=[...new Set(cur.it.flatMap(itemCols))];
  $('mat').innerHTML=`<p style="margin:4px 0"><b>Materials:</b> ${Object.entries(cur.mat).map(([k,v])=>`${k=='plank'?'Plank (phatta)':k=='balli'?'Balli':'Rope'} ${v} ft`).concat(cur.load?['Load']:[]).join(' · ')}</p><p style="margin:4px 0"><b>Colours:</b> ${cols.map(c=>`<span class="sw" style="background:${PAINT[c]}"></span>${CN[c]}`).join(' &nbsp; ')}</p><p class="mut" style="margin:4px 0">Techniques: ${cur.tech.join(', ')}</p>`;
  $('hint').innerHTML='';
  $('lesson').textContent='Lesson: '+cur.lesson;
- $('plan').value=ls.get('gto3d.plan.'+cur.id,'');$('tSel').value=cur.ty=='CT'?'10':cur.ty=='HGT'?'15':'40';resetT();score();judge();
+ $('plan').value=ls.get('gto3d.plan.'+(base||cur).id,'');$('tSel').value=cur.ty=='CT'?'10':cur.ty=='HGT'?'15':cur.ty=='FGT'?'20':'40';resetT();score();judge();
+ $('solB2').disabled=$('bSol').disabled=!SCRIPTS[cur.id];$('solB2').textContent=SCRIPTS[cur.id]?'▶ Show full solution':'No animation for a twist: use the expected answer';twistBar();renderFu();
  setSun(courseCx(),0,30);if(!keepCam){const cx=courseCx();cam.position.set(cx-16,17,25);controls.target.set(cx,2.5,0)}}
+/* ---------- GTO asks: follow-up questions and twists ---------- */
+const FU={
+'drum-hop':[{q:'"Show me a second way to cross."',a:'Swap the jobs of the two pieces. The balli goes from the start line up to ring A (6.7 ft slope, 8 ft balli), the plank goes across A to B (5 ft gap, 7 ft plank), then the balli leapfrogs forward from B down to the finish. Changing which piece does which job is the quickest "other solution".',s:'S',src:'Candidates report being asked for two or three solutions to the same structure (SSBCrack, 2018 and 2021).'},
+ {q:'"Chest number 3 is injured and can\'t walk."',a:'He still has to cross, as a person. Give his job to someone else, then move him across between two men: one in front holding his hands, one behind. Keep the load chain going around him.',s:'S',src:'Filmed: a GTO declaring a candidate injured during a PGT (Invincio).'}],
+'clear-red':[{q:'"The balli is taken away. You have only the 6 ft plank and the rope."',a:'Cantilever the plank from bench A: 2 ft of tail on A with men standing on it, 4 ft out over the gap, clear above the red ring. Each man walks out and jumps the last 3 ft to B. Tie the rope to the plank tail first; when the last man has crossed, the plank is pulled across by the rope from B.',s:'S',src:'First-hand: a GTO took away a piece of material and asked how the strategy would change (SSBCrack, 2017).',mod:{mat:{balli:0}}},
+ {q:'"Why didn\'t you use the plank?"',a:'One line: "Sir, the gap is 7 ft and the plank is 6 ft, so it would have rested on the red ring." Answer the question asked, then stop.',s:'S',src:'GTOs ask commanders to justify their choices (coaching sources; filmed process questions).'}],
+'yellow-step':[{q:'"Why can\'t the load rest on the yellow ring, even for a second?"',a:'Yellow is for men only: no material, no load, no rope may touch it. The man on yellow holds the load and passes it on. If it touched yellow, the group goes back to where it was before the foul.',s:'S',src:'Colour rules as stated on camera by an ex-GTO (Cavalier).'},
+ {q:'"The 4 ft jump from yellow to white looks risky. Another way?"',a:'The man on the yellow ring holds one end of the balli in his hands (it rests on him, not on the ring) and the other end rests on the white ring. The others walk across it. When the last man reaches white, the balli is pulled across.',s:'PV',src:'Practice variant.'}],
+'wall-ramp':[{q:'"The plank is taken away. Only the balli and the rope."',a:'The balli becomes the ramp. The first man walks up and sits astride the wall, then holds the rope down the far side as a hand line. The others come up the balli one at a time and climb down the rope. The last man hauls the balli up, lowers it on the far side and slides down it.',s:'S',src:'First-hand: material removed mid-task (SSBCrack, 2017).',mod:{mat:{plank:0}}},
+ {q:'"Thank you. Before you go, is anything left?"',a:'Put every piece of material back where it was, coil the rope, and thank your group. On camera, a GTO checked exactly this after the task.',s:'S',src:'Filmed: GTO checks that material is put back and helpers are thanked (Invincio CT).'}],
+'steps':[{q:'"The balli is taken away. Only the plank."',a:'One piece can still leapfrog, because each bench holds the whole group. Plank to bench 1, everyone up, then the last man pulls it up. Bench 1 to bench 2 (6 ft slope), everyone up, pull it up. Bench 2 to bench 3, then jump the 4 ft to the finish.',s:'S',src:'First-hand pattern: material removed (SSBCrack, 2017).',mod:{mat:{balli:0}}},
+ {q:'"Has any rule been broken so far?"',a:'Be honest. If something touched the ground or a wrong colour, say so first: "Yes sir, the balli touched the ground at bench 1. We\'ll go back." Calling your own foul before the GTO does is rated well.',s:'S',src:'Filmed process question (LWS CT-2); coaching sources on self-reporting fouls.'}],
+'cantilever':[{q:'"One of your helpers has been neutralised." You have one helper now.',a:'It still works because the rope anchors the tip. Your helper stands on the tail while you walk out and jump the last 4 ft, then you tie the tip to the pole. Now the plank is held at both ends: the helper walks out and jumps, and you haul the plank across with the rope.',s:'S',src:'Filmed: "one of your subordinates has been neutralised" (LWS CT-2).',mod:{men:2}},
+ {q:'"Why did you choose these two helpers?"',a:'Give a task reason in one line: "Sir, I needed two heavy men as counterweight on the tail, and they are the heaviest." Never say "they are my friends" or "at random".',s:'PV',src:'Coaching sources say to be ready for this; no source quotes the exact words.'}],
+'sling':[{q:'"Your rope is slipping down the pole."',a:'A plain loop over a straight pole slides. Take a round turn and tie a clove hitch at the height you want, then pull it tight before any wood goes on. A loop over a tapering pole holds better.',s:'S',src:'Filmed: a GTO warns that a rope over parallel poles will slip (Invincio CT-2).'},
+ {q:'"Why not tie the plank and balli together at the pole? It would be stronger."',a:'"Sir, tying two pieces of material together breaks the rigidity rule. They rest in the loop and only the rope is tied, to the pole."',s:'S',src:'Rigidity rule as stated on camera by an ex-GTO (Cavalier).'}],
+'swing':[{q:'"The rope\'s tail has dropped out of reach on your side."',a:'Don\'t step off the bench. Use the plank to hook the rope back, or ask the man already across to swing it back to you. Then tie a knot in the tail so it is easier to catch next time.',s:'PV',src:'Practice variant.'},
+ {q:'"Your helper is scared to swing."',a:'Encourage him calmly, show him once yourself, then tell him exactly what to do: grip high, legs up, let go only over the bench. Stand ready to catch him on the far side. Don\'t shout at him and don\'t do it for him.',s:'PV',src:'Practice variant: tests responsibility and influence.'}],
+'post-overlap':[{q:'"Why didn\'t you tie the balli and plank together over the pillar?"',a:'"Sir, tying material to material breaks the rigidity rule. They rest end to end on the pillar."',s:'S',src:'Rigidity rule (Cavalier, SSBCrack).'},
+ {q:'"Two minutes of your time are over. Hurry up."',a:'Don\'t panic or rush a dangerous move. Cut the talking, keep the order you already gave, and work faster with your hands.',s:'S',src:'Filmed: "2 minutes of your task time is over" (LWS command task).'}],
+'load-up':[{q:'"The pole on top has been removed."',a:'Nothing to tie the rope to. Two men go up the ramp and haul the rope by hand, while one pushes the load up the ramp from below. Or tie the rope round the platform\'s white frame and haul from there.',s:'S',src:'First-hand pattern: "what if this structure wasn\'t there" (AFSB Gandhinagar, c. 2019).',mod:{drop:[3]}},
+ {q:'"The load is sensitive material. It must not be dragged or dropped."',a:'Carry it, and pass it hand to hand. Use the rope only to steady it, never to drag it up the ramp. Put it down gently at the top.',s:'S',src:'Filmed: the load described as "sensitive material" (Invincio CT-2).'}]};
+G.SC.forEach(s=>{if(!s.fu&&FU[s.id])s.fu=FU[s.id]});
+var fuI=0,fuOpen=false,fuRev=false,fuT=null,fuShown=false,base=null;
+const BEH='How to answer at the board: say "Right sir", take only a few seconds, re-plan out loud, re-brief your helpers, and keep working with your hands.';
+const fuList=()=>(base||cur)?.fu||[];
+function renderFu(){const el=$('fu'),L=fuList();if(!el)return;clearInterval(fuT);
+ if(!L.length){el.innerHTML='<p class="mut">No follow-ups for this task yet.</p>';return}
+ if(!fuOpen){el.innerHTML=`<p class="mut" style="margin:6px 0">Once you solve the task (or watch the full solution), the GTO changes something, as at the board. ${L.length} follow-ups for this task.</p><button id="fuGo" class="acc">Ask me a follow-up</button>`;$('fuGo').onclick=()=>openFu(0);return}
+ const f=L[fuI],tw=cur.var&&cur.var===f;
+ el.innerHTML=`<p class="mut" style="margin:6px 0 2px">Question ${fuI+1} of ${L.length} · <span class="src ${f.s}">${f.s=='S'?'Seen at boards or in footage':'Practice variant'}</span></p>
+<p class="fuq">${f.q}</p><p id="fuClock" class="mut"></p>
+<textarea id="fuAns" rows="2" placeholder="Your new plan in one or two lines (say it out loud first)"></textarea>
+<div class="row"><button id="fuShow" class="pri">Show expected answer</button>${f.mod&&!tw?'<button id="fuTry">Try this twist in 3D</button>':''}</div>
+<div id="fuA" ${fuRev?'':'hidden'}><p style="margin:8px 0 4px"><b>Expected answer:</b> ${f.a}</p><p class="mut" style="margin:4px 0">${BEH}</p><p class="mut" style="font-size:12px;margin:4px 0">Source: ${f.src}</p></div>
+<div class="row"><button id="fuPrev" ${fuI?'':'disabled'}>← Previous</button><button id="fuNext">${fuI<L.length-1?'Next question →':'Start again'}</button></div>`;
+ $('fuShow').onclick=()=>{fuRev=true;clearInterval(fuT);$('fuA').hidden=false;$('fuClock').textContent=''};
+ if($('fuTry'))$('fuTry').onclick=()=>tryTwist(fuI);
+ $('fuPrev').onclick=()=>openFu(fuI-1);$('fuNext').onclick=()=>openFu(fuI<L.length-1?fuI+1:0);
+ if(!fuRev){let left=20;const tick=()=>{const c=$('fuClock');if(!c){clearInterval(fuT);return}c.innerHTML=left>0?`Start answering within <b>${left} s</b>. Freezing reads as slow decision-making.`:'<span style="color:#b02a1e">20 seconds gone. At the board, say "Right sir" and start re-planning out loud.</span>';if(left--<=0)clearInterval(fuT)};tick();fuT=setInterval(tick,1000)}}
+function openFu(i){fuOpen=true;fuI=i;fuRev=false;renderFu()}
+function pingFu(){const b=$('fuBox');if(!b)return;b.classList.remove('ping');void b.offsetWidth;b.classList.add('ping');b.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function variantOf(s,f,i){const v=JSON.parse(JSON.stringify(s)),m=f.mod;v.id=s.id+'~'+i;v.var=f;
+ if(m.it)for(const k in m.it)v.it[+k]=m.it[k];
+ if(m.drop)v.it=v.it.filter((_,j)=>!m.drop.includes(j));
+ if(m.mat)for(const k in m.mat){if(m.mat[k])v.mat[k]=m.mat[k];else delete v.mat[k]}
+ if(m.men)v.men=m.men;v.sol=[];v.hint='Twist: '+f.q+' Ask yourself what the removed or repainted thing was doing (support, pivot, counterweight or tie-off) and what else can do that job.';v.var=f;return v}
+function tryTwist(i){const b=base||cur,f=b.fu[i];stopPlay();base=b;fuOpen=true;fuI=i;fuRev=false;loadSc(variantOf(b,f,i))}
+function twistBar(){const t=$('twistBar');if(!t)return;if(!cur.var){t.hidden=true;return}t.hidden=false;t.innerHTML=`<b>GTO twist in play</b><p style="margin:4px 0">${cur.var.q}</p><div class="row"><button id="twBack">Back to the original task</button></div>`;$('twBack').onclick=()=>load(base.id)}
 /* ---------- full animated solutions ---------- */
-const Mv=(a,...p)=>({a,p}),Wd=(a,x1,y1,x2,y2,z=0)=>({a,w:[x1,y1,x2,y2,z]}),WZ=(a,x,y,z=0)=>({a,wz:[x,y,z]}),ON=(a,m)=>({a,on:m}),AT=(a,x,y,z=0)=>({a,at:[x,y,z]}),RA=(x,y,z)=>({a:'R',ra:[x,y,z]}),RB=(x,y,z)=>({a:'R',rb:[x,y,z]}),RBP=(...p)=>({a:'R',rbp:p});
+const Mv=(a,...p)=>({a,p}),Wd=(a,x1,y1,x2,y2,z=0)=>({a,w:[x1,y1,x2,y2,z]}),WZ=(a,x,y,z=0)=>({a,wz:[x,y,z]}),ON=(a,m)=>({a,on:m}),AT=(a,x,y,z=0)=>({a,at:[x,y,z]}),RA=(x,y,z)=>({a:'R',ra:[x,y,z]}),RB=(x,y,z)=>({a:'R',rb:[x,y,z]}),RBP=(...p)=>({a:'R',rbp:p}),W3=(a,x1,y1,z1,x2,y2,z2)=>({a,w3:[x1,y1,z1,x2,y2,z2]});
 const SWING=m=>[Mv(m,[6,3,0],[9,1.4,0],[12,0.6,0],[15,1.4,0],[18.6,3,0]),RBP([6,8.5,0],[9,5.2,0],[12,4.5,0],[15,5.2,0],[18.4,8.2,0])];
 const RBACK=RBP([15,5.2,0],[12,4.5,0],[9,5.2,0],[6.2,8.2,0]);
 const UPB=[[5,4.2,0],[10,4.22,0],[10.4,4.17,0],[15.6,4.1,0]];
@@ -905,7 +1092,117 @@ const SCRIPTS={
 ['M1 hauls while M2 pushes the load up the ramp.',2.6,AT('L',10.8,6,0.1),RB(10.8,6.8,0.1),Mv('M2',[5.3,0.05,0.6],[10.4,6,0.9])],
 ['M3 climbs up the ramp.',2,Mv('M3',[5.3,0.05,0],[10.6,6,0],[11.4,6,-1.2])],
 ['The plank and balli are pulled up onto the platform.',2.2,WZ('P',12.2,6,0),WZ('B',11.4,6,0)],
-['Task complete: all three men and the load are on the platform.',2.2]]
+['Task complete: all three men and the load are on the platform.',2.2]],
+'rod-cross':[
+['Read it: four frames, every gap just over 4 ft. The pads are blue, so material may rest only on the white pipe. Plank 6.5 ft, balli 9 ft, rope 18 ft.',3],
+['The commander and a helper lean the plank from the start line up onto crossbar A (a 5.2 ft slope).',2.2,Mv('M1',[0.6,0,-2.6]),Mv('M2',[-1.5,0,-2.6]),Wd('P',0.6,0,6.3,3.12)],
+['The commander walks up the plank and sits astride crossbar A.',1.8,Mv('M1',[0.9,0.05,0],[6,3.12,0])],
+['M2 carries the balli up and hands it to him.',2.2,ON('B','M2'),Mv('M2',[0.9,0.05,0],[5.2,2.6,0])],
+['He lays the balli from A across to the cross B, on one side of the bar.',1.8,Wd('B',5.4,3.12,14.4,3.12,-0.6)],
+['He crosses on the balli and stands on the cross.',1.8,Mv('M1',[6.2,3.12,-0.6],[11.5,3.12,-0.6])],
+['M2 moves onto the balli. M3 climbs the plank onto A with the load and the rope.',2.6,Mv('M2',[6.1,3.12,-0.6],[8.4,3.12,-0.6]),ON('L','M3'),Mv('M3',[0.9,0.05,0],[6,3.12,0.4]),RA(5.8,3.2,0.6),RB(6.2,3.2,0.8)],
+['Nobody is on the plank now, so it is drawn up and passed forward.',2,Wd('P',6.3,4.4,12.8,4.4,0.6)],
+['The commander lays it from B to C on the other side of the bar (5.5 ft gap, 6.5 ft plank).',1.8,Wd('P',11.2,3.12,17.7,3.12,0.6)],
+['The rope is passed forward. He ties it from B\'s rotating rod to C\'s upright as a hand line.',2,RA(12.6,3.3,1.6),RB(17,3.6,2.1)],
+['The commander crosses the plank to C.',1.6,Mv('M1',[11.6,3.12,0.6],[17,3.12,0.6],[17,3.12,-1.4])],
+['M2 moves up to B. M3 brings the load along the balli and passes it forward to the commander.',2.6,Mv('M2',[11.5,3.12,-0.6]),Mv('M3',[6.2,3.12,-0.6],[10.4,3.12,-0.6]),ON('L','M1')],
+['M2 and M3 cross the plank to C. The balli behind them is now free.',2.6,Mv('M2',[11.6,3.12,0.6],[16.8,3.12,0.6]),Mv('M3',[11.5,3.12,-0.6],[11.6,3.12,0.6],[16.2,3.12,0.6])],
+['They draw the balli forward, under the hand line, and lay it from C to frame D.',2,Wd('B',16.6,3.12,25.6,3.12,-0.6)],
+['The commander walks the balli to D and jumps the 3.5 ft down to the finish. The load is passed down to him.',2.8,Mv('M1',[17.2,3.12,-0.6],[22.5,3,-0.6],[27,0,-0.6,1],[28,0,-1.8]),AT('L',27.6,0,1.6)],
+['M2 follows.',2.4,Mv('M2',[17.2,3.12,-0.6],[22.5,3,-0.6],[27,0,-0.6,1],[28.6,0,0])],
+['Last man M3 unties the rope and walks the balli to D.',2.4,Mv('M3',[16.9,3.12,0.6],[17.2,3.12,-0.6],[22.5,3,-0.6]),RA(22.3,3.06,0.6),RB(22.8,3.06,0.9)],
+['The plank and balli are handed down and he jumps to the finish.',2.6,Wd('P',28,0,34.5,0,-3),Wd('B',28,0,37,0,-4.4),RA(29,0.06,3),RB(30.6,0.06,3),Mv('M3',[27,0,-0.6,1],[29.4,0,1.2])],
+['Task complete. Put the material back as you found it, coil the rope, and thank your helpers.',2.4]],
+'red-goal':[
+['Read it: the L-frame\'s front edge is blue, so no material may rest there, and the middle of the goalpost crossbar is red. There are weld lugs on both uprights at 3.5 ft.',3.2],
+['The commander jumps the 3 ft gap onto the L-frame.',1.6,Mv('M1',[1.6,0,0],[6,3,0,1])],
+['The helpers hand up the balli and plank, the load comes up, and both helpers climb up.',2.6,WZ('B',6.2,3,0),WZ('P',7.2,3.44,0),AT('L',5.6,3,0.3),Mv('M2',[1.6,0,1],[5.6,3,1.2,1]),Mv('M3',[1.6,0,-1],[5.6,3,-1.2,1])],
+['The commander and M2 push the balli out and lay it on both weld lugs, parallel to the crossbar. It becomes a pivot at 3.5 ft.',2.4,WZ('B',14.12,3.5,0),Mv('M1',[9.2,3,-1.2]),Mv('M2',[8.6,3,1.2])],
+['The plank goes from the white rear of the L-frame onto the balli. It passes above the blue edge without touching it.',2,Wd('P',7.5,3,14.4,3.94)],
+['The commander sits and walks along the plank (no jumping on a slope), steps onto the balli and down to the finish.',2.8,Mv('M1',[7.8,3.05,0],[14.1,3.94,0],[18,0,0,1],[19,0,-1.6])],
+['The load is passed along the plank to him.',2,AT('L',18.6,0,1.4)],
+['M2 crosses the same way.',2.6,Mv('M2',[7.8,3.05,0],[14.1,3.94,0],[18,0,0,1],[19.4,0,0])],
+['M3, the last man, walks out to the balli and hands the plank down to the finish.',2.8,Mv('M3',[7.8,3.05,0],[14.0,3.94,0]),Wd('P',18.4,0,25.4,0,-3)],
+['He steps down. From the finish side, the balli is lifted off the lugs and brought in.',2.4,Mv('M3',[18,0,0,1],[20,0,1]),Wd('B',18.4,0,27.4,0,-4.4)],
+['Task complete. Put the material back and thank your helpers.',2]],
+'tyre':[
+['Read it: a flush white tile, then 8 ft of open ground to a goalpost with a blue top bar and a hanging tyre, then a short post. The pole with the red band must not be touched.',3.4],
+['M1 jumps the 3.5 ft onto the tile. M2 and M3 bring the balli to the line.',2.4,Mv('M1',[1.6,0,0],[6.4,0.25,0,1]),Mv('M2',[1.4,0,-1.2]),Mv('M3',[1.0,0,-2.2])],
+['The balli is passed to M1 and lifted, keeping it off the ground.',2,Wd('B',5.6,0.25,14.6,1.6)],
+['M1 pushes the tip through the centre of the tyre, so the tyre carries it.',2,Wd('B',6.45,0.25,15.38,1.35),Mv('M1',[5.9,0.25,0.5])],
+['M2 joins him on the tile to hold the butt down. M1 walks up the balli while the others steady the tyre.',2.8,Mv('M2',[1.6,0,0],[6.0,0.25,-0.5,1]),Mv('M1',[6.6,0.3,0],[14.9,1.3,0])],
+['M3 brings the plank along the balli and passes it to M1.',2.4,ON('P','M3'),Mv('M3',[1.6,0,0],[6.2,0.25,0.4,1],[6.8,0.3,0],[12.6,1.0,0])],
+['M1 lays the plank from the balli across to the short post.',1.8,Wd('P',13.9,1.61,20.3,2.5)],
+['M1 walks the plank to the post and jumps 3.5 ft to the finish.',2.4,Mv('M1',[15.0,1.8,0],[20,2.5,0],[24.4,0,0,1],[25.4,0,-1.6])],
+['M3 moves onto the plank and M2 onto the balli to pass the load along. It never touches the ground.',2.6,Mv('M3',[13.6,1.7,0],[17.6,2.2,0]),Mv('M2',[6.6,0.3,0],[10.4,0.8,0]),AT('L',10.4,3.4,-0.6)],
+['...forward to M1 at the finish.',1.8,AT('L',25,0,1.4)],
+['M3 and M2 cross one at a time; last man M4 comes up the balli to the tyre.',4,Mv('M3',[20,2.5,0],[24.4,0,0,1],[26.4,0,0]),Mv('M2',[14.9,1.3,0],[15.2,1.8,0],[20,2.5,0],[24.4,0,0,1],[26.4,0,1.4]),Mv('M4',[1.6,0,0],[6.2,0.25,0,1],[6.6,0.3,0],[14.9,1.3,0])],
+['Last man M4 walks to the post. He lifts the plank forward and hands it down.',2.6,Mv('M4',[15.6,1.8,0],[20,2.5,0]),Wd('P',25,0,31.5,0,-3)],
+['He reaches back, draws the balli forward through the tyre and passes it down, then jumps to the finish.',2.8,Wd('B',25,0,34,0,-4.4),RA(27,0.06,3),RB(28.6,0.06,3),Mv('M4',[24.4,0,0,1],[27,0,-0.6])],
+['Obstacle cleared: group, load, plank and balli across. Nothing touched the red-band pole.',2.2]],
+'twin-stump':[
+['Read it: twin stumps with blue caps (men only, room for two), a low H-frame, then a V of poles with blue tops. Material may rest only on white: the brace between the stumps, the crossbar, and the bottom of the V.',3.6],
+['M1 and M2 jump the 3.5 ft onto the two stumps.',2,Mv('M1',[1.6,0,-0.6],[5.75,2.5,-0.6,1]),Mv('M2',[1.4,0,0.9],[5.75,2.5,0.6,1])],
+['M3 brings the plank to the line and passes it up.',1.8,ON('P','M3'),Mv('M3',[1.5,0,0])],
+['They lay it from the white brace to the H-frame crossbar (5 ft gap, 6.5 ft plank), keeping it off the blue caps.',2,Wd('P',6.0,1.8,12.45,2.62)],
+['M1 steps down onto the plank and walks to the crossbar.',2,Mv('M1',[6.4,1.85,0],[11.5,2.62,0])],
+['M3 jumps onto the free stump. M2 carries the balli along the plank to M1.',2.4,Mv('M3',[1.6,0,-0.6],[5.75,2.5,-0.6,1]),Mv('M1',[11.5,2.62,-1.2]),Mv('M2',[6.6,1.85,0],[10.2,2.4,0]),ON('B','M2')],
+['M1 lays the balli from the crossbar down into the white bottom of the V. Its tip ends near the finish line.',2,Wd('B',10.6,2.8,19.4,1.0)],
+['M1 walks down the balli and steps off the tip to the finish.',2.4,Mv('M1',[11.8,2.6,0],[19,1.1,0],[20.6,0,0],[21.6,0,-1.4])],
+['The load is passed along the chain: start, stump, plank, balli...',2.2,AT('L',8.5,4,0.4)],
+['...to the finish.',1.6,AT('L',21.6,0,1.4)],
+['M2, M3 and M4 cross one at a time. Only two fit on the stumps, so they cycle through.',4.4,Mv('M2',[11.8,2.6,0],[19,1.1,0],[20.6,0,0],[22.4,0,0]),Mv('M3',[6.4,1.85,0],[11.4,2.62,0.9],[11.8,2.6,0],[19,1.1,0],[20.6,0,0],[22.8,0,1.4]),Mv('M4',[1.6,0,0.6],[5.75,2.5,0.6,1],[6.4,1.85,0],[11.4,2.62,1])],
+['Last man M4 pulls the plank forward and passes it along to the finish.',2.2,Wd('P',21,0,27.5,0,-3)],
+['He walks down the balli and steps off; the balli is drawn in. Obstacle cleared.',2.6,Mv('M4',[11.8,2.6,0],[19,1.1,0],[20.6,0,0],[23.4,0,-0.4]),Wd('B',21.5,0,30.5,0,-4.4),RA(22,0.06,3),RB(23.6,0.06,3)]],
+'hurdle-chain':[
+['Read it: three white hurdles, no load and one rope. Every gap between them is over 4 ft. Men may sit astride the crossbars.',3],
+['Lean the plank from the start line up onto hurdle A.',2,Mv('M1',[0.4,0,-2.6]),Mv('M2',[-1.6,0,-2.6]),Wd('P',-0.1,0,5.3,3.62)],
+['M1, the lightest, walks up and sits astride crossbar A.',1.8,Mv('M1',[0.2,0.05,0],[5,3.62,0])],
+['M2 brings the balli up the plank.',2,ON('B','M2'),Mv('M2',[0.2,0.05,0],[4.2,2.8,0])],
+['The balli rests on A and B. M1 ties it to B\'s crossbar with a simple loop, keeping the rope straight so it can\'t slide.',2.4,Wd('B',4.4,3.67,13.4,2.86,-0.7),RA(10.5,3.3,-0.7),RB(10.6,3.2,-1.1)],
+['M1 shuffles along the balli to B.',1.8,Mv('M1',[5.2,3.62,-0.7],[10.5,3.12,-0.7])],
+['M2, M3 and M4 come up onto A and the balli.',3,Mv('M2',[5,3.62,0.6]),Mv('M3',[0.2,0.05,0],[5,3.62,0],[7.5,3.4,-0.7]),Mv('M4',[0.2,0.05,0],[5,3.62,0])],
+['Nobody is on the plank, so it is drawn up and passed forward to M1.',2,Wd('P',6,4.6,12.5,4.6,0.7)],
+['M1 lays the plank from B up to the T-post C.',1.8,Wd('P',10.1,3.12,16.5,3.62,0.7)],
+['M1 crosses to C and drops the 3 ft to the finish.',2.4,Mv('M1',[10.6,3.12,0.7],[16,3.62,0.7],[19.6,0,0.7,1],[20.6,0,-1.4])],
+['M3 and M2 follow: along the balli to B, up the plank to C, down to the finish.',4,Mv('M3',[10.4,3.12,-0.7],[10.6,3.12,0.7],[16,3.62,0.7],[19.6,0,0.7,1],[21.4,0,0]),Mv('M2',[5.2,3.62,-0.7],[10.4,3.12,-0.7],[10.6,3.12,0.7],[16,3.62,0.7],[19.6,0,0.7,1],[21.8,0,1.4])],
+['Last man M4 pins the balli with a leg, unties it, and crosses to C.',2.8,Mv('M4',[5.2,3.62,-0.7],[10.4,3.12,-0.7],[10.6,3.12,0.7],[16,3.62,0])],
+['The balli, plank and rope are handed down and M4 drops to the finish. Obstacle cleared.',2.6,Wd('B',20,0,29,0,-4.4),Wd('P',20,0,26.5,0,-3),RA(21,0.06,3),RB(22.6,0.06,3),Mv('M4',[19.6,0,0,1],[22.6,0,-0.6])],
+['Before using any bridge, the group checked it was steady. That habit is what the GTO notices.',2]],
+'v-lane':[
+['Read it: a V-shaped lane. Bench, a drum to the left, a stump to the right, then a goalpost frame. The lines extend to infinity: no walking round them, no cutting the corner.',3.6],
+['M1 and M2 jump the 3 ft onto the low bench.',2,Mv('M1',[1.6,0,0],[5.6,1.5,0,1]),Mv('M2',[1.6,0,1],[5.6,1.5,1,1])],
+['M3 passes up the plank.',1.8,ON('P','M3'),Mv('M3',[1.4,0,0])],
+['They turn it toward the drum and lay it diagonally from the bench up onto the drum.',2.2,W3('P',8.5,1.5,0,14.25,3,-2.55),Mv('M1',[8.2,1.5,0.7])],
+['M1 walks up the plank onto the drum. Two men can stand on it.',2,Mv('M1',[8.6,1.55,0],[14.4,3,-2.5])],
+['M2 brings the balli up the plank.',2.2,ON('B','M2'),Mv('M2',[8.6,1.55,0],[13.6,2.9,-2.2])],
+['M1 lays the balli from the drum across to the stump.',2,W3('B',14.5,3,-2.5,21.63,1.67,2.83)],
+['M1 walks the balli to the stump.',2,Mv('M1',[14.8,3,-2.3],[19.95,2,1.5])],
+['M2 moves to the drum; M3 and M4 come onto the bench, M4 with the load.',2.6,Mv('M2',[14.6,3,-2.8]),Mv('M3',[1.6,0,0],[5.8,1.5,0.4,1],[8,1.5,-0.6]),ON('L','M4'),Mv('M4',[1.6,0,1],[5.6,1.5,1,1])],
+['Everyone gets onto the drum and balli before the plank is moved.',2.8,Mv('M3',[8.6,1.55,0],[14.2,3,-2.2],[17.2,2.5,-0.1]),Mv('M4',[7.8,1.5,0.2],[8.6,1.55,0],[14.6,3,-2.2])],
+['The plank is drawn up and passed forward, then laid from the stump up to the frame\'s crossbar.',2.4,W3('P',19.7,2,1.55,25.28,5.13,0.41)],
+['M1 walks up the plank and sits astride the crossbar.',2,Mv('M1',[20.2,2.1,1.4],[24.5,4.62,0.5])],
+['Everyone moves up onto the stump and the plank. Last man M4 brings the load.',3.4,Mv('M2',[14.8,3,-2.3],[19.8,2,1.4],[22.2,3.3,1.0]),Mv('M3',[19.8,2,1.4],[21.4,2.9,1.1]),Mv('M4',[14.8,3,-2.3],[19.95,2,1.5])],
+['M4 draws the balli forward over the stump and it is passed up the plank to M1.',2.4,ON('B','M1')],
+['M1 lays the balli from the crossbar down to the finish as a slide.',1.8,Wd('B',24.0,4.95,31.6,0,-0.8),Mv('M1',[24.5,4.62,-0.8])],
+['M1 slides down to the finish. The load is passed down to him.',2.6,Mv('M1',[25.2,4.4,-0.8],[29,1.7,-0.8],[31.8,0,-0.8],[32.6,0,-2.2]),AT('L',32.2,0,1.6)],
+['M2, M3 and M4 follow: up the plank, over the crossbar, down the balli.',4.4,Mv('M2',[24.5,4.62,0.3],[25.2,4.4,-0.8],[29,1.7,-0.8],[31.8,0,-0.8],[33.4,0,0]),Mv('M3',[24.4,4.62,0.4],[25.2,4.4,-0.8],[29,1.7,-0.8],[31.8,0,-0.8],[34,0,1.2]),Mv('M4',[20.2,2.1,1.4],[24.4,4.62,0.5])],
+['Last man M4 pulls the plank up onto the frame, hands it down, and slides down.',3,Wd('P',32,0,38.5,0,-3.2),Mv('M4',[25.2,4.4,-0.8],[29,1.7,-0.8],[31.8,0,-0.8],[34.4,0,-1])],
+['The balli comes in and the material is put back neatly. Obstacle cleared.',1.8,Wd('B',32,0,41,0,-4.6),RA(33,0.06,3),RB(34.6,0.06,3)]],
+'chevron':[
+['Read it (Air Force colours): yellow takes men but no material; the chevron\'s outer ends are red; only white middles take the plank and balli. No load, one rope.',3.4],
+['All four jump the 3 ft onto bench A.',2.6,Mv('M1',[1.6,0,0],[6,1.5,0,1],[9.2,1.5,0.4]),Mv('M2',[1.6,0,0.4],[6,1.5,0.4,1],[7.6,1.5,-0.4]),Mv('M3',[1.6,0,-0.4],[6,1.5,-0.4,1],[6.6,1.5,0.4]),Mv('M4',[1.6,0,0.2],[5.4,1.5,0,1])],
+['The plank, balli and rope are handed up. Keep the wood off the yellow end.',2,ON('P','M1'),ON('B','M3'),RA(8,1.56,0.5),RB(8.5,1.56,0.6)],
+['M1 lays the plank from A\'s white middle to the white part of arm 1, clear of its red end.',2,W3('P',9.55,1.5,0.05,15.75,1.5,-1.16)],
+['M1 crosses and walks arm 1 to the apex. The rope is tied from A to the apex as a hand line.',3,Mv('M1',[9.6,1.5,0],[15.7,1.5,-1.1],[19,1.5,1.0]),RA(8,1.9,0.3),RB(19,2.4,1.2)],
+['M3 carries the balli along to the apex while M1 walks on down arm 2.',3,Mv('M1',[22.2,1.5,-1.0]),Mv('M3',[9.6,1.5,0],[15.7,1.5,-1.1],[18,1.5,0.5]),ON('B','M3')],
+['The balli is passed to M1.',1.4,ON('B','M1')],
+['M1 lays it from arm 2\'s white part to bench C, clear of the red end.',2,W3('B',22.3,1.5,-1.05,31.19,1.5,0.39)],
+['M1 crosses to C and jumps the 3 ft down to the finish.',2.6,Mv('M1',[22.4,1.5,-1.0],[30,1.5,0.2],[33.2,1.5,0.2],[37,0,0.2,1],[38,0,-1.4])],
+['M3 and M2 follow the same way, steadied by the hand line.',4.4,Mv('M3',[19.2,1.5,1.0],[22.4,1.5,-1.0],[30,1.5,0.2],[33.2,1.5,0.2],[37,0,0.2,1],[38.4,0,0]),Mv('M2',[9.6,1.5,0],[15.7,1.5,-1.1],[19,1.5,1.0],[22.4,1.5,-1.0],[30,1.5,0.2],[33.2,1.5,0.2],[37,0,0.2,1],[38.8,0,1.4])],
+['Last man M4 unties the rope and crosses the plank onto arm 1.',2.6,Mv('M4',[9.6,1.5,0],[15.9,1.5,-1.0]),RA(15.6,1.56,-1.4),RB(15.9,1.56,-1.6)],
+['He lifts the plank and carries it over the arms to arm 2.',2.6,ON('P','M4'),Mv('M4',[19,1.5,1.0],[22.4,1.5,-1.0])],
+['He crosses on the balli, and everything goes down to the finish. Obstacle cleared.',3.2,Mv('M4',[30,1.5,0.2],[33.2,1.5,0.2],[37,0,0.2,1],[39,0,-0.6]),Wd('P',37.5,0,44,0,-3),Wd('B',37.5,0,46.5,0,-4.4),RA(38,0.06,3),RB(39.6,0.06,3)]]
 };
 let watchFromLearn=false;
 window.gtoWatch=id=>{window.gtoLearn?.close();$('guide').classList.remove('open');if(!cur||cur.id!=id){history.replaceState(null,'','#'+id);load(id)}if(mode!='gt')setMode('gt');watchFromLearn=true;startPlay();$('pExit').innerHTML='Back to lesson <kbd>Esc</kbd>'};
@@ -930,13 +1227,14 @@ function drawActor(a){const s=a.s,o=a.o;
  else{o.userData.tube.geometry.dispose();o.userData.tube.geometry=new THREE.TubeGeometry(ropeCurve(new THREE.Vector3(s.a.x,s.a.y,s.a.z),new THREE.Vector3(s.b.x,s.b.y,s.b.z)),24,.07,6)}}
 function pathOf(from,pts){const P=[{x:from.x,y:from.y,z:from.z}].concat(pts.map(q=>({x:q[0],y:q[1],z:q[2],hop:!!q[3]})));const seg=[];let tot=0;for(let i=1;i<P.length;i++){const l=Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y,P[i].z-P[i-1].z);seg.push(l);tot+=l}return{P,seg,tot}}
 function pathAt(pa,u){if(pa.tot<1e-6)return{...pa.P[pa.P.length-1],dx:0,dz:0};let d=u*pa.tot;for(let i=0;i<pa.seg.length;i++){if(d<=pa.seg[i]||i==pa.seg.length-1){const a=pa.P[i],b=pa.P[i+1],k=pa.seg[i]?Math.min(1,d/pa.seg[i]):1;return{x:lerp(a.x,b.x,k),y:lerp(a.y,b.y,k)+(b.hop?1.3*Math.sin(Math.PI*k):0),z:lerp(a.z,b.z,k),dx:b.x-a.x,dz:b.z-a.z}}d-=pa.seg[i]}}
+const woodPose3=(w,t)=>{const[x1,y1,z1,x2,y2,z2]=w,hz=Math.hypot(x2-x1,z2-z1),tl=Math.atan2(y2-y1,hz);return{x:(x1+x2)/2,y:(y1+y2)/2+T[t]/2/Math.cos(tl),z:(z1+z2)/2,yaw:Math.atan2(-(z2-z1),x2-x1),tilt:tl}};
 const woodPose=(w,len,t)=>{const[x1,y1,x2,y2,z]=w,tl=Math.atan2(y2-y1,x2-x1);return{x:(x1+x2)/2,y:(y1+y2)/2+T[t]/2/Math.cos(tl),z,yaw:0,tilt:tl}};
 function beginBeat(i){const b=play.beats[i],A=play.A;play.from={};for(const id in A)play.from[id]=JSON.parse(JSON.stringify(A[id].s));
  play.paths={};for(const m of b.slice(2)){if(m.p)play.paths[m.a]=pathOf(A[m.a].s,m.p);if(m.rbp)play.paths.Rb=pathOf(A.R.s.b,m.rbp)}play.i=i;play.t=0;showBeat()}
 function evalBeat(u){const b=play.beats[play.i],A=play.A,F=play.from,e=ease(Math.min(1,u)),mv=b.slice(2);
  for(const m of mv)if(m.p){const q=pathAt(play.paths[m.a],e),s=A[m.a].s;s.x=q.x;s.y=q.y;s.z=q.z;if(Math.hypot(q.dx,q.dz)>.05)s.ry=Math.atan2(-q.dz,q.dx)}
  for(const m of mv){const a=A[m.a];if(!a)continue;const s=a.s,f=F[m.a];
-  if(m.w||m.wz){const g=m.w?woodPose(m.w,s.len,a.t):{x:m.wz[0],y:m.wz[1]+T[a.t]/2,z:m.wz[2],yaw:Math.PI/2,tilt:0};for(const k of['x','y','z','yaw','tilt'])s[k]=lerp(f[k],g[k],e)}
+  if(m.w||m.wz||m.w3){const g=m.w3?woodPose3(m.w3,a.t):m.w?woodPose(m.w,s.len,a.t):{x:m.wz[0],y:m.wz[1]+T[a.t]/2,z:m.wz[2],yaw:Math.PI/2,tilt:0};for(const k of['x','y','z','yaw','tilt'])s[k]=lerp(f[k],g[k],e)}
   else if(m.on){const h=A[m.on].s,k=ease(Math.min(1,u/.3));const g=a.t=='load'?{x:h.x+.8*Math.cos(h.ry),y:h.y+2.2,z:h.z-.8*Math.sin(h.ry)}:{x:h.x,y:h.y+3.5,z:h.z+.75,yaw:0,tilt:0};for(const k2 in g)s[k2]=lerp(f[k2],g[k2],k)}
   else if(m.at){['x','y','z'].forEach((k,j)=>s[k]=lerp(f[k],m.at[j],e))}
   else if(m.ra||m.rb){for(const[end,v]of[['a',m.ra],['b',m.rb]])if(v)['x','y','z'].forEach((k,j)=>s[end][k]=lerp(f[end][k],v[j],e))}
@@ -951,7 +1249,7 @@ function startPlay(){if(mode!='gt')return;const beats=SCRIPTS[cur.id];if(!beats)
 function stopPlay(){if(!play)return;const back=play.fromLearn;play=null;setTimeout(()=>back&&window.gtoLearn?.open(),0);playG.clear();pieceG.visible=true;ghostG.visible=true;$('tb').classList.remove('play');$('cap').hidden=true;$('sol').hidden=true;$('solB2').textContent='▶ Show full solution';$('pExit').innerHTML='Exit <kbd>Esc</kbd>';chip()}
 function togglePlay(){if(!play)return;if(play.done){play.done=false;seek(0);play.on=true}else play.on=!play.on;showBeat()}
 function stepPlay(d){if(!play)return;play.done=false;seek(play.i+d);showBeat()}
-function tickPlay(dt){if(!play||!play.on)return;const b=play.beats[play.i];if(play.gap>0){play.gap-=dt*play.speed;if(play.gap<=0){if(play.i+1<play.beats.length){beginBeat(play.i+1)}else{play.on=false;play.done=true;showBeat()}}return}
+function tickPlay(dt){if(!play||!play.on)return;const b=play.beats[play.i];if(play.gap>0){play.gap-=dt*play.speed;if(play.gap<=0){if(play.i+1<play.beats.length){beginBeat(play.i+1)}else{play.on=false;play.done=true;showBeat();if(!cur.var&&fuList().length){fuShown=true;if(!fuOpen)openFu(0);pingFu()}}}return}
  play.t+=dt*play.speed;const u=play.t/b[1];evalBeat(u);if(u>=1)play.gap=.6}
 $('solB2').onclick=()=>play?stopPlay():startPlay();$('bSol').onclick=()=>play?stopPlay():startPlay();
 $('pPlay').onclick=togglePlay;$('pPrev').onclick=()=>stepPlay(-1);$('pNext').onclick=()=>stepPlay(1);$('pExit').onclick=stopPlay;
@@ -961,9 +1259,9 @@ $('hintB').onclick=()=>$('hint').innerHTML=`<span class="hint" style="display:bl
 $('bReset').onclick=()=>{pieces=initPieces(cur);for(const p of pieces){if(isWood(p))settleWood(p);else if(p.t!='rope')settlePoint(p)}sel=null;buildPieces();save();judge()};
 pickSel.onchange=()=>{location.hash=pickSel.value};
 $('rand').onclick=()=>{let s;do s=G.SC[Math.floor(Math.random()*G.SC.length)];while(s==cur);location.hash=s.id};
-$('plan').addEventListener('input',()=>ls.set('gto3d.plan.'+cur.id,$('plan').value));
-document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=ls.get('gto3d.rate',{});r[cur.id]=+b.dataset.r;ls.set('gto3d.rate',r);score()});
-function score(){const r=ls.get('gto3d.rate',{}),n=Object.keys(r).length,g=Object.values(r).filter(v=>v==2).length;$('score').textContent=`Progress: ${n} of ${G.SC.length} tried, ${g} solved cleanly.`+(r[cur.id]!=null?` This one: ${['missed','close','got it'][r[cur.id]]}.`:'')}
+$('plan').addEventListener('input',()=>ls.set('gto3d.plan.'+(base||cur).id,$('plan').value));
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=ls.get('gto3d.rate',{});r[(base||cur).id]=+b.dataset.r;ls.set('gto3d.rate',r);score()});
+function score(){const r=ls.get('gto3d.rate',{}),n=Object.keys(r).length,g=Object.values(r).filter(v=>v==2).length;$('score').textContent=`Progress: ${n} of ${G.SC.length} tried, ${g} solved cleanly.`+(r[(base||cur).id]!=null?` This one: ${['missed','close','got it'][r[(base||cur).id]]}.`:'')}
 /* timer */
 const tm=$('tm'),tSel=$('tSel'),tGo=$('tGo');let left=600,tid=null;
 const show=()=>{tm.textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;tm.classList.toggle('low',left<=60)};
