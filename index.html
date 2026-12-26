@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GTO 3D practice ground</title>
-<meta name="claude:search" content="A 3D practice ground for SSB and AFSB GTO outdoor tasks. Orbit around progressive group task, half group task and command task obstacles built like a real GTO ground (white pipe benches, concrete rings, poles, painted colour codes), drag the plank, balli, rope, candidates and load into place with gravity, and a rule checker flags colour and out-of-bounds violations. Includes a 3D individual obstacles course, timer, step-by-step model solutions and a rules guide.">
+<meta name="claude:search" content="A GTO learning module and 3D practice ground for SSB and AFSB GTO outdoor tasks. Orbit around progressive group task, half group task and command task obstacles built like a real GTO ground (white pipe benches, concrete rings, poles, painted colour codes), drag the plank, balli, rope, candidates and load into place with gravity, and a rule checker flags colour and out-of-bounds violations. Includes a 3D individual obstacles course, timer, step-by-step model solutions and a rules guide.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -68,6 +68,24 @@ ol.steps li.cur{background:#fff3c4;color:#2a2100}
 kbd{font:600 12px Barlow;border:1px solid var(--line);border-radius:4px;padding:1px 5px;background:var(--card)}
 .iol button{display:block;width:100%;text-align:left;margin:4px 0;font-weight:500}
 .iol button b{display:inline-block;width:28px}
+#learn{position:fixed;inset:0;background:var(--bg);z-index:11;display:none}#learn.open{display:block}
+.lwrap{display:grid;grid-template-columns:300px minmax(0,1fr);height:100%}
+.lnav{border-right:1px solid var(--line);padding:14px;overflow-y:auto;background:var(--ol2)}
+.lnav ol{list-style:none;padding:0;margin:0;display:grid;gap:4px}.lnav li button{width:100%;text-align:left;font-weight:500;background:transparent;border-color:transparent}
+.lnav li button.cur{background:var(--card);border-color:var(--line);font-weight:700}
+.lprog{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.lprog i{display:block;height:100%;background:var(--ok);width:0}
+.lmain{overflow-y:auto;padding:22px clamp(16px,4vw,48px) 60px;max-width:980px;outline:none}
+.lmain h2{font-size:clamp(28px,4vw,40px);margin-top:4px}.lmain .lead{font-size:18px;max-width:70ch}
+.lmain p,.lmain li{max-width:72ch}.lmain .card b{display:block;font:700 19px 'Barlow Condensed'}.lmain .card p{margin:4px 0 8px}
+.lmain button[data-watch]{margin:6px 6px 6px 0}
+.lmain table{margin:6px 0}.ok{color:var(--ok);font-weight:600}.no{color:var(--red);font-weight:600}
+.formula{font:700 22px 'Barlow Condensed';text-align:center;margin:10px 0}
+.calc label,.az label{display:grid;gap:4px;font-size:14px;font-weight:600}.calc input,.az input,.az select{font:16px Barlow;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.azg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+#aOut{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.tech{font-size:20px;margin:0 0 6px}.lmain .card .tech b{display:inline;font:700 20px Barlow}.tech b{color:var(--ol);background:var(--acc);padding:2px 10px;border-radius:6px;color:#2a2100}
+.qq{border-top:1px solid var(--line);padding:6px 0}.qq button.right{background:#d8efcf;border-color:var(--ok);color:#1b3d10}.qq button.wrong{background:#fde3df;border-color:var(--red);color:#5c140c}
+.lnext{margin-top:24px;border-top:1px solid var(--line);padding-top:14px;justify-content:space-between}
+@media(max-width:860px){.lwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.lnav{border-right:0;border-bottom:1px solid var(--line);max-height:34vh}.lnav ol{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto}}
 #guide{position:fixed;inset:0;background:var(--bg);overflow-y:auto;display:none;z-index:10}
 #guide.open{display:block}
 #guide .wrap{max-width:1100px;margin:0 auto;padding:18px 18px 60px}
@@ -94,6 +112,7 @@ section.g{padding-top:16px}
 <header>
  <h1>GTO 3D practice ground</h1>
  <nav>
+  <button id="mLearn">Learn</button>
   <button id="mGT" class="cur">Group tasks</button>
   <button id="mIO">Individual obstacles</button>
   <button id="mGuide">Rules and guide</button>
@@ -176,6 +195,194 @@ section.g{padding-top:16px}
   <section class="g" id="g-src"><h3>Sources</h3><p>Rules and obstacle types are compiled from coaching guides; the 3D models are built from photos of real GTO grounds. There is no official public archive of every obstacle ever set, so the obstacles here teach the recurring patterns.</p><ul id="src"></ul></section>
  </div>
 </div>
+
+<div id="learn" role="dialog" aria-label="Learn GTO">
+ <div class="lwrap">
+  <aside class="lnav">
+   <div class="row" style="justify-content:space-between;margin-bottom:8px"><b style="font:700 22px 'Barlow Condensed'">Learn GTO</b><button id="lClose" class="pri">Go to the ground</button></div>
+   <div class="lprog"><i id="lBar"></i></div><p class="mut" id="lProg" style="margin:4px 0 10px;font-size:14px"></p>
+   <ol id="lList"></ol>
+  </aside>
+  <main class="lmain" id="lMain" tabindex="-1"></main>
+ </div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const W=(id,t)=>`<button class="acc" data-watch="${id}">▶ Watch in 3D: ${t}</button>`;
+const Q=(q,opts,ans,why)=>({q,opts,ans,why});
+const quizHTML=(qs,key)=>`<div class="quiz" data-key="${key}">${qs.map((x,i)=>`<div class="qq" data-i="${i}"><p><b>${i+1}. ${x.q}</b></p><div class="row">${x.opts.map((o,j)=>`<button data-o="${j}">${o}</button>`).join('')}</div><p class="why" hidden></p></div>`).join('')}</div>`;
+const QZ={};
+const L=[
+{t:'What the GTO is really watching',b:()=>`
+<p class="lead">In GTO outdoor tasks, the GTO is not scoring your structure. They are watching you, and judging officer-like qualities (OLQs) from how you behave in a group under a little pressure.</p>
+<div class="grid">
+<div class="card"><b>Effective intelligence</b><p>Do you come up with a <i>workable</i> idea quickly? A simple idea that works beats a clever idea that doesn't.</p></div>
+<div class="card"><b>Initiative</b><p>Do you speak up early, try something, and get the group moving?</p></div>
+<div class="card"><b>Cooperation</b><p>When someone else's idea is better, do you back it and help make it work?</p></div>
+<div class="card"><b>Ability to influence</b><p>Can you explain your idea clearly enough that others follow it?</p></div>
+<div class="card"><b>Stamina and courage</b><p>Do you physically carry, lift and climb, or only talk?</p></div>
+<div class="card"><b>Responsibility</b><p>Do you follow the rules yourself, look after the load, and help the weakest member across?</p></div>
+</div>
+<h3>Do</h3><ul><li>Look at the obstacle for 10 to 20 seconds, then say one clear idea.</li><li>If your idea is rejected, help with the chosen one at once.</li><li>Keep everyone together, and remind the group of the rules calmly.</li><li>Stay busy: carry the plank, hold the balli, pass the load.</li></ul>
+<h3>Don't</h3><ul><li>Shout over others or argue for a long time.</li><li>Stand at the back waiting for someone else to solve it.</li><li>Keep looking at the GTO for approval.</li><li>Break a rule to save time. It costs more than it saves.</li></ul>`},
+{t:'Read the ground: colours and boundaries',b:()=>`
+<p class="lead">Before you think about planks, know where people and materials are allowed to go. This decides half the solution.</p>
+<div class="scroll"><table><thead><tr><th>Colour</th><th>Men</th><th>Plank, balli, rope</th><th>Load</th></tr></thead><tbody>
+<tr><td><span class="sw" style="background:#efefea"></span>White</td><td class="ok">Yes</td><td class="ok">Yes</td><td class="ok">Yes</td></tr>
+<tr><td><span class="sw" style="background:#f2c230"></span>Yellow</td><td class="ok">Yes</td><td class="no">No</td><td class="no">No</td></tr>
+<tr><td><span class="sw" style="background:#c9302a"></span>Red</td><td class="no">No</td><td class="no">No</td><td class="no">No</td></tr>
+<tr><td><span class="sw" style="background:#2f6fc0"></span>Blue (some sets)</td><td class="ok">Body only</td><td class="no">No</td><td class="no">No</td></tr>
+<tr><td>Ground between start and finish lines</td><td class="no">No</td><td class="no">No</td><td class="no">No</td></tr></tbody></table></div>
+<h3>What this means in practice</h3>
+<ul><li><b>Red under a gap</b> is fine. Your bridge just has to pass over it without resting on it or touching it. Check the clearance before choosing a piece.</li>
+<li><b>Yellow is a stepping stone for men only.</b> Material has to pass through men's hands there and must never be put down.</li>
+<li><b>Infinity rule:</b> lines and obstacles go on forever sideways, up and down. You can't walk round, go under, or reach over from outside.</li>
+<li>The colours can change mid-task. In a command task the GTO may suddenly say "this is now red". Re-read the ground, don't panic.</li></ul>
+${W('clear-red','bridging over red')} ${W('yellow-step','passing through yellow')}
+<h3>Check yourself</h3>${quizHTML(QZ.c=[Q('Can the plank rest on a yellow drum?',['Yes','No'],1,'Yellow takes men only. The plank must not touch it.'),Q('Can a man stand on a yellow drum and hold the plank?',['Yes','No'],0,'Yes. The man is touching yellow, the plank is touching only the man.'),Q('Can a balli pass 1 ft above a red drum?',['Yes','No'],0,'Yes, as long as it never touches the red drum.')],'c')}`},
+{t:'Distance: the 4 ft rule',b:()=>`
+<p class="lead">No jump may be longer than 4 ft. Anything wider must be crossed using material, so every gap you see is a question: jump, or bridge?</p>
+<div class="card"><b>Gap ladder</b><div class="bars">
+<div><b>Up to 4 ft</b><i style="width:22%;background:#4d6b2a">Jump it</i></div>
+<div><b>4–7 ft</b><i style="width:48%;background:#6b5323">Plank across</i></div>
+<div><b>7–8 ft</b><i style="width:62%;background:#7a4a1f">Longer piece (balli)</i></div>
+<div><b>8–10 ft</b><i style="width:80%;background:#9a5a12">Cantilever or a middle support</i></div>
+<div><b>10 ft +</b><i style="width:100%;background:#b03a2a">Sling, swing or two pieces on a support</i></div></div></div>
+<h3>Judging distance on the spot</h3>
+<ul><li><b>Use the plank as a ruler.</b> Lay it beside the gap. If you know it's 6 ft, you can see at once whether the gap is more or less.</li>
+<li><b>Your stride</b> is about 2.5 ft and your arm span is about your height.</li>
+<li><b>Always measure edge to edge</b>, from where your feet leave to where they land, not centre to centre.</li>
+<li>A piece needs <b>at least 6 inches of bearing</b> on each end, so the piece must be about 1 ft longer than the gap.</li>
+<li>A 4 ft jump is the limit, not a target. A 4 ft jump onto a narrow drum top, carrying something, is risky. Bridge it if you have spare material.</li></ul>
+<h3>Check yourself</h3>${quizHTML(QZ.d=[Q('The gap is 5 ft and you have a 6 ft plank. What do you do?',['Jump it','Bridge it with the plank','Swing'],1,'5 ft is over the 4 ft limit, and 6 ft gives about 6 inches of bearing each end.'),Q('The gap is 3.5 ft onto a white bench. Must you use material?',['Yes','No'],1,'Under 4 ft, so you may jump. You can still bridge it if it helps the weaker members or the load.')],'d')}`},
+{t:'Heights and slopes',b:()=>`
+<p class="lead">When the far side is higher or lower, the piece has to cover a slope, not just the gap. The length you need is the diagonal.</p>
+<div class="card formula">Length needed ≈ √(gap² + height²) + 1 ft for bearing</div>
+<div class="card calc"><b>Slope calculator</b>
+<div class="row" style="margin-top:8px"><label>Gap (ft) <input id="cG" type="number" value="5" min="0" step="0.5" inputmode="decimal"></label><label>Height difference (ft) <input id="cH" type="number" value="6" min="0" step="0.5" inputmode="decimal"></label><label>Your longest piece (ft) <input id="cL" type="number" value="8" min="1" step="0.5" inputmode="decimal"></label></div>
+<p id="cOut" class="big" style="margin:10px 0 0"></p></div>
+<h3>Rules of thumb</h3>
+<ul><li><b>Going up a wall or tall platform:</b> lean the plank as a ramp. Lift it above the top, then set it down so most of it is on your side.</li>
+<li><b>Coming down a big drop:</b> use the other piece as a slide, or a rope to climb down. Don't jump down more than about 4 ft.</li>
+<li><b>A steep slope is hard to walk.</b> Over about 45°, men need to climb it on hands and feet, and a load needs a rope haul.</li>
+<li>A 4 ft bench can usually be climbed with a helping hand, so you don't always need a ramp. Use material where it saves the most.</li></ul>
+${W('wall-ramp','ramp up and slide down a 6 ft wall')} ${W('steps','up-and-down benches')}`},
+{t:'Rigidity, support and rope',b:()=>`
+<p class="lead">Wood is rigid, rope is flexible. The rules about tying decide which structures you're allowed to build.</p>
+<ul><li><b>Rigidity rule:</b> plank and balli must not be tied to each other to make one long piece. (Some boards also forbid tying wood to the obstacle, so ask in the briefing.)</li>
+<li><b>Resting is not tying.</b> Two pieces can rest side by side, or end to end on the same support.</li>
+<li><b>Rope can be tied to the structure</b>, then used to hold up the end of a plank, make a loop (sling) that carries wood, make a swing, or haul the load.</li>
+<li><b>Every piece needs support at both ends</b>, or a counterweight. A plank sticking out over a gap with nothing under its tip will tip over unless men stand on the back end.</li></ul>
+<h3>Where supports come from</h3>
+<div class="grid">
+<div class="card"><b>Standable structure</b><p>A drum or bench in the middle splits one big gap into two small ones.</p></div>
+<div class="card"><b>Small post or pillar</b><p>Too small for a man, but wood can rest on it. Rest two pieces end to end on it.</p>${W('post-overlap','pillar support')}</div>
+<div class="card"><b>Tall thin pole</b><p>Hang a rope loop from it at bridge height: a sling for two shorter pieces.</p>${W('sling','rope sling')}</div>
+<div class="card"><b>Overhead bar</b><p>Tie the rope to it and swing. Keep a tail to send the rope back.</p>${W('swing','goalpost swing')}</div>
+<div class="card"><b>Men</b><p>Men can act as counterweight on the back of a cantilever, or hold material over yellow.</p>${W('cantilever','cantilever')}</div>
+</div>`},
+{t:'The toolbox: 8 techniques',b:()=>`
+<p class="lead">Almost every obstacle ever set is one of these, or two of them combined. Learn to recognise which one the structure is asking for.</p>
+<div class="grid">
+${[['Bridge','Gap more than 4 ft but shorter than a piece. Rest it with bearing on both ends.','clear-red'],['Leapfrog','Several gaps in a row with two pieces. Keep one under the group, move the other forward.','drum-hop'],['Ramp and slide','A height you can\'t climb. Lean a piece up, and use another to come down.','wall-ramp'],['Cantilever','Gap a bit longer than your longest piece, nothing in the middle. Push it out, counterweight the back, jump the last 4 ft.','cantilever'],['Rope sling','A tall thin pole in a long gap. Hang a loop to carry two short pieces.','sling'],['Swing','An overhead bar over a gap you can\'t bridge. Swing across; send the rope back by its tail.','swing'],['Pass through','Yellow or blue in the way. Men stand there and pass material and load by hand.','yellow-step'],['Load haul','A heavy load and a height. Anchor the rope above, let a ramp take the weight, and haul.','load-up']].map(t=>`<div class="card"><b>${t[0]}</b><p>${t[1]}</p>${W(t[2],t[0].toLowerCase())}</div>`).join('')}
+</div>`},
+{t:'The method for any new structure',b:()=>`
+<p class="lead">This is the part that matters on the day. When you see a structure you've never seen, run these six questions in order, out loud in your head.</p>
+<div class="flow">
+<div><p><b>Where can men, material and load go?</b> Name every colour and mark the out-of-bounds areas.</p></div>
+<div><p><b>How wide is each gap, edge to edge?</b> Mark which are 4 ft or less (jump) and which need material.</p></div>
+<div><p><b>How high is each step?</b> For a slope, work out √(gap² + height²) and compare it with your pieces.</p></div>
+<div><p><b>What's in the middle or overhead?</b> A standable structure, a small post, a tall pole or a bar each points to a technique.</p></div>
+<div><p><b>How do the last man, all the material and the load get across?</b> Plan it before you start, not at the end.</p></div>
+<div><p><b>Say it in one sentence, then act.</b> "Plank to the drum, balli across to the bench, last man pulls the balli." If it fails, change one part, not everything.</p></div>
+</div>
+<h3>Try it: the structure analyser</h3>
+<p>Describe any gap from a real obstacle and get the technique to use, with the reasoning.</p>
+<div class="card az">
+<div class="azg">
+<label>Gap, edge to edge (ft)<input id="aG" type="number" value="9" min="0" step="0.5" inputmode="decimal"></label>
+<label>Landing is higher (+) or lower (−) by (ft)<input id="aH" type="number" value="0" step="0.5" inputmode="decimal"></label>
+<label>Plank length (ft)<input id="aP" type="number" value="8" min="0" step="0.5" inputmode="decimal"></label>
+<label>Balli length (ft, 0 if none)<input id="aB" type="number" value="0" min="0" step="0.5" inputmode="decimal"></label>
+<label>Landing surface<select id="aLand"><option value="w">White (anything)</option><option value="y">Yellow (men only)</option><option value="b">Blue (body only)</option></select></label>
+<label>In the middle of the gap<select id="aMid"><option value="none">Nothing</option><option value="stand">A white drum or bench you can stand on</option><option value="post">A small post or pillar (wood only)</option><option value="pole">A tall thin pole</option><option value="bar">An overhead bar or frame</option><option value="red">A red structure below</option></select></label>
+<label>Something tall to tie rope to on the landing side?<select id="aAnc"><option value="0">No</option><option value="1">Yes</option></select></label>
+<label>Rope available?<select id="aRope"><option value="1">Yes</option><option value="0">No</option></select></label>
+</div>
+<div id="aOut"></div></div>`},
+{t:'Last man, material and load',b:()=>`
+<p class="lead">Many groups solve the gap and then get stuck because the last man has nothing to walk on, or the plank is left behind. GTOs watch this closely.</p>
+<ul><li><b>Everything comes with you:</b> every man, every piece of material and the load move forward together. Nothing is left on the previous obstacle.</li>
+<li><b>Tie a rope tail</b> to any piece that has to come across after the last man, so someone on the far side can pull it over.</li>
+<li><b>The last man pulls the bridge after him:</b> on a two-piece bridge, he stands on the second piece and draws the first one across.</li>
+<li><b>The load is passed hand to hand.</b> Don't throw it, don't drop it, don't rest it on yellow or red. If it's heavy, haul it with rope over a ramp.</li>
+<li><b>Send the weakest member across in the middle</b>, with strong men on both sides to help.</li>
+<li><b>The group rule:</b> nobody moves on to the next obstacle until the whole group is done with this one.</li></ul>
+${W('drum-hop','the last man and the material coming across')} ${W('load-up','hauling a heavy load')}`},
+{t:'Command task: how to command',b:()=>`
+<p class="lead">In a command task you are the commander. You choose one or two helpers and you alone are responsible for getting across in about 10–15 minutes.</p>
+<h3>Brief in four parts (under a minute)</h3>
+<ol><li><b>Task:</b> "We have to get from here to that bench, with this plank and rope."</li><li><b>Rules:</b> "Red can't be touched, the ground is out of bounds, no jumps over 4 ft."</li><li><b>Plan:</b> "Plank out as a cantilever, you two stand on the back, I go out with the rope and tie it to the pole."</li><li><b>Order:</b> "I go first, then you, then you. Last man pulls the plank with the rope."</li></ol>
+<h3>While doing it</h3>
+<ul><li>Helpers are your hands, not your minds. Give short, clear instructions. If a helper has a good idea, you can take it, but you decide.</li>
+<li>Get involved yourself: go first, take the hard job.</li>
+<li>If the GTO changes a condition ("that's now red", "you've lost the rope"), stop, re-read, change one part of the plan, and carry on calmly.</li>
+<li>If an idea fails twice, switch to another one. Freezing is worse than a failed attempt.</li>
+<li>Thank your helpers. Pick different helpers in different tasks if you can.</li></ul>
+${W('cantilever','a command task solution')}`},
+{t:'Test yourself',b:()=>`<p class="lead">Ten questions on what you've learnt. Your best score is saved on this device.</p>${quizHTML(QZ.f=[
+Q('You see a 9 ft gap, an 8 ft plank, no balli, nothing in the middle, and a pole on the far side. Best idea?',['Jump it','Cantilever the plank, then tie its tip to the pole','Rest the plank on the ground in the middle'],1,'Overhang about 5 ft, jump the last 4 ft, then anchor the tip with rope for the others.'),
+Q('The landing bench is 6 ft higher and 5 ft away. Can an 8 ft plank make the ramp?',['Yes, √(25+36) ≈ 7.8 ft','No'],0,'√(5² + 6²) ≈ 7.8 ft, which just fits an 8 ft plank.'),
+Q('Which is allowed?',['Tying the plank to the balli to make one long piece','Resting the plank and balli end to end on a pillar','Pushing the balli under a red drum'],1,'Resting is fine. Tying wood to wood breaks the rigidity rule, and red must not be touched.'),
+Q('A tall thin pole stands in the middle of a 10 ft gap. You have two 6 ft pieces and a rope.',['Rope sling from the pole','Swing','Cantilever'],0,'Hang a loop at bridge height and rest both pieces in it.'),
+Q('Who can stand on yellow?',['Nobody','Men only','Men, material and load'],1,'Yellow is for men only.'),
+Q('Your idea was rejected and the group is trying another. What do you do?',['Keep arguing for yours','Help with theirs straight away','Wait and watch'],1,'Cooperation is an OLQ. Back the chosen plan and make it work.'),
+Q('There is an overhead bar above a 12 ft gap and you have a long rope.',['Swing, keeping a tail to send the rope back','Bridge it','Jump in stages'],0,'Nothing can span 12 ft, but the bar makes a swing possible.'),
+Q('When should you plan how the last man crosses?',['After everyone else is across','Before you start','Only if the GTO asks'],1,'The last man and the material decide whether the whole plan works.'),
+Q('In a command task the GTO says "the drum is now red". What do you do?',['Stop and complain','Re-read the ground, change one part of the plan, carry on','Ignore it'],1,'Calmly adapting is exactly what is being tested.'),
+Q('A 3.5 ft gap onto a white drum while carrying the load. Best practice?',['Jump with the load','Jump empty-handed and have the load passed across','Throw the load first'],1,'Jumping is allowed, but pass the load by hand and never throw it.')],'f')}<p id="fScore" class="big"></p>`}
+];
+let done=ls.get('learn.done',{}),cur=ls.get('learn.cur',0);
+function nav(){$('lList').innerHTML=L.map((l,i)=>`<li><button data-l="${i}" class="${i==cur?'cur':''}">${done[i]?'✓ ':''}${l.t}</button></li>`).join('');const n=Object.keys(done).length;$('lBar').style.width=(n/L.length*100)+'%';$('lProg').textContent=`${n} of ${L.length} lessons done`}
+function show(i){cur=Math.max(0,Math.min(L.length-1,i));ls.set('learn.cur',cur);const l=L[cur];
+ $('lMain').innerHTML=`<p class="mut" style="margin:0">Lesson ${cur+1} of ${L.length}</p><h2>${l.t}</h2>${l.b()}<div class="row lnext">${cur>0?`<button data-go="${cur-1}">← ${L[cur-1].t}</button>`:''}<button class="pri" data-done="${cur}">${cur<L.length-1?`Done, next: ${L[cur+1].t} →`:'Finish and go to the ground'}</button></div>`;
+ nav();$('lMain').scrollTop=0;$('lMain').focus({preventScroll:true});if($('cG'))calc();if($('aG'))analyse();if($('fScore')){const b=ls.get('learn.best',null);$('fScore').textContent=b!=null?`Best score so far: ${b}/10`:''}}
+function calc(){const g=+$('cG').value||0,h=+$('cH').value||0,l=+$('cL').value||0,need=Math.sqrt(g*g+h*h)+1,ang=Math.atan2(h,g||0.001)*180/Math.PI;
+ $('cOut').innerHTML=`You need about <b>${need.toFixed(1)} ft</b> (slope ${Math.sqrt(g*g+h*h).toFixed(1)} ft + 1 ft bearing), at about ${ang.toFixed(0)}°. `+(g<=4&&h<=1?'<span class="ok">Small enough to jump.</span>':need<=l?`<span class="ok">Your ${l} ft piece fits.</span>${ang>45?' It\'s steep: climb on hands and feet, and haul the load with rope.':''}`:`<span class="no">Your ${l} ft piece is too short.</span> Look for a middle support, a cantilever, or a rope.`)}
+function analyse(){const g=+$('aG').value||0,h=+$('aH').value||0,P=+$('aP').value||0,B=+$('aB').value||0,land=$('aLand').value,mid=$('aMid').value,anc=$('aAnc').value=='1',rope=$('aRope').value=='1';
+ const pieces=[P,B].filter(x=>x>0).sort((a,b)=>a-b),longest=pieces[pieces.length-1]||0,slope=Math.sqrt(g*g+h*h),need=slope+1,out=[];let tech='',watch='';
+ const fit=pieces.find(x=>x>=need);
+ if(g<=4&&h<=2&&h>=-4&&mid!='red'){tech='Jump';out.push(`The gap is ${g} ft, within the 4 ft limit, so men may jump it.`);out.push('Pass the load and material by hand. Bridge it anyway if you have a spare piece and weaker members.')}
+ else if(fit){tech=Math.abs(h)>2?(h>0?'Ramp':'Slide'):'Bridge';watch=Math.abs(h)>2?'wall-ramp':'clear-red';out.push(`You need about ${need.toFixed(1)} ft (√(${g}² + ${Math.abs(h)}²) + 1 ft bearing). Your ${fit} ft piece does it.`);
+  if(h>2)out.push('Lift the piece above the landing edge first, then set it down as a ramp with most of it on your side.');if(h<-2)out.push('It\'s a downward slope. Walk down carefully, or sit and slide.');
+  if(mid=='red')out.push('There is red below: make sure the piece passes over it without resting on or touching it. If it sags onto the red, use the longer or stiffer piece.')}
+ else if(mid=='stand'){tech='Split the gap';watch='drum-hop';out.push('The middle structure can take a man, so treat it as two smaller gaps.');out.push('Bridge (or jump) to the middle, then on to the landing. Leapfrog your pieces if you only have enough for one gap at a time.')}
+ else if(mid=='post'&&pieces.length>=2&&pieces[0]+pieces[1]>=need+1){tech='Two pieces on the post';watch='post-overlap';out.push('No single piece spans it, but the post can carry wood. Rest one piece from your side to the post and the other from the post to the landing, end to end.');out.push('Don\'t tie them together. Nobody stands on the post; step from one piece to the other over it.')}
+ else if(mid=='pole'&&rope&&pieces.length>=2&&pieces[0]+pieces[1]>=need+1){tech='Rope sling';watch='sling';out.push('Throw the rope over the pole and tie a loop hanging at bridge height.');out.push('Rest one piece from your side into the loop, and the other from the loop to the landing. Steady the loop as each man steps across.')}
+ else if(mid=='bar'&&rope){tech='Swing';watch='swing';out.push('Tie the rope to the middle of the overhead bar so it hangs to about 4 ft above your take-off.');out.push('Swing across with your legs up. Keep a long tail so the rope can be sent back. Swing the load across tied to the rope.')}
+ else if(longest&&longest+4>=g&&h<=1&&land!='b'){tech='Cantilever';watch='cantilever';const over=Math.max(g-4,0);out.push(`Push the ${longest} ft piece out about ${over.toFixed(1)} ft over the gap, keeping at least ${Math.max(longest-over,2).toFixed(1)} ft on your side. Men stand on the back end as counterweight.`);out.push('The first man walks out to the tip and jumps the last 4 ft or less.');
+  out.push(anc&&rope?'He then ties a rope from the tip up to the tall structure on the landing side. That holds the tip up for everyone else.':'For the others, the man on the far side must hold the tip down while one helper stays back as counterweight. Plan who crosses last; he may need the rope to pull the piece.')}
+ else{tech='Rethink: look for more support';out.push(`Nothing you have spans ${need.toFixed(1)} ft, and there's no support in the middle.`);out.push('Look again: is there anything to stand on, a post, a pole or a bar? Can rope be tied on the far side to hold a plank tip? Can two pieces overlap on a support? In a real task a solution always exists, so something on the obstacle is meant to be used.')}
+ if(land=='y'||land=='b')out.push(`The landing is ${land=='y'?'yellow':'blue'}: men may land on it, but no plank, balli or load may rest on it. The bridge must end beyond it, or men must hold the material.`);
+ out.push('Last man and material: decide now who goes last and how each piece comes across after him.');
+ $('aOut').innerHTML=`<p class="tech">Use: <b>${tech}</b></p><ol>${out.map(x=>`<li>${x}</li>`).join('')}</ol>${watch?`<p>${W(watch,'see a solved example')}</p>`:''}`}
+$('lMain').addEventListener('input',e=>{if(/^c[GHL]$/.test(e.target.id))calc();if(/^a/.test(e.target.id))analyse()});
+$('lMain').addEventListener('change',e=>{if(/^a/.test(e.target.id))analyse()});
+$('lMain').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.watch){window.gtoWatch?.(t.dataset.watch);return}
+ if(t.dataset.go!=null){show(+t.dataset.go);return}
+ if(t.dataset.done!=null){done[+t.dataset.done]=1;ls.set('learn.done',done);if(+t.dataset.done<L.length-1)show(+t.dataset.done+1);else{nav();closeL()}return}
+ if(t.dataset.o!=null){const qq=t.closest('.qq'),qz=t.closest('.quiz'),x=QZ[qz.dataset.key][+qq.dataset.i];if(qq.dataset.a)return;qq.dataset.a=1;const ok=+t.dataset.o==x.ans;t.classList.add(ok?'right':'wrong');if(!ok)qq.querySelectorAll('[data-o]')[x.ans].classList.add('right');const w=qq.querySelector('.why');w.hidden=false;w.innerHTML=`<b class="${ok?'ok':'no'}">${ok?'Correct.':'Not quite.'}</b> ${x.why}`;
+  if(qz.dataset.key=='f'){const all=qz.querySelectorAll('.qq[data-a]').length,right=qz.querySelectorAll('.right').length-qz.querySelectorAll('.wrong').length*0;const sc=[...qz.querySelectorAll('.qq')].filter(q=>q.dataset.a&&!q.querySelector('.wrong')).length;if(all==QZ.f.length){const b=Math.max(sc,ls.get('learn.best',0));ls.set('learn.best',b);$('fScore').innerHTML=`You scored <b>${sc}/10</b>. ${sc>=8?'Well done: you can read most structures.':sc>=5?'Good start. Revisit the lessons you missed.':'Go back through the lessons and try again.'} Best: ${b}/10`}}}});
+$('lList').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)show(+b.dataset.l)});
+function openL(){$('learn').classList.add('open');show(cur)}function closeL(){$('learn').classList.remove('open')}
+window.gtoLearn={open:openL,close:closeL};
+$('mLearn').onclick=openL;$('lClose').onclick=closeL;
+if(!ls.get('learn.seen',false)){ls.set('learn.seen',true);openL()}
+}
+</script>
 
 <script>
 /* ---------------- data (plain script so it loads even if 3D fails) ---------------- */
@@ -700,6 +907,8 @@ const SCRIPTS={
 ['The plank and balli are pulled up onto the platform.',2.2,WZ('P',12.2,6,0),WZ('B',11.4,6,0)],
 ['Task complete: all three men and the load are on the platform.',2.2]]
 };
+let watchFromLearn=false;
+window.gtoWatch=id=>{window.gtoLearn?.close();$('guide').classList.remove('open');if(!cur||cur.id!=id){history.replaceState(null,'','#'+id);load(id)}if(mode!='gt')setMode('gt');watchFromLearn=true;startPlay();$('pExit').innerHTML='Back to lesson <kbd>Esc</kbd>'};
 const playG=new THREE.Group();gtRoot.add(playG);
 let play=null;
 const lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
@@ -736,10 +945,10 @@ function evalBeat(u){const b=play.beats[play.i],A=play.A,F=play.from,e=ease(Math
 function seek(i){i=Math.max(0,Math.min(play.beats.length-1,i));for(const id in play.A){play.A[id].s=JSON.parse(JSON.stringify(play.A[id].init))}for(let k=0;k<i;k++){beginBeat(k);evalBeat(1)}beginBeat(i);evalBeat(0)}
 function showBeat(){const n=play.beats.length,b=play.beats[play.i];$('cap').hidden=false;$('cap').innerHTML=`<b>Step ${play.i+1} of ${n}</b>${b[0]}`;document.querySelectorAll('#steps li').forEach((li,j)=>li.classList.toggle('cur',j==play.i));const cl=document.querySelector('#steps li.cur');if(cl&&play.on)cl.scrollIntoView({block:'nearest'});$('pPlay').innerHTML=play.on?'Pause <kbd>Space</kbd>':(play.done?'Replay <kbd>Space</kbd>':'Play <kbd>Space</kbd>')}
 function startPlay(){if(mode!='gt')return;const beats=SCRIPTS[cur.id];if(!beats)return;sel=null;hideWarn();highlight();
- play={beats,A:playActors(),i:0,t:0,on:true,done:false,speed:+$('pSpeed').value,gap:0};pieceG.visible=false;ghostG.visible=false;
+ play={beats,A:playActors(),i:0,t:0,on:true,done:false,speed:+$('pSpeed').value,gap:0,fromLearn:watchFromLearn};watchFromLearn=false;pieceG.visible=false;ghostG.visible=false;
  $('tb').classList.add('play');$('chip').hidden=true;$('sol').hidden=false;$('solB2').textContent='■ Stop full solution';
  $('steps').innerHTML=beats.map(b=>`<li>${b[0]}</li>`).join('');seek(0);play.on=true;showBeat();camView('iso')}
-function stopPlay(){if(!play)return;play=null;playG.clear();pieceG.visible=true;ghostG.visible=true;$('tb').classList.remove('play');$('cap').hidden=true;$('sol').hidden=true;$('solB2').textContent='▶ Show full solution';chip()}
+function stopPlay(){if(!play)return;const back=play.fromLearn;play=null;setTimeout(()=>back&&window.gtoLearn?.open(),0);playG.clear();pieceG.visible=true;ghostG.visible=true;$('tb').classList.remove('play');$('cap').hidden=true;$('sol').hidden=true;$('solB2').textContent='▶ Show full solution';$('pExit').innerHTML='Exit <kbd>Esc</kbd>';chip()}
 function togglePlay(){if(!play)return;if(play.done){play.done=false;seek(0);play.on=true}else play.on=!play.on;showBeat()}
 function stepPlay(d){if(!play)return;play.done=false;seek(play.i+d);showBeat()}
 function tickPlay(dt){if(!play||!play.on)return;const b=play.beats[play.i];if(play.gap>0){play.gap-=dt*play.speed;if(play.gap<=0){if(play.i+1<play.beats.length){beginBeat(play.i+1)}else{play.on=false;play.done=true;showBeat()}}return}
