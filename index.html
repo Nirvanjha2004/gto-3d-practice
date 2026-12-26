@@ -34,6 +34,11 @@ header nav button.cur{background:var(--acc);color:#2a2100;border-color:var(--acc
 .tb>*{pointer-events:auto}
 .tb button{background:#fffffff0;color:#1c2014;border-color:#0002;min-width:44px;padding:6px 10px;box-shadow:0 1px 3px #0003}
 .tb button.acc{background:var(--acc)}
+.tb .grp{display:flex;gap:3px;align-items:center;background:#ffffffb0;border-radius:10px;padding:3px}
+.tb .gl{font-size:13px;font-weight:600;color:#1c2014;padding:0 4px}
+.tb kbd{background:#eceee2;color:#1c2014;border:1px solid #0003;border-radius:4px;font:600 12px Barlow;padding:1px 5px;margin-left:3px}
+.tb button:disabled{opacity:.45;cursor:default}
+.tb.io .obj{display:none}
 .vw{position:absolute;right:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:end;max-width:60%}
 .vw button{background:#fffffff0;color:#1c2014;border-color:#0002;min-height:38px;padding:4px 10px;font-size:14px}
 #chip{position:absolute;left:8px;top:8px;max-width:min(380px,55%);background:#fffffff2;color:#1c2014;border-radius:10px;padding:8px 12px;font-size:14px;box-shadow:0 1px 4px #0003}
@@ -73,7 +78,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;bord
 .gnav{position:sticky;top:0;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:10px}
 .gnav a{flex:none;padding:8px 12px;border-radius:8px;background:var(--ol2);text-decoration:none;font-weight:600}
 section.g{padding-top:16px}
-@media(max-width:860px){body{overflow:auto;height:auto}#app{grid-template-columns:minmax(0,1fr)}#view{height:62vh}#side{border-left:0;overflow:visible}.vw{max-width:100%;left:8px;top:auto;bottom:62px;justify-content:start}#chip{font-size:13px;max-width:70%}}
+@media(max-width:860px){body{overflow:auto;height:auto}#app{grid-template-columns:minmax(0,1fr)}#view{height:62vh}#side{border-left:0;overflow:visible}.vw{max-width:100%;left:8px;justify-content:start}#chip{top:56px}#chip{font-size:13px;max-width:70%}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;font-weight:600}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -97,12 +102,14 @@ section.g{padding-top:16px}
    <button data-cam="side">Side</button><button data-cam="iso">3/4</button><button data-cam="top">Top</button><button data-cam="eye">Start line</button>
   </div>
   <div class="tb" id="tb">
-   <button id="bUp" title="Lift (R)">Lift ↑</button><button id="bDn" title="Lower (F)">Lower ↓</button>
-   <button id="bYl" title="Turn (Q)">Turn ⟲</button><button id="bYr" title="Turn (E)">Turn ⟳</button>
-   <button id="bTu" title="Tilt (Z)">Tilt ↗</button><button id="bTd" title="Tilt (X)">Tilt ↘</button>
-   <button id="bFit" title="Whole view (0)">Whole view</button>
-   <button id="bHold" title="Hold in place (H)">Hold</button><button id="bDrop" title="Let go (Space)">Let go</button>
-   <button id="bReset">Reset</button><button id="bSol" class="acc">Solution</button>
+   <span class="grp obj"><button id="bNext">Next object <kbd>Tab</kbd></button></span>
+   <span class="grp obj need"><span class="gl">Move</span><button id="mW" aria-label="Move forward"><kbd>W</kbd></button><button id="mA" aria-label="Move left"><kbd>A</kbd></button><button id="mS" aria-label="Move back"><kbd>S</kbd></button><button id="mD" aria-label="Move right"><kbd>D</kbd></button></span>
+   <span class="grp obj need"><button id="bUp">Lift <kbd>R</kbd></button><button id="bDn">Lower <kbd>F</kbd></button></span>
+   <span class="grp obj need"><button id="bYl">Turn ⟲ <kbd>Q</kbd></button><button id="bYr">Turn ⟳ <kbd>E</kbd></button></span>
+   <span class="grp obj need"><button id="bTu">Tilt ↗ <kbd>Z</kbd></button><button id="bTd">Tilt ↘ <kbd>X</kbd></button></span>
+   <span class="grp obj need"><button id="bHold">Hold <kbd>H</kbd></button><button id="bDrop">Let go <kbd>Space</kbd></button></span>
+   <span class="grp"><span class="gl">View</span><button id="vL" aria-label="Move view left"><kbd>←</kbd></button><button id="vU" aria-label="Move view forward"><kbd>↑</kbd></button><button id="vD" aria-label="Move view back"><kbd>↓</kbd></button><button id="vR" aria-label="Move view right"><kbd>→</kbd></button><button id="zIn">Zoom <kbd>+</kbd></button><button id="zOut">Zoom <kbd>−</kbd></button><button id="bFit">Whole view <kbd>0</kbd></button></span>
+   <span class="grp obj"><button id="bReset">Reset</button><button id="bSol" class="acc">Solution</button></span>
   </div>
  </div>
  <aside id="side">
@@ -443,7 +450,7 @@ function judge(){const v=[];
  chip()}
 const K=(k,t)=>`<span><kbd>${k}</kbd> ${t}</span>`;
 const CAMK=K('← → ↑ ↓','move view')+K('+ / −','zoom')+K('0','whole view');
-function chip(){const c=$('chip');c.hidden=false;const p=mode=='gt'&&sel&&pieces[sel.pi];let head,keys;
+function chip(){const c=$('chip'),p=mode=='gt'&&sel&&pieces[sel.pi];document.querySelectorAll('#tb .need button').forEach(b=>b.disabled=!p);if(!p){c.hidden=true;return}c.hidden=false;let head,keys;
  if(mode=='io'){head='<b>Individual obstacles</b>Click an obstacle or pick one from the list.';keys=CAMK+K('Mouse drag','orbit')+K('Right drag','pan')}
  else if(!p){head=`<b>${cur.t}</b>Click an object or press Tab to pick one.`;keys=K('Tab','next object')+CAMK+K('Mouse drag','orbit')+K('Right drag','pan')}
  else{const e=sel.end?p[sel.end]:null;
@@ -451,7 +458,7 @@ function chip(){const c=$('chip');c.hidden=false;const p=mode=='gt'&&sel&&pieces
    :p.t=='rope'?`<b>Rope end ${sel.end=='a'?'1':'2'} · ${f1(e.y)} ft up</b>Span ${f1(Math.hypot(p.a.x-p.b.x,p.a.y-p.b.y,p.a.z-p.b.z))} of ${p.len} ft. Lift it to a pole top or crossbar to tie it.`
    :`<b>${NAME(p)}</b>Standing at ${f1(p.y)} ft.`;
   keys=K('W A S D','move (Shift = faster)')+K('R / F','lift / lower')+(isWood(p)?K('Q / E','turn')+K('Z / X','tilt')+K('H','hold in air')+K('Space','let go'):p.t=='rope'?'':K('Space','drop'))+K('Tab','next object')+K('Esc','deselect')+K('← → ↑ ↓','move view')}
- c.innerHTML=`${head}<div class="keys">${keys}</div>`}
+ c.innerHTML=head}
 
 /* ---------- interaction ---------- */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),cv=renderer.domElement;let drag=null,downAt=null;
@@ -505,7 +512,8 @@ addEventListener('keydown',e=>{if(/TEXTAREA|SELECT|INPUT/.test(document.activeEl
  if(!sel)return;
  if(MV[lk]){e.preventDefault();moveSel(...MV[lk],e.shiftKey);return}
  const k=KB[lk];if(k){e.preventDefault();act(k)}});
-$('bFit').onclick=fitView;
+$('bFit').onclick=fitView;$('bNext').onclick=()=>cycleSel(1);$('zIn').onclick=()=>zoomCam(.85);$('zOut').onclick=()=>zoomCam(1.18);
+[['mW',0,1],['mA',-1,0],['mS',0,-1],['mD',1,0]].forEach(([id,x,z])=>$(id).onclick=()=>sel&&moveSel(x,z));[['vL',-1,0],['vU',0,1],['vD',0,-1],['vR',1,0]].forEach(([id,x,z])=>$(id).onclick=()=>panCam(x,z));
 [['bUp','up'],['bDn','dn'],['bYl','yl'],['bYr','yr'],['bTu','tu'],['bTd','td'],['bHold','hold'],['bDrop','drop']].forEach(([id,k])=>$(id).onclick=()=>act(k));
 
 /* ---------- camera ---------- */
@@ -581,7 +589,7 @@ function ioCam(v){const t=new THREE.Vector3(-4,0,0);flyTo(v=='top'?new THREE.Vec
 function ioClick(e){setNdc(e);const h=ray.intersectObjects(ioRoot.children,true).find(h=>h.object.userData.io!=null);if(h)ioFocus(h.object.userData.io)}
 
 /* ---------- modes / routing ---------- */
-function setMode(m){mode=m;gtRoot.visible=m=='gt';ioRoot.visible=m=='io';$('sideGT').hidden=m!='gt';$('sideIO').hidden=m!='io';$('tb').style.display=m=='gt'?'':'none';
+function setMode(m){mode=m;gtRoot.visible=m=='gt';ioRoot.visible=m=='io';$('sideGT').hidden=m!='gt';$('sideIO').hidden=m!='io';$('tb').classList.toggle('io',m=='io');
  $('mGT').classList.toggle('cur',m=='gt');$('mIO').classList.toggle('cur',m=='io');$('vw').querySelector('[data-cam=eye]').hidden=m=='io';
  if(m=='io'){setSun(-4,0,80);scene.fog.near=160;scene.fog.far=380;ioCam('iso');$('ioInfo').innerHTML='<p class="mut" style="margin:0">Click an obstacle in the scene or in the list.</p>'}else{scene.fog.near=90;scene.fog.far=260;setSun(courseCx(),0,30);camView('iso')}chip()}
 $('mGT').onclick=()=>{location.hash=cur.id};$('mIO').onclick=()=>{location.hash='individual-obstacles'};
