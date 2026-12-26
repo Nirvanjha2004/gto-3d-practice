@@ -1,0 +1,31 @@
+# GTO 3D practice ground
+
+A 3D practice ground for the outdoor GTO tasks in SSB and AFSB interviews: the progressive group task (PGT), half group task (HGT), command task and individual obstacles.
+
+- 10 group-task obstacles built like a real GTO ground: white pipe benches, concrete rings, poles, a wall and a goalpost, with red, yellow and white colour codes.
+- Drag the plank (phatta), balli, rope, candidates and load. They settle under gravity.
+- A rule checker flags touching red, putting material on yellow, and stepping on out-of-bounds ground.
+- Step-by-step model solutions shown as 3D ghosts, plus a timer and a place to write your plan.
+- A 3D individual obstacles course (Burma bridge, tiger leap, Tarzan swing and the rest).
+- A rules and guide section.
+
+## Run
+
+Open `index.html` in a modern browser. It needs an internet connection, because Three.js loads from jsDelivr. `gto-2d.html` is the earlier 2D version.
+
+## Controls
+
+| Keys | Action |
+|---|---|
+| Mouse drag / right drag / scroll | Orbit / pan / zoom (zoom follows the pointer) |
+| Arrow keys, `+` `-`, `0` | Move the view, zoom, whole view |
+| `Tab` | Select the next object |
+| `W` `A` `S` `D` (Shift = faster) | Move the selected object |
+| `R` / `F` | Lift / lower |
+| `Q` / `E` | Turn |
+| `Z` / `X` | Tilt |
+| `H` | Hold in the air |
+| `Space` | Let go |
+| `Esc` | Deselect |
+
+The rules and obstacle types are compiled from coaching guides. Always follow your GTO's briefing.
