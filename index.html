@@ -137,7 +137,7 @@ section.g{padding-top:16px}
    <div class="row" style="margin-top:8px"><span>How did you do?</span><button data-r="2">Got it</button><button data-r="1">Close</button><button data-r="0">Missed</button></div>
    <p id="score" class="mut"></p>
    <details class="box"><summary><b>Controls</b></summary>
-    <p style="margin:8px 0 0">Drag empty space to orbit, scroll or pinch to zoom, right-drag to pan. Drag a plank, balli, rope end, candidate or the load to move it. When you let go, it settles under gravity onto whatever is below.</p>
+    <p style="margin:8px 0 0">Drag empty space to orbit. Press and hold the scroll wheel (or the right button) and drag to grab the ground and move the view anywhere. Scroll or pinch to zoom. Drag a plank, balli, rope end, candidate or the load to move it. When you let go, it settles under gravity onto whatever is below.</p>
     <p><b>Camera:</b> <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> move the view · <kbd>+</kbd>/<kbd>−</kbd> zoom · <kbd>0</kbd> whole view. Zoom follows the mouse pointer.</p><p><b>Objects:</b> <kbd>Tab</kbd> pick next · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move (hold Shift for 2 ft steps) · <kbd>R</kbd>/<kbd>F</kbd> lift or lower · <kbd>Q</kbd>/<kbd>E</kbd> turn · <kbd>Z</kbd>/<kbd>X</kbd> tilt · <kbd>H</kbd> hold in the air (men holding it) · <kbd>Space</kbd> let go · <kbd>Esc</kbd> deselect · <kbd>Shift</kbd> + mouse drag moves up and down. To make a ramp onto a tall wall, lift the plank above the wall first, then drag it into place.</p>
     <p class="mut" style="margin:0">Hatched ground is out of bounds. Rope ends lifted off the ground act as a tie point, so wood can rest in them.</p>
    </details>
@@ -282,6 +282,8 @@ view.prepend(renderer.domElement);$('load').remove();
 const scene=new THREE.Scene();scene.background=new THREE.Color('#bcd6e6');scene.fog=new THREE.Fog('#bcd6e6',90,260);
 const cam=new THREE.PerspectiveCamera(45,1,0.1,600);cam.position.set(12,9,34);
 const controls=new OrbitControls(cam,renderer.domElement);controls.target.set(12,3,0);Object.assign(controls,{enableDamping:true,dampingFactor:.12,rotateSpeed:.45,zoomSpeed:.6,panSpeed:.7,zoomToCursor:true,screenSpacePanning:false,maxPolarAngle:Math.PI*0.48,minDistance:5,maxDistance:170});
+controls.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.PAN,RIGHT:THREE.MOUSE.PAN};
+{const c=renderer.domElement;c.addEventListener('mousedown',e=>{if(e.button==1){e.preventDefault();c.style.cursor='grabbing'}});addEventListener('mouseup',e=>{if(e.button==1)c.style.cursor=''});c.addEventListener('auxclick',e=>{if(e.button==1)e.preventDefault()})}
 scene.add(new THREE.HemisphereLight('#e8f2ff','#7a6040',1.1));
 const sun=new THREE.DirectionalLight('#fff4e0',2.4);sun.position.set(-20,45,30);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:150});sun.shadow.bias=-0.0004;scene.add(sun,sun.target);

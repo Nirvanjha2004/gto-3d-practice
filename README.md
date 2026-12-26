@@ -17,7 +17,9 @@ Open `index.html` in a modern browser. It needs an internet connection, because 
 
 | Keys | Action |
 |---|---|
-| Mouse drag / right drag / scroll | Orbit / pan / zoom (zoom follows the pointer) |
+| Left drag | Orbit |
+| Hold the scroll wheel (or the right button) and drag | Grab the ground and move the view |
+| Scroll | Zoom (follows the pointer) |
 | Arrow keys, `+` `-`, `0` | Move the view, zoom, whole view |
 | `Tab` | Select the next object |
 | `W` `A` `S` `D` (Shift = faster) | Move the selected object |
