@@ -46,6 +46,9 @@ header nav button.cur{background:var(--acc);color:#2a2100;border-color:var(--acc
 #chip .keys{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;padding-top:6px;border-top:1px solid #0001;font-size:13px}
 #chip kbd{background:#f1f1ea;color:#1c2014;border-color:#0003}
 #objs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#objs button{min-height:38px;padding:4px 10px;font-size:14px;font-weight:500}
+#warn{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:min(440px,calc(100% - 20px));background:#fff4cc;color:#3d3000;border:2px solid #d9a91a;border-radius:12px;padding:10px 14px;font-size:15px;box-shadow:0 4px 14px #0004;z-index:3}
+#warn.undone{background:#fde3df;color:#5c140c;border-color:#c9302a}
+#warn b{display:block;font-size:16px;margin-bottom:4px}#warn div{margin-top:4px}#warn span{font-size:13px;opacity:.85}
 #load{position:absolute;inset:0;display:grid;place-items:center;font:600 20px Barlow;color:#34421f}
 .tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--ol2);margin-right:6px}
 .tag.CT{background:#f8e3a0;color:#3d3000}.tag.HGT{background:#cfe3f5;color:#0f2d47}.tag.PGT{background:#dfe7c9;color:#25300f}
@@ -98,6 +101,7 @@ section.g{padding-top:16px}
  <div id="view">
   <div id="load">Loading the 3D ground…</div>
   <div id="chip" hidden></div>
+  <div id="warn" hidden role="alert"></div>
   <div class="vw" id="vw">
    <button data-cam="side">Side</button><button data-cam="iso">3/4</button><button data-cam="top">Top</button><button data-cam="eye">Start line</button>
   </div>
@@ -435,7 +439,7 @@ function buildGhost(){ghostG.clear();if(!showSol)return;
 
 /* ---------- judge ---------- */
 const NAME=p=>p.t=='man'?`Candidate ${p.i+1}`:p.t=='load'?'The load':p.t=='plank'?'The plank':p.t=='balli'?'The balli':'Rope';
-function judge(){const v=[];
+function violations(){const v=[];
  for(const p of pieces){
   if(isWood(p)){const{ux,uz}=woodAxis(p),hh=p.len/2*Math.cos(p.tilt),hit=new Set();
    for(let i=0;i<31;i++){const s=-hh+2*hh*i/30,x=p.x+s*ux,z=p.z+s*uz,bot=p.y+s*Math.tan(p.tilt)-T[p.t]/2;
@@ -445,6 +449,8 @@ function judge(){const v=[];
   else if(p.t=='man'||p.t=='load'){const b=supTop(p.x,p.z,p.y+.3,p);if(Math.abs(b.h-p.y)>.35)continue;
    if(b.c=='r')v.push(`${NAME(p)} is on red.`);if(b.c=='ob')v.push(`${NAME(p)} is on out-of-bounds ground.`);if(p.t=='load'&&(b.c=='y'||b.c=='b'))v.push(`The load is on ${CN[b.c]}; only men can touch it.`)}
   else if(p.t=='rope'){const d=Math.hypot(p.a.x-p.b.x,p.a.y-p.b.y,p.a.z-p.b.z);if(d>p.len)v.push(`The rope is stretched past its ${p.len} ft.`)}}
+ return v}
+function judge(){const v=violations();
  $('judge').innerHTML=v.length?v.map(t=>`<div class="bad">✗ ${t}</div>`).join(''):'<div class="good">✓ No rule broken</div>';
  const g=cur.goal,ok=p=>p.x>=g.x&&(g.y==null||p.y>=g.y-.2),men=pieces.filter(p=>p.t=='man'),acr=men.filter(ok).length,ld=pieces.find(p=>p.t=='load'),mats=pieces.filter(isWood),ma=mats.filter(ok).length;
  const done=acr==men.length&&(!ld||ok(ld))&&ma==mats.length;
@@ -452,6 +458,13 @@ function judge(){const v=[];
  chip()}
 const K=(k,t)=>`<span><kbd>${k}</kbd> ${t}</span>`;
 const CAMK=K('← → ↑ ↓','move view')+K('+ / −','zoom')+K('0','whole view');
+const snapAll=()=>JSON.parse(JSON.stringify(pieces));
+function restore(s){pieces.forEach((p,i)=>{for(const k in p)delete p[k];Object.assign(p,s[i])});pieces.forEach((_,i)=>sync(i))}
+function guard(prev,snap){const add=violations().filter(t=>!prev.includes(t));if(!add.length)return true;restore(snap);warn(add,true);save();judge();highlight();return false}
+const ruleOf=t=>/red/.test(t)?'Red: nothing may touch it, not men, material or load.':/yellow/.test(t)?'Yellow: men may stand on it, but no plank, balli, rope or load.':/blue/.test(t)?'Blue: only the body may touch it.':/out-of-bounds/.test(t)?'Out of bounds: the ground between the start and finish lines must not be touched.':/rope/.test(t)?'The rope cannot stretch past its length.':'';
+let warnT=null;
+function warn(add,undone){const el=$('warn');el.className=undone?'undone':'';el.innerHTML=`<b>${undone?'Rule broken, so that move was undone':'Not allowed here: letting go will be undone'}</b>`+add.map(t=>`<div>${t}<br><span>${ruleOf(t)}</span></div>`).join('');el.hidden=false;clearTimeout(warnT);if(undone)warnT=setTimeout(hideWarn,5000)}
+function hideWarn(){const el=$('warn');if(el){el.hidden=true;clearTimeout(warnT)}}
 function chip(){const c=$('chip'),p=mode=='gt'&&sel&&pieces[sel.pi];document.querySelectorAll('#tb .need button').forEach(b=>b.disabled=!p);if(!p){c.hidden=true;return}c.hidden=false;let head,keys;
  if(mode=='io'){head='<b>Individual obstacles</b>Click an obstacle or pick one from the list.';keys=CAMK+K('Mouse drag','orbit')+K('Right drag','pan')}
  else if(!p){head=`<b>${cur.t}</b>Click an object or press Tab to pick one.`;keys=K('Tab','next object')+CAMK+K('Mouse drag','orbit')+K('Right drag','pan')}
@@ -471,7 +484,7 @@ cv.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY];if(mode!='gt'
  const lift=e.shiftKey;const plane=new THREE.Plane();
  if(lift){const n=new THREE.Vector3();cam.getWorldDirection(n);n.y=0;n.normalize().negate();plane.setFromNormalAndCoplanarPoint(n,h.point)}else plane.set(new THREE.Vector3(0,1,0),-h.point.y);
  const base=isWood(p)?p.y-Math.abs(Math.sin(p.tilt))*p.len/2:P0.y;
- drag={plane,lift,off:new THREE.Vector3(P0.x-h.point.x,P0.y-h.point.y,P0.z-h.point.z),base,moved:false};
+ drag={plane,lift,off:new THREE.Vector3(P0.x-h.point.x,P0.y-h.point.y,P0.z-h.point.z),base,moved:false,snap:snapAll(),prev:violations()};
  controls.enabled=false;cv.setPointerCapture(e.pointerId);highlight();chip();objBtns()});
 cv.addEventListener('pointermove',e=>{if(!drag)return;setNdc(e);const q=new THREE.Vector3();if(!ray.ray.intersectPlane(drag.plane,q))return;drag.moved=true;
  const P0=tgt(sel),p=pieces[sel.pi];
@@ -479,11 +492,12 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;setNdc(e);const q=new THRE
  else{P0.x=q.x+drag.off.x;P0.z=q.z+drag.off.z;
   if(p.t=='rope'){const o=sel.end=='a'?p.b:p.a,d=Math.hypot(P0.x-o.x,P0.y-o.y,P0.z-o.z);if(d>p.len){const k=p.len/d;P0.x=o.x+(P0.x-o.x)*k;P0.z=o.z+(P0.z-o.z)*k}if(P0.y<.7)P0.y=supTop(P0.x,P0.z,P0.y+.6,null).h+.06}
   else if(!(isWood(p)&&p.held)){if(isWood(p))p.tilt=0;p.y=rideHeight(p,drag.base);if(p.t!='rope')p.float=isWood(p)}}
- sync(sel.pi);judge()});
-function endDrag(){if(!drag)return;const p=pieces[sel.pi];if(!drag.lift&&p.t!='rope'&&!(isWood(p)&&p.held)){isWood(p)?settleWood(p):settlePoint(p);sync(sel.pi)}drag=null;controls.enabled=true;save();judge();highlight()}
+ sync(sel.pi);judge();const add=violations().filter(t=>!drag.prev.includes(t));add.length?warn(add,false):hideWarn()});
+function endDrag(){if(!drag)return;const p=pieces[sel.pi];if(!drag.lift&&p.t!='rope'&&!(isWood(p)&&p.held)){isWood(p)?settleWood(p):settlePoint(p);sync(sel.pi)}const d=drag;drag=null;controls.enabled=true;if(guard(d.prev,d.snap)){hideWarn();save();judge();highlight()}}
 cv.addEventListener('pointerup',e=>{const wasDrag=!!drag;endDrag();if(!wasDrag&&downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5&&mode=='gt'){setNdc(e);if(!ray.intersectObjects(pick,true).length){sel=null;highlight();chip();objBtns()}}if(mode=='io'&&downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5)ioClick(e)});
 cv.addEventListener('pointercancel',endDrag);
-function act(k){if(!sel)return;const p=pieces[sel.pi],P0=tgt(sel);
+function act(k){if(!sel)return;const s=snapAll(),pv=violations();act0(k);guard(pv,s)}
+function act0(k){if(!sel)return;const p=pieces[sel.pi],P0=tgt(sel);
  if(k=='up'){P0.y+=1;if(p.t!='rope')p.float=true}
  if(k=='dn'){P0.y=Math.max(0,P0.y-1);if(p.t!='rope')p.float=true}
  if(isWood(p)){if(k=='yl'||k=='yr'){p.yaw+=(k=='yl'?1:-1)*Math.PI/12;if(!p.held&&!p.float)settleWood(p)}
@@ -496,7 +510,8 @@ function camAxes(){const f=new THREE.Vector3();cam.getWorldDirection(f);f.y=0;f.
 function panCam(fx,fz){const{f,r}=camAxes(),st=Math.max(1,cam.position.distanceTo(controls.target)*.07),d=r.multiplyScalar(fx*st).add(f.multiplyScalar(fz*st));cam.position.add(d);controls.target.add(d)}
 function zoomCam(k){const d=cam.position.clone().sub(controls.target),n=Math.min(170,Math.max(5,d.length()*k));cam.position.copy(controls.target).add(d.setLength(n))}
 function fitView(){mode=='io'?ioCam('iso'):camView('iso')}
-function moveSel(fx,fz,big){const p=pieces[sel.pi],P0=tgt(sel),{f,r}=camAxes(),st=big?2:.5;P0.x+=(r.x*fx+f.x*fz)*st;P0.z+=(r.z*fx+f.z*fz)*st;
+function moveSel(fx,fz,big){const s=snapAll(),pv=violations();moveSel0(fx,fz,big);guard(pv,s)}
+function moveSel0(fx,fz,big){const p=pieces[sel.pi],P0=tgt(sel),{f,r}=camAxes(),st=big?2:.5;P0.x+=(r.x*fx+f.x*fz)*st;P0.z+=(r.z*fx+f.z*fz)*st;
  if(p.t=='rope'){const o=sel.end=='a'?p.b:p.a,d=Math.hypot(P0.x-o.x,P0.y-o.y,P0.z-o.z);if(d>p.len){const k=p.len/d;P0.x=o.x+(P0.x-o.x)*k;P0.z=o.z+(P0.z-o.z)*k}if(P0.y<.7)P0.y=supTop(P0.x,P0.z,P0.y+.6,null).h+.06}
  else if(isWood(p)){if(!p.held){if(Math.abs(p.tilt)<.05){p.y=rideHeight(p,p.y-T[p.t]/2)}settleWood(p)}}
  else{p.y=rideHeight(p,p.y);settlePoint(p)}
