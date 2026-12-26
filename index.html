@@ -38,7 +38,9 @@ header nav button.cur{background:var(--acc);color:#2a2100;border-color:var(--acc
 .tb .gl{font-size:13px;font-weight:600;color:#1c2014;padding:0 4px}
 .tb kbd{background:#eceee2;color:#1c2014;border:1px solid #0003;border-radius:4px;font:600 12px Barlow;padding:1px 5px;margin-left:3px}
 .tb button:disabled{opacity:.45;cursor:default}
-.tb.io .obj{display:none}
+.tb.io .obj,.tb.play .obj,.tb .pl{display:none}.tb.play .pl{display:flex}
+#cap{position:absolute;left:50%;bottom:128px;transform:translateX(-50%);width:min(620px,calc(100% - 20px));background:#1c2014e8;color:#f4f5ea;border-radius:12px;padding:10px 16px;font-size:17px;line-height:1.4;box-shadow:0 4px 14px #0005;pointer-events:none}
+#cap b{display:block;color:#f2c230;font-size:14px;margin-bottom:2px}
 .vw{position:absolute;right:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:end;max-width:60%}
 .vw button{background:#fffffff0;color:#1c2014;border-color:#0002;min-height:38px;padding:4px 10px;font-size:14px}
 #chip{position:absolute;left:8px;top:8px;max-width:min(380px,55%);background:#fffffff2;color:#1c2014;border-radius:10px;padding:8px 12px;font-size:14px;box-shadow:0 1px 4px #0003}
@@ -102,6 +104,7 @@ section.g{padding-top:16px}
   <div id="load">Loading the 3D ground…</div>
   <div id="chip" hidden></div>
   <div id="warn" hidden role="alert"></div>
+  <div id="cap" hidden aria-live="polite"></div>
   <div class="vw" id="vw">
    <button data-cam="side">Side</button><button data-cam="iso">3/4</button><button data-cam="top">Top</button><button data-cam="eye">Start line</button>
   </div>
@@ -113,7 +116,8 @@ section.g{padding-top:16px}
    <span class="grp obj need"><button id="bTu">Tilt ↗ <kbd>Z</kbd></button><button id="bTd">Tilt ↘ <kbd>X</kbd></button></span>
    <span class="grp obj need"><button id="bHold">Hold <kbd>H</kbd></button><button id="bDrop">Let go <kbd>Space</kbd></button></span>
    <span class="grp"><span class="gl">View</span><button id="vL" aria-label="Move view left"><kbd>←</kbd></button><button id="vU" aria-label="Move view forward"><kbd>↑</kbd></button><button id="vD" aria-label="Move view back"><kbd>↓</kbd></button><button id="vR" aria-label="Move view right"><kbd>→</kbd></button><button id="zIn">Zoom <kbd>+</kbd></button><button id="zOut">Zoom <kbd>−</kbd></button><button id="bFit">Whole view <kbd>0</kbd></button></span>
-   <span class="grp obj"><button id="bReset">Reset</button><button id="bSol" class="acc">Solution</button></span>
+   <span class="grp obj"><button id="bReset">Reset</button><button id="bSol" class="acc">▶ Full solution</button></span>
+   <span class="grp pl"><button id="pPrev">Prev <kbd>P</kbd></button><button id="pPlay" class="acc">Pause <kbd>Space</kbd></button><button id="pNext">Next <kbd>N</kbd></button><button id="pExit">Exit <kbd>Esc</kbd></button></span>
   </div>
  </div>
  <aside id="side">
@@ -129,10 +133,11 @@ section.g{padding-top:16px}
     <div class="row" style="justify-content:space-between"><div class="timer" id="tm">10:00</div>
     <div class="row"><select id="tSel" aria-label="Time limit"><option value="2">2 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="40">40 min</option></select><button id="tGo" class="pri">Start</button><button id="tRe">Reset</button></div></div>
    </div>
-   <div class="row"><button id="hintB">Hint</button><button id="solB2">Show model solution</button></div>
+   <div class="row"><button id="hintB">Hint</button><button id="solB2" class="acc">▶ Show full solution</button></div>
    <p id="hint"></p>
    <div id="sol" hidden class="box">
-    <div class="row" style="justify-content:space-between"><b>Model solution</b><span class="row"><button id="sPrev" aria-label="Previous step">‹</button><span id="sNum"></span><button id="sNext" aria-label="Next step">›</button></span></div>
+    <div class="row" style="justify-content:space-between"><b>Full solution</b><label class="row" style="font-size:14px">Speed <select id="pSpeed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div>
+    <p class="mut" style="margin:6px 0;font-size:14px">Click any step to jump to it.</p>
     <ol class="steps" id="steps"></ol>
     <p class="hint" id="lesson"></p>
    </div>
@@ -479,7 +484,7 @@ function chip(){const c=$('chip'),p=mode=='gt'&&sel&&pieces[sel.pi];document.que
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),cv=renderer.domElement;let drag=null,downAt=null;
 const tgt=s=>s.end?pieces[s.pi][s.end]:pieces[s.pi];
 function setNdc(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam)}
-cv.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY];if(mode!='gt'||e.button!==0)return;setNdc(e);const h=ray.intersectObjects(pick,true)[0];if(!h)return;
+cv.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY];if(mode!='gt'||e.button!==0||play)return;setNdc(e);const h=ray.intersectObjects(pick,true)[0];if(!h)return;
  let o=h.object;const ud=o.userData;sel={pi:ud.pi,end:ud.end};const P0=tgt(sel),p=pieces[sel.pi];
  const lift=e.shiftKey;const plane=new THREE.Plane();
  if(lift){const n=new THREE.Vector3();cam.getWorldDirection(n);n.y=0;n.normalize().negate();plane.setFromNormalAndCoplanarPoint(n,h.point)}else plane.set(new THREE.Vector3(0,1,0),-h.point.y);
@@ -524,6 +529,7 @@ addEventListener('keydown',e=>{if(/TEXTAREA|SELECT|INPUT/.test(document.activeEl
  if(cm){e.preventDefault();panCam(...cm);return}
  if(key=='+'||key=='='){zoomCam(.85);return}if(key=='-'||key=='_'){zoomCam(1.18);return}if(key=='0'||key=='Home'){fitView();return}
  if(mode!='gt')return;
+ if(play){if(key==' '){e.preventDefault();togglePlay()}else if(lk=='n')stepPlay(1);else if(lk=='p')stepPlay(-1);else if(key=='Escape')stopPlay();return}
  if(key=='Tab'){e.preventDefault();cycleSel(e.shiftKey?-1:1);return}
  if(key=='Escape'){sel=null;highlight();chip();objBtns();return}
  if(!sel)return;
@@ -544,7 +550,7 @@ document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>camView(b.datas
 const pickSel=$('pick');pickSel.innerHTML=G.SC.map(s=>`<option value="${s.id}">${s.ty=='CT'?'Command task':s.ty} · ${s.t}</option>`).join('');
 const strip=p=>{const{float,...r}=p;return r};
 function save(){if(cur)ls.set('gto3d.p.'+cur.id,pieces.map(strip))}
-function load(id,keepCam){cur=G.SC.find(s=>s.id==id)||G.SC[0];pickSel.value=cur.id;buildScenario(cur);
+function load(id,keepCam){stopPlay();cur=G.SC.find(s=>s.id==id)||G.SC[0];pickSel.value=cur.id;buildScenario(cur);
  const saved=ls.get('gto3d.p.'+cur.id,null);pieces=saved&&saved.length?saved:initPieces(cur);
  if(!saved)for(const p of pieces){if(isWood(p))settleWood(p);else if(p.t!='rope')settlePoint(p)}
  sel=null;showSol=false;step=1;buildPieces();buildGhost();highlight();
@@ -552,14 +558,196 @@ function load(id,keepCam){cur=G.SC.find(s=>s.id==id)||G.SC[0];pickSel.value=cur.
  $('brief').textContent=cur.brief;
  const cols=[...new Set(cur.it.filter(e=>['ring','table','post','wall','goal'].includes(e[0])).map(e=>e[0]=='ring'?e[3]:e[0]=='table'?e[4]:e[0]=='post'?e[3]:e[0]=='wall'?e[4]:e[3]))];
  $('mat').innerHTML=`<p style="margin:4px 0"><b>Materials:</b> ${Object.entries(cur.mat).map(([k,v])=>`${k=='plank'?'Plank (phatta)':k=='balli'?'Balli':'Rope'} ${v} ft`).concat(cur.load?['Load']:[]).join(' · ')}</p><p style="margin:4px 0"><b>Colours:</b> ${cols.map(c=>`<span class="sw" style="background:${PAINT[c]}"></span>${CN[c]}`).join(' &nbsp; ')}</p><p class="mut" style="margin:4px 0">Techniques: ${cur.tech.join(', ')}</p>`;
- $('hint').innerHTML='';$('sol').hidden=true;$('bSol').textContent='Solution';$('solB2').textContent='Show model solution';
- $('steps').innerHTML=cur.steps.map((x,i)=>`<li data-s="${i+1}">${x}</li>`).join('');$('lesson').textContent='Lesson: '+cur.lesson;
+ $('hint').innerHTML='';
+ $('lesson').textContent='Lesson: '+cur.lesson;
  $('plan').value=ls.get('gto3d.plan.'+cur.id,'');$('tSel').value=cur.ty=='CT'?'10':cur.ty=='HGT'?'15':'40';resetT();score();judge();
  setSun(courseCx(),0,30);if(!keepCam){const cx=courseCx();cam.position.set(cx-16,17,25);controls.target.set(cx,2.5,0)}}
-function setStep(n){step=Math.max(1,Math.min(cur.steps.length,n));$('sNum').textContent=`Step ${step} of ${cur.steps.length}`;document.querySelectorAll('#steps li').forEach(li=>li.classList.toggle('cur',+li.dataset.s==step));buildGhost()}
-function toggleSol(){showSol=!showSol;$('sol').hidden=!showSol;$('bSol').textContent=showSol?'Hide solution':'Solution';$('solB2').textContent=showSol?'Hide model solution':'Show model solution';setStep(showSol?1:step)}
-$('bSol').onclick=toggleSol;$('solB2').onclick=toggleSol;$('sPrev').onclick=()=>setStep(step-1);$('sNext').onclick=()=>setStep(step+1);
-$('steps').onclick=e=>{const li=e.target.closest('li');if(li)setStep(+li.dataset.s)};
+/* ---------- full animated solutions ---------- */
+const Mv=(a,...p)=>({a,p}),Wd=(a,x1,y1,x2,y2,z=0)=>({a,w:[x1,y1,x2,y2,z]}),WZ=(a,x,y,z=0)=>({a,wz:[x,y,z]}),ON=(a,m)=>({a,on:m}),AT=(a,x,y,z=0)=>({a,at:[x,y,z]}),RA=(x,y,z)=>({a:'R',ra:[x,y,z]}),RB=(x,y,z)=>({a:'R',rb:[x,y,z]}),RBP=(...p)=>({a:'R',rbp:p});
+const SWING=m=>[Mv(m,[6,3,0],[9,1.4,0],[12,0.6,0],[15,1.4,0],[18.6,3,0]),RBP([6,8.5,0],[9,5.2,0],[12,4.5,0],[15,5.2,0],[18.4,8.2,0])];
+const RBACK=RBP([15,5.2,0],[12,4.5,0],[9,5.2,0],[6.2,8.2,0]);
+const UPB=[[5,4.2,0],[10,4.22,0],[10.4,4.17,0],[15.6,4.1,0]];
+const SCRIPTS={
+'drum-hop':[
+['Read the obstacle: both rings are white and every gap is more than 4 ft, so nobody jumps. Plank 7 ft, balli 8 ft.',2.6],
+['M1 and M2 go to the plank.',1.5,Mv('M1',[-0.5,0,-2.4]),Mv('M2',[-4,0,-2.4])],
+['They lay the plank from the start line up onto ring A (a 6.7 ft slope for a 7 ft plank).',1.8,Wd('P',2,0,8.3,3),Mv('M1',[1.4,0,-0.9]),Mv('M2',[0.2,0,-1.6])],
+['M1 walks up the plank and stands on ring A.',1.8,Mv('M1',[1.8,0.05,0],[8.8,3,0])],
+['M3 carries the balli up the plank and hands it to M1.',2.2,ON('B','M3'),Mv('M3',[1.8,0.05,0],[7.6,2.7,0])],
+['M1 slides the balli across onto ring B. The gap is 5 ft, so the 8 ft balli rests well on both rings.',1.8,Wd('B',8.5,3,16.5,3)],
+['M1 crosses on the balli to ring B.',1.8,Mv('M1',[15.9,3,0])],
+['M3 moves out onto the balli, M2 follows, and M4 brings the load up the plank.',2.6,Mv('M3',[13.4,3,0]),Mv('M2',[1.8,0.05,0],[8.4,3,0],[11,3,0]),ON('L','M4'),Mv('M4',[1.8,0.05,0],[8.6,3,0])],
+['The plank is pulled up and passed forward along the line of men to M1.',2,Wd('P',9,4.4,16,4.4,0.8)],
+['M1 lays the plank from ring B down to the finish line.',1.6,Wd('P',16.5,3,22,0)],
+['M1 walks down to the finish. The load is passed hand to hand behind him.',2.2,Mv('M1',[16.6,3,0],[22.4,0,0],[23.6,0,-1.6]),AT('L',23.2,0,1.6)],
+['M3 and M2 cross: along the balli, then down the plank.',3,Mv('M3',[15.9,3,0],[16.6,3,0],[22.4,0,0],[24.6,0,0]),Mv('M2',[13.4,3,0],[15.9,3,0],[16.6,3,0],[22.4,0,0],[23.4,0,1.2])],
+['Last man M4 crosses.',2.4,Mv('M4',[15.9,3,0],[16.6,3,0],[22.4,0,0],[25.6,0,1.4])],
+['The balli is drawn forward and handed down, and the plank comes in too. Nothing is left behind.',2,Wd('B',24,0,32,0,-3),Wd('P',23.5,0,30.5,0,-4.4)],
+['Obstacle cleared: the whole group, the load, the plank and the balli are across.',2.4]],
+'clear-red':[
+['Read it: bench A is a 3 ft jump. The 7 ft gap needs the 8 ft balli, because the 6 ft plank would have to rest on the red ring.',3],
+['M1 jumps the 3 ft gap from the start line onto bench A.',1.6,Mv('M1',[1.6,0,0],[5.7,4,0,1])],
+['M2 carries the balli to the line and hands it up.',1.8,ON('B','M2'),Mv('M2',[1.3,0,-0.9])],
+['M1 lays the balli from bench A to bench B. It passes 1 ft above the red ring and never touches it.',2,Wd('B',6.5,4,14.5,4)],
+['M1 crosses on the balli and jumps the 4 ft down to the finish.',2.6,Mv('M1',[15.2,4,0],[20.6,0,0,1],[21.6,0,-1.4])],
+['M2 follows the same way.',3,Mv('M2',[1.6,0,0],[5.7,4,0,1],[15.2,4,0],[20.6,0,0,1],[22,0,0])],
+['M3 takes the load onto bench A...',1.8,ON('L','M3'),Mv('M3',[1.6,0,0],[5.7,4,0.4,1])],
+['...carries it across and passes it down at the finish.',2.6,ON('L','M3'),Mv('M3',[6,4,0],[15.2,4,0],[20.6,0,0,1],[22.4,0,1.4])],
+['M4 brings the plank, because all material must come across, and pulls the balli onto bench B.',3,AT('L',23,0,2.6),ON('P','M4'),Mv('M4',[1.6,0,0],[5.7,4,0,1],[15,4,0])],
+['The balli and plank are handed down, and M4 jumps to the finish.',2.4,Wd('B',23,0,31,0,-3),Wd('P',22.6,0,28.6,0,-4.3),Mv('M4',[20.6,0,0,1],[23.6,0,0.4])],
+['Obstacle cleared without touching red.',2.2]],
+'yellow-step':[
+['Read it: yellow takes men but not material or load. The 3 ft and 4 ft gaps can be jumped; the last 7 ft needs the 8 ft plank.',3],
+['M1 jumps onto the yellow ring, then across to the white ring.',2.4,Mv('M1',[1.6,0,0],[6,3,0,1],[12,3,0,1])],
+['M2 jumps onto the yellow ring and stays there as the link man.',1.6,Mv('M2',[1.6,0,0],[6,3,0,1])],
+['M3 brings the plank to the line.',1.5,ON('P','M3'),Mv('M3',[1.3,0,-0.9])],
+['The plank goes hand to hand to M2 on yellow. It never rests on the yellow ring.',1.8,ON('P','M2')],
+['M2 passes it on to M1.',1.5,ON('P','M1')],
+['M1 lays the plank from the white ring down to the finish (a 7.8 ft slope).',1.6,Wd('P',12.8,3,20,0)],
+['M1 walks down to the finish.',2,Mv('M1',[12.9,3,0],[20.4,0,0],[21.6,0,-1.4])],
+['The balli goes through M2\'s hands...',1.6,ON('B','M2')],
+['...and is handed across and down to the finish.',1.8,Wd('B',21.6,0,27.6,0,-3)],
+['The load goes the same way: held, never set down on yellow.',1.6,ON('L','M2')],
+['It is passed down to the finish.',1.6,AT('L',22.6,0,1.4)],
+['M2 jumps to the white ring and walks down.',2.4,Mv('M2',[12,3,0,1],[12.9,3,0],[20.4,0,0],[22.4,0,0])],
+['M3 and M4 cross the same way: jump, jump, walk down.',4,Mv('M3',[1.6,0,0],[6,3,0,1],[12,3,0,1],[12.9,3,0],[20.4,0,0],[23.4,0,1]),Mv('M4',[0.4,0,1.5],[1.6,0,0],[6,3,0,1],[12,3,0,1],[12.9,3,0],[20.4,0,0],[24,0,-0.6])],
+['The last man pulls the plank down after him. Obstacle cleared.',2,Wd('P',21.2,0,29.2,0,-4.4)]],
+'wall-ramp':[
+['Read it: a 6 ft wall. Ramp up with the plank, slide down with the balli, and use the rope for the load.',2.6],
+['M1 and M2 lift the plank and lean it from the start line onto the wall top (7.9 ft).',2.2,Mv('M1',[2.6,0,-1]),Mv('M2',[1.2,0,1]),Wd('P',3,0,8.2,6)],
+['M1 walks up the ramp and sits astride the wall.',2,Mv('M1',[3.2,0.05,0],[8.4,6,0])],
+['M2 brings the balli to the foot of the ramp.',1.6,ON('B','M2'),Mv('M2',[3,0,0.9])],
+['He passes it up to M1.',1.2,ON('B','M1')],
+['M1 lays the balli down the far side to the finish as a slide.',1.8,Wd('B',8.8,6,14,0)],
+['M1 slides down to the finish.',1.8,Mv('M1',[8.9,6,0],[14.3,0,0],[15.6,0,-1.4])],
+['M3 ties the rope to the load. M2 carries the free end up the ramp.',2.4,RA(1,1.6,-0.3),RB(8.4,6.4,0.4),Mv('M2',[3.2,0.05,0],[8.3,6,0.4])],
+['M2 hauls the load up the ramp...',2.4,AT('L',8.4,6.1,-0.8),RA(8.4,7,-0.8)],
+['...and lowers it down the far side to M1.',1.8,AT('L',15,0,1.4),RA(15,1.5,1.4)],
+['M2 slides down. M3 follows up the ramp and down the slide.',3.4,Mv('M2',[8.9,6,0],[14.3,0,0],[16.2,0,0.4]),Mv('M3',[3.2,0.05,0],[8.4,6,0],[8.9,6,0],[14.3,0,0],[16.8,0,1.6])],
+['Last man M4 walks up and pulls the plank up after him.',2.2,Mv('M4',[3.2,0.05,0],[8.4,6,0]),RB(8.6,6.3,0.8)],
+['He hands the plank down the far side, then slides down himself.',2.6,Wd('P',15.5,0,23.5,0,-3),RB(16,0.1,2.4),Mv('M4',[8.9,6,0],[14.3,0,0],[17.4,0,-0.4])],
+['The balli comes down too. Obstacle cleared.',1.8,Wd('B',15.5,0,23.5,0,-4.4)]],
+'steps':[
+['Read it: three benches (2, 4 and 2 ft) with 5 ft gaps and two 6 ft pieces. Leapfrog them.',2.6],
+['Lay the plank from the start line up to bench 1 (a 5.7 ft slope).',1.8,Mv('M1',[0.6,0,-1]),Wd('P',1,0,6.3,2)],
+['M1 walks up. M2 carries the balli up behind him.',2.2,Mv('M1',[1.2,0.05,0],[6.9,2,0.6]),ON('B','M2'),Mv('M2',[1.2,0.05,0],[6.5,2,-0.6])],
+['The balli goes from bench 1 up to bench 2: a 6 ft slope, just enough.',1.8,Wd('B',7.7,2,13.3,4)],
+['M1 climbs to bench 2. M3 and M4 come up onto bench 1 with the load.',2.6,Mv('M1',[7.8,2.05,0],[13.6,4,0]),Mv('M3',[1.2,0.05,0],[6.6,2,1]),ON('L','M4'),Mv('M4',[0.5,0,0],[1.2,0.05,0],[6.4,2,0])],
+['The plank is pulled up, passed to bench 2 and laid down to bench 3.',2.2,Wd('P',14.7,4,20.3,2)],
+['M1 walks down to bench 3 and jumps 4 ft to the finish.',2.6,Mv('M1',[14.8,4,0],[20.6,2,0],[26.5,0,0,1],[27.6,0,-1.4])],
+['M2 follows: up the balli, down the plank, jump. The load is passed along the chain.',3.4,Mv('M2',[7.8,2.05,0],[13.6,4,0],[14.8,4,0],[20.6,2,0],[26.5,0,0,1],[28,0,0]),AT('L',27.4,0,1.6)],
+['M3 follows the same way.',3.4,Mv('M3',[7.8,2.05,0],[13.6,4,0],[14.8,4,0],[20.6,2,0],[26.5,0,0,1],[28.6,0,1.2])],
+['Last man M4 climbs to bench 3, pulling the balli forward.',3,Mv('M4',[7.8,2.05,0],[13.6,4,0],[14.8,4,0],[20.6,2,0])],
+['Both pieces are handed to the finish and M4 jumps down.',2.2,Wd('B',27,0,33,0,-3),Wd('P',27,0,33,0,-4.4),Mv('M4',[26.5,0,0,1],[29,0,-0.4])],
+['Obstacle cleared.',2]],
+'cantilever':[
+['Read it: the gap is 9 ft and the plank is 8 ft. Push it out as a cantilever, use the helpers as counterweight, then anchor the tip with the rope.',3.2],
+['Push the plank out: 3 ft rests on bench A, 5 ft hangs over the gap.',2,Wd('P',4,3,12,3)],
+['Both helpers stand on the back end as counterweight.',1.6,Mv('M2',[4.6,3.17,0]),Mv('M3',[5.4,3.17,0])],
+['The commander picks up the rope end and walks out to the tip.',2.4,Mv('M1',[6.6,3,0.5],[7.2,3.17,0],[11.6,3.17,0]),RA(11.6,4.6,0.3)],
+['He jumps the last 4 ft onto bench B: 5 ft overhang + 4 ft jump = 9 ft.',1.4,Mv('M1',[16.6,3,0,1]),RA(16.6,4.6,0.3)],
+['He ties the rope from the plank tip to the top of the pole, which holds the tip up.',2,RA(18.6,7.8,0),RB(12,3.2,0),Mv('M1',[17.6,3,0.9])],
+['Helper 1 walks out and jumps across.',2.2,Mv('M3',[11.6,3.17,0],[16.6,3,0,1],[17,3,-1])],
+['Helper 2 follows.',2.2,Mv('M2',[11.6,3.17,0],[16.6,3,0,1],[16.6,3,1])],
+['The plank is hauled across onto bench B with the rope.',2.2,Wd('P',16.3,3,23.7,0),RB(16.4,3.2,0)],
+['Task complete: the commander, both helpers and the plank are on bench B.',2.2]],
+'sling':[
+['Read it: a 10.5 ft gap, two 6 ft pieces, and a 10 ft pole in the middle that nobody can stand on. Hang a rope sling from the pole as a mid-support.',3.2],
+['Throw the rope over the top of the pole and tie a loop hanging at 4 ft.',2.2,RA(10.2,10.1,0),RB(10.2,3.9,0),Mv('M1',[4.6,4,0])],
+['Rest the balli from bench A into the loop.',1.8,Wd('B',4.4,4,10.3,4)],
+['Slide the plank out and rest it from the loop to bench B. Wood rests in the loop; it is not tied to wood.',2.4,Wd('P',10.1,4.05,16.1,4)],
+['M1 crosses, steadying himself on the pole as he steps from balli to plank.',2.6,Mv('M1',...UPB,[17,4,0.6])],
+['The load is passed along hand to hand.',1.8,AT('L',17.6,4,-0.8)],
+['M2 and M3 cross one at a time.',3.6,Mv('M2',...UPB,[18.2,4,0.8]),Mv('M3',[4.8,4,0],...UPB,[16.6,4,-0.4])],
+['The last man walks to the pole, steps onto the plank, and the balli is drawn across after him.',2.6,Mv('M4',...UPB,[18.8,4,-0.4])],
+['The balli, plank and rope are pulled onto bench B. Obstacle cleared.',2.4,WZ('B',17,4,0),WZ('P',18.6,4,0),RA(16.5,4.06,1.4),RB(16,4.06,0.6)]],
+'swing':[
+['Read it: a 12 ft out-of-bounds gap with nothing to stand on, but there is a crossbar overhead. Swing across on the rope.',2.8],
+['Throw the rope over the crossbar and tie it at the middle so it hangs to about 4 ft. Keep a long tail.',2.2,RA(12,11,0),RB(12,4.5,0)],
+['Hook the hanging rope with the plank.',1.8,Wd('P',5.8,3.9,11.8,4.4)],
+['Draw it back to bench A.',1.4,RB(6.2,8.2,0),WZ('P',2.8,3,0)],
+['The commander takes the rope at the edge.',1.2,Mv('M1',[5.6,3,0])],
+['He swings across with his legs up and lands on bench B.',1.8,...SWING('M1')],
+['He sends the rope back by its tail.',1.6,RBACK,Mv('M1',[19.6,3,0.9])],
+['The load is tied on the rope...',1.4,AT('L',6.3,3.4,0)],
+['...and swung across to the commander.',1.8,AT('L',18.8,3,-0.9),RBP([9,5.2,0],[12,4.5,0],[15,5.2,0],[18.4,8.2,0])],
+['The rope goes back again.',1.4,RBACK],
+['Helper 1 takes the rope and swings across.',1.2,Mv('M2',[5.6,3,0])],
+['Swing, legs up, land.',1.8,...SWING('M2')],
+['Rope back for the last man.',1.4,RBACK,Mv('M2',[20,3,-0.4])],
+['The last man takes the plank under his arm.',1.2,Mv('M3',[5.6,3,0]),ON('P','M3')],
+['He swings across with it.',1.8,...SWING('M3'),ON('P','M3')],
+['Task complete: everyone, the load and the plank are on bench B.',2.2,WZ('P',21,3,0),Mv('M3',[20.6,3,1])]],
+'post-overlap':[
+['Read it: two gaps of about 4.5 ft with a small pillar between. The pillar can hold wood but not a man.',2.6],
+['Lay the balli from bench A onto the pillar top.',1.8,Wd('B',4.3,4,10.2,4)],
+['Slide the plank out over the balli...',1.8,Wd('P',4.3,4.45,10.3,4.45)],
+['...and lay it from the pillar to bench B, butting up to the balli end. They are not tied.',1.6,Wd('P',10.2,4,16.2,4)],
+['M1 crosses: balli, over the pillar, plank. Nobody stands on the pillar.',2.6,Mv('M1',...UPB,[16.6,4,0.8])],
+['The load is passed across hand to hand.',1.8,AT('L',17.4,4,-0.8)],
+['M2 and M3 cross one at a time.',3.4,Mv('M2',...UPB,[17.8,4,0.6]),Mv('M3',[4,4,0],...UPB,[16.2,4,-0.8])],
+['The last man crosses to the plank and draws the balli across after him.',2.6,Mv('M4',...UPB,[18.4,4,-0.4])],
+['The balli and plank are pulled onto bench B. Obstacle cleared.',2,WZ('B',16.8,4,0),WZ('P',18.4,4,0)]],
+'load-up':[
+['Read it: a 6 ft platform and a heavy load. Make a ramp, anchor the rope on the pole and haul.',2.6],
+['Lift the balli and lean it from the start line to the platform edge (7.9 ft).',2,Mv('M1',[4.4,0,-1.2]),Wd('B',5,0,10.2,6,-0.6)],
+['Lay the plank beside it for a wider ramp. Side by side, not tied.',2,Mv('M2',[4.2,0,1.4]),Wd('P',5.3,0,10.5,6,0.6)],
+['M1 carries the rope up the ramp and ties it round the pole.',2.6,Mv('M1',[5.3,0.05,-0.6],[10.6,6,-0.6],[12.8,6,0.6]),RA(13.6,8.5,0.3),RB(12.4,6.1,1)],
+['He throws the free end down to the start line.',1.4,RB(5.2,0.1,0.3)],
+['The load is tied on to the rope.',1.4,AT('L',5.6,0,0.2)],
+['M1 hauls while M2 pushes the load up the ramp.',2.6,AT('L',10.8,6,0.1),RB(10.8,6.8,0.1),Mv('M2',[5.3,0.05,0.6],[10.4,6,0.9])],
+['M3 climbs up the ramp.',2,Mv('M3',[5.3,0.05,0],[10.6,6,0],[11.4,6,-1.2])],
+['The plank and balli are pulled up onto the platform.',2.2,WZ('P',12.2,6,0),WZ('B',11.4,6,0)],
+['Task complete: all three men and the load are on the platform.',2.2]]
+};
+const playG=new THREE.Group();gtRoot.add(playG);
+let play=null;
+const lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
+function playActors(){const saved=pieces,init=initPieces(cur);pieces=init;for(const p of init){if(isWood(p))settleWood(p);else if(p.t!='rope')settlePoint(p)}pieces=saved;
+ playG.clear();const A={};
+ for(const p of init){let id,o;
+  if(isWood(p)){id=p.t=='plank'?'P':'B';o=makeWood(p.t,p.len)}
+  else if(p.t=='man'){id='M'+(p.i+1);o=makeMan(p.i)}
+  else if(p.t=='load'){id='L';o=makeLoad()}
+  else{id='R';o=new THREE.Group();const tube=new THREE.Mesh(new THREE.BufferGeometry(),ropeMat);tube.castShadow=true;o.add(tube);o.userData.tube=tube}
+  const s=p.t=='rope'?{a:{...p.a},b:{...p.b}}:isWood(p)?{x:p.x,y:p.y,z:p.z,yaw:p.yaw,tilt:p.tilt,len:p.len,t:p.t}:{x:p.x,y:p.y,z:p.z,ry:0};
+  A[id]={t:p.t,o,s,init:JSON.parse(JSON.stringify(s))};playG.add(o)}
+ if(A.M1){const tag=label('Commander / M1',{h:.7});tag.position.y=6.3;A.M1.o.add(tag)}
+ return A}
+function drawActor(a){const s=a.s,o=a.o;
+ if(a.t=='plank'||a.t=='balli'){o.position.set(s.x,s.y,s.z);o.rotation.set(0,s.yaw,s.tilt)}
+ else if(a.t=='man'){o.position.set(s.x,s.y,s.z);o.rotation.y=s.ry}
+ else if(a.t=='load')o.position.set(s.x,s.y,s.z);
+ else{o.userData.tube.geometry.dispose();o.userData.tube.geometry=new THREE.TubeGeometry(ropeCurve(new THREE.Vector3(s.a.x,s.a.y,s.a.z),new THREE.Vector3(s.b.x,s.b.y,s.b.z)),24,.07,6)}}
+function pathOf(from,pts){const P=[{x:from.x,y:from.y,z:from.z}].concat(pts.map(q=>({x:q[0],y:q[1],z:q[2],hop:!!q[3]})));const seg=[];let tot=0;for(let i=1;i<P.length;i++){const l=Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y,P[i].z-P[i-1].z);seg.push(l);tot+=l}return{P,seg,tot}}
+function pathAt(pa,u){if(pa.tot<1e-6)return{...pa.P[pa.P.length-1],dx:0,dz:0};let d=u*pa.tot;for(let i=0;i<pa.seg.length;i++){if(d<=pa.seg[i]||i==pa.seg.length-1){const a=pa.P[i],b=pa.P[i+1],k=pa.seg[i]?Math.min(1,d/pa.seg[i]):1;return{x:lerp(a.x,b.x,k),y:lerp(a.y,b.y,k)+(b.hop?1.3*Math.sin(Math.PI*k):0),z:lerp(a.z,b.z,k),dx:b.x-a.x,dz:b.z-a.z}}d-=pa.seg[i]}}
+const woodPose=(w,len,t)=>{const[x1,y1,x2,y2,z]=w,tl=Math.atan2(y2-y1,x2-x1);return{x:(x1+x2)/2,y:(y1+y2)/2+T[t]/2/Math.cos(tl),z,yaw:0,tilt:tl}};
+function beginBeat(i){const b=play.beats[i],A=play.A;play.from={};for(const id in A)play.from[id]=JSON.parse(JSON.stringify(A[id].s));
+ play.paths={};for(const m of b.slice(2)){if(m.p)play.paths[m.a]=pathOf(A[m.a].s,m.p);if(m.rbp)play.paths.Rb=pathOf(A.R.s.b,m.rbp)}play.i=i;play.t=0;showBeat()}
+function evalBeat(u){const b=play.beats[play.i],A=play.A,F=play.from,e=ease(Math.min(1,u)),mv=b.slice(2);
+ for(const m of mv)if(m.p){const q=pathAt(play.paths[m.a],e),s=A[m.a].s;s.x=q.x;s.y=q.y;s.z=q.z;if(Math.hypot(q.dx,q.dz)>.05)s.ry=Math.atan2(-q.dz,q.dx)}
+ for(const m of mv){const a=A[m.a];if(!a)continue;const s=a.s,f=F[m.a];
+  if(m.w||m.wz){const g=m.w?woodPose(m.w,s.len,a.t):{x:m.wz[0],y:m.wz[1]+T[a.t]/2,z:m.wz[2],yaw:Math.PI/2,tilt:0};for(const k of['x','y','z','yaw','tilt'])s[k]=lerp(f[k],g[k],e)}
+  else if(m.on){const h=A[m.on].s,k=ease(Math.min(1,u/.3));const g=a.t=='load'?{x:h.x+.8*Math.cos(h.ry),y:h.y+2.2,z:h.z-.8*Math.sin(h.ry)}:{x:h.x,y:h.y+3.5,z:h.z+.75,yaw:0,tilt:0};for(const k2 in g)s[k2]=lerp(f[k2],g[k2],k)}
+  else if(m.at){['x','y','z'].forEach((k,j)=>s[k]=lerp(f[k],m.at[j],e))}
+  else if(m.ra||m.rb){for(const[end,v]of[['a',m.ra],['b',m.rb]])if(v)['x','y','z'].forEach((k,j)=>s[end][k]=lerp(f[end][k],v[j],e))}
+  else if(m.rbp){const q=pathAt(play.paths.Rb,e);s.b.x=q.x;s.b.y=q.y;s.b.z=q.z}}
+ for(const id in A)drawActor(A[id])}
+function seek(i){i=Math.max(0,Math.min(play.beats.length-1,i));for(const id in play.A){play.A[id].s=JSON.parse(JSON.stringify(play.A[id].init))}for(let k=0;k<i;k++){beginBeat(k);evalBeat(1)}beginBeat(i);evalBeat(0)}
+function showBeat(){const n=play.beats.length,b=play.beats[play.i];$('cap').hidden=false;$('cap').innerHTML=`<b>Step ${play.i+1} of ${n}</b>${b[0]}`;document.querySelectorAll('#steps li').forEach((li,j)=>li.classList.toggle('cur',j==play.i));const cl=document.querySelector('#steps li.cur');if(cl&&play.on)cl.scrollIntoView({block:'nearest'});$('pPlay').innerHTML=play.on?'Pause <kbd>Space</kbd>':(play.done?'Replay <kbd>Space</kbd>':'Play <kbd>Space</kbd>')}
+function startPlay(){if(mode!='gt')return;const beats=SCRIPTS[cur.id];if(!beats)return;sel=null;hideWarn();highlight();
+ play={beats,A:playActors(),i:0,t:0,on:true,done:false,speed:+$('pSpeed').value,gap:0};pieceG.visible=false;ghostG.visible=false;
+ $('tb').classList.add('play');$('chip').hidden=true;$('sol').hidden=false;$('solB2').textContent='■ Stop full solution';
+ $('steps').innerHTML=beats.map(b=>`<li>${b[0]}</li>`).join('');seek(0);play.on=true;showBeat();camView('iso')}
+function stopPlay(){if(!play)return;play=null;playG.clear();pieceG.visible=true;ghostG.visible=true;$('tb').classList.remove('play');$('cap').hidden=true;$('sol').hidden=true;$('solB2').textContent='▶ Show full solution';chip()}
+function togglePlay(){if(!play)return;if(play.done){play.done=false;seek(0);play.on=true}else play.on=!play.on;showBeat()}
+function stepPlay(d){if(!play)return;play.done=false;seek(play.i+d);showBeat()}
+function tickPlay(dt){if(!play||!play.on)return;const b=play.beats[play.i];if(play.gap>0){play.gap-=dt*play.speed;if(play.gap<=0){if(play.i+1<play.beats.length){beginBeat(play.i+1)}else{play.on=false;play.done=true;showBeat()}}return}
+ play.t+=dt*play.speed;const u=play.t/b[1];evalBeat(u);if(u>=1)play.gap=.6}
+$('solB2').onclick=()=>play?stopPlay():startPlay();$('bSol').onclick=()=>play?stopPlay():startPlay();
+$('pPlay').onclick=togglePlay;$('pPrev').onclick=()=>stepPlay(-1);$('pNext').onclick=()=>stepPlay(1);$('pExit').onclick=stopPlay;
+$('pSpeed').onchange=()=>{if(play)play.speed=+$('pSpeed').value};
+$('steps').onclick=e=>{const li=e.target.closest('li');if(!li||!play)return;play.done=false;seek([...li.parentNode.children].indexOf(li));showBeat()};
 $('hintB').onclick=()=>$('hint').innerHTML=`<span class="hint" style="display:block"><b>Hint:</b> ${cur.hint}</span>`;
 $('bReset').onclick=()=>{pieces=initPieces(cur);for(const p of pieces){if(isWood(p))settleWood(p);else if(p.t!='rope')settlePoint(p)}sel=null;buildPieces();save();judge()};
 pickSel.onchange=()=>{location.hash=pickSel.value};
@@ -606,7 +794,7 @@ function ioCam(v){const t=new THREE.Vector3(-4,0,0);flyTo(v=='top'?new THREE.Vec
 function ioClick(e){setNdc(e);const h=ray.intersectObjects(ioRoot.children,true).find(h=>h.object.userData.io!=null);if(h)ioFocus(h.object.userData.io)}
 
 /* ---------- modes / routing ---------- */
-function setMode(m){mode=m;gtRoot.visible=m=='gt';ioRoot.visible=m=='io';$('sideGT').hidden=m!='gt';$('sideIO').hidden=m!='io';$('tb').classList.toggle('io',m=='io');
+function setMode(m){if(m!='gt')stopPlay();mode=m;gtRoot.visible=m=='gt';ioRoot.visible=m=='io';$('sideGT').hidden=m!='gt';$('sideIO').hidden=m!='io';$('tb').classList.toggle('io',m=='io');
  $('mGT').classList.toggle('cur',m=='gt');$('mIO').classList.toggle('cur',m=='io');$('vw').querySelector('[data-cam=eye]').hidden=m=='io';
  if(m=='io'){setSun(-4,0,80);scene.fog.near=160;scene.fog.far=380;ioCam('iso');$('ioInfo').innerHTML='<p class="mut" style="margin:0">Click an obstacle in the scene or in the list.</p>'}else{scene.fog.near=90;scene.fog.far=260;setSun(courseCx(),0,30);camView('iso')}chip()}
 $('mGT').onclick=()=>{location.hash=cur.id};$('mIO').onclick=()=>{location.hash='individual-obstacles'};
@@ -618,7 +806,7 @@ addEventListener('hashchange',route);
 function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(resize);ro.observe(view);
 const clock=new THREE.Clock();
-renderer.setAnimationLoop(()=>{const dt=clock.getDelta();if(fly){fly.t=Math.min(1,fly.t+dt/0.7);const k=1-Math.pow(1-fly.t,3);cam.position.lerpVectors(fly.p0,fly.p1,k);controls.target.lerpVectors(fly.t0,fly.t1,k);if(fly.t>=1)fly=null}const tg=controls.target,lim=mode=='io'?95:60;if(Math.hypot(tg.x,tg.z)>lim){const k=lim/Math.hypot(tg.x,tg.z),dx=tg.x*k-tg.x,dz=tg.z*k-tg.z;tg.x+=dx;tg.z+=dz;cam.position.x+=dx;cam.position.z+=dz}tg.y=Math.max(0,Math.min(12,tg.y));controls.update();renderer.render(scene,cam)});
+renderer.setAnimationLoop(()=>{const dt=clock.getDelta();tickPlay(dt);if(fly){fly.t=Math.min(1,fly.t+dt/0.7);const k=1-Math.pow(1-fly.t,3);cam.position.lerpVectors(fly.p0,fly.p1,k);controls.target.lerpVectors(fly.t0,fly.t1,k);if(fly.t>=1)fly=null}const tg=controls.target,lim=mode=='io'?95:60;if(Math.hypot(tg.x,tg.z)>lim){const k=lim/Math.hypot(tg.x,tg.z),dx=tg.x*k-tg.x,dz=tg.z*k-tg.z;tg.x+=dx;tg.z+=dz;cam.position.x+=dx;cam.position.z+=dz}tg.y=Math.max(0,Math.min(12,tg.y));controls.update();renderer.render(scene,cam)});
 const boot=d=>{if(d&&d.sc&&!location.hash)history.replaceState(null,'','#'+d.sc);route();resize()};
 window.claude?.hot?.snapshot?.(()=>({sc:mode=='io'?'individual-obstacles':cur?.id}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});

@@ -5,7 +5,8 @@ A 3D practice ground for the outdoor GTO tasks in SSB and AFSB interviews: the p
 - 10 group-task obstacles built like a real GTO ground: white pipe benches, concrete rings, poles, a wall and a goalpost, with red, yellow and white colour codes.
 - Drag the plank (phatta), balli, rope, candidates and load. They settle under gravity.
 - Rule-breaking moves are undone automatically, such as touching red, putting material on yellow or stepping on out-of-bounds ground. A warning explains which rule you broke.
-- Step-by-step model solutions shown as 3D ghosts, plus a timer and a place to write your plan.
+- **Full animated solutions** for all 10 tasks. Press *Show full solution* and the men walk, jump and swing, the planks are laid, the load is passed hand to hand and the rope is tied, step by step with captions. Pause, step back or forward, change speed, or jump to any step. Shortcuts: `Space` play/pause, `P`/`N` previous/next, `Esc` exit.
+- A timer and a place to write your plan.
 - A 3D individual obstacles course (Burma bridge, tiger leap, Tarzan swing and the rest).
 - A rules and guide section.
 
