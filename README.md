@@ -18,17 +18,6 @@ A learning module and 3D practice ground for the outdoor GTO tasks in SSB and AF
 
 Open `index.html` in a modern browser. It needs an internet connection, because Three.js loads from jsDelivr. `gto-2d.html` is the earlier 2D version.
 
-## Click to place
-
-You don't have to drag. Pick an object, then click where it should go.
-
-- **Plank or balli:** click where one end should rest, then where the other end should rest. The piece is laid between the two points, and an end that lands too far in slides toward the gap on its own. The message tells you the span and how much rests on each end.
-- **Rope end:** glowing rings show every place within the rope's reach where the end can be tied. Yellow rings are on the white structure (post top, loops at 3, 4 and 5 ft, along a bar), orange rings are the ends of a plank or balli, and blue rings are the load or a man's hands. Click a ring and the end is tied there and turns green. A tied rope follows the plank, load or man it is tied to.
-- **Man or load:** click a structure, a plank or the ground. A man can jump a gap of up to 4 ft. A click on a man while the load is selected passes the load to him.
-- **Undo:** `U` or `Ctrl+Z` steps back one move.
-
-A move that breaks a rule, or a piece that would tip with nothing under one end, is put back, and a message names the reason.
-
 ## Controls
 
 | Keys | Action |
@@ -44,7 +33,6 @@ A move that breaks a rule, or a piece that would tip with nothing under one end,
 | `Z` / `X` | Tilt |
 | `H` | Hold in the air |
 | `Space` | Let go |
-| `U`, `Ctrl+Z` | Undo |
 | `Esc` | Deselect |
 
 The rules and obstacle types are compiled from coaching guides. Always follow your GTO's briefing.
