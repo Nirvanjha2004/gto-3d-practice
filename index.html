@@ -38,8 +38,8 @@ header nav button.cur{background:var(--acc);color:#2a2100;border-color:var(--acc
 .tb .gl{font-size:13px;font-weight:600;color:#1c2014;padding:0 4px}
 .tb kbd{background:#eceee2;color:#1c2014;border:1px solid #0003;border-radius:4px;font:600 12px Barlow;padding:1px 5px;margin-left:3px}
 .tb button:disabled{opacity:.45;cursor:default}
-.tb.io .obj,.tb.play .obj,.tb .pl{display:none}.tb.play .pl{display:flex}
-#cap{position:absolute;left:50%;bottom:128px;transform:translateX(-50%);width:min(620px,calc(100% - 20px));background:#1c2014e8;color:#f4f5ea;border-radius:12px;padding:10px 16px;font-size:17px;line-height:1.4;box-shadow:0 4px 14px #0005;pointer-events:none}
+.tb.io .obj,.tb.play .obj,.tb .pl,.tb .ioo,.tb.io.play .ioo{display:none}.tb.io .ioo{display:flex}.tb.play .pl{display:flex}
+#cap{position:absolute;left:50%;bottom:128px;transform:translateX(-50%);width:min(620px,calc(100% - 20px));background:#1c2014e8;color:#f4f5ea;border-radius:12px;padding:10px 16px;font-size:17px;line-height:1.4;box-shadow:0 4px 14px #0005;pointer-events:none}#cap.lo{bottom:70px}
 #cap b{display:block;color:#f2c230;font-size:14px;margin-bottom:2px}
 .vw{position:absolute;right:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:end;max-width:60%}
 .vw button{background:#fffffff0;color:#1c2014;border-color:#0002;min-height:38px;padding:4px 10px;font-size:14px}
@@ -141,6 +141,7 @@ section.g{padding-top:16px}
    <span class="grp obj need"><button id="bHold">Hold <kbd>H</kbd></button><button id="bDrop">Let go <kbd>Space</kbd></button></span>
    <span class="grp"><span class="gl">View</span><button id="vL" aria-label="Move view left"><kbd>←</kbd></button><button id="vU" aria-label="Move view forward"><kbd>↑</kbd></button><button id="vD" aria-label="Move view back"><kbd>↓</kbd></button><button id="vR" aria-label="Move view right"><kbd>→</kbd></button><button id="zIn">Zoom <kbd>+</kbd></button><button id="zOut">Zoom <kbd>−</kbd></button><button id="bFit">Whole view <kbd>0</kbd></button></span>
    <span class="grp obj"><button id="bReset">Reset</button><button id="bSol" class="acc">▶ Full solution</button></span>
+   <span class="grp ioo"><button id="bIo" class="acc">▶ Show how to do it</button></span>
    <span class="grp pl"><button id="pPrev">Prev <kbd>P</kbd></button><button id="pPlay" class="acc">Pause <kbd>Space</kbd></button><button id="pNext">Next <kbd>N</kbd></button><button id="pExit">Exit <kbd>Esc</kbd></button></span>
   </div>
  </div>
@@ -179,9 +180,10 @@ section.g{padding-top:16px}
   </div>
   <div id="sideIO" hidden>
    <h2>Individual obstacles</h2>
-   <p class="mut">Ten obstacles, points 1 to 10 (55 in total), 3 minutes. Pick one to fly to it.</p>
-   <div class="iol" id="iol"></div>
+   <p class="mut">Ten obstacles, points 1 to 10 (55 in total), 3 minutes. Pick one to see it done step by step.</p>
+   <button id="ioAll" class="acc" style="margin-bottom:8px">▶ Watch all ten in order</button>
    <div class="box" id="ioInfo"></div>
+   <div class="iol" id="iol"></div>
    <p class="mut" style="font-size:14px">Commonly reported Army set; boards vary. AFSB usually swaps in monkey crawl, rope climbing and a hanging tyre, drops the Tarzan swing, zig-zag and double ditch, and scores the (higher) tiger leap as 8.</p>
   </div>
  </aside>
@@ -890,7 +892,7 @@ let warnT=null;
 function warn(add,undone,title){const el=$('warn');el.className=undone?'undone':'';el.innerHTML=`<b>${title?title:undone?'Rule broken, so that move was undone':'Not allowed here: letting go will be undone'}</b>`+add.map(t=>`<div>${t}<br><span>${ruleOf(t)}</span></div>`).join('');el.hidden=false;clearTimeout(warnT);if(undone)warnT=setTimeout(hideWarn,5000)}
 function hideWarn(){const el=$('warn');if(el){el.hidden=true;clearTimeout(warnT)}}
 function chip(){const c=$('chip'),p=mode=='gt'&&sel&&pieces[sel.pi];document.querySelectorAll('#tb .need button').forEach(b=>b.disabled=!p);if(!p){c.hidden=true;return}c.hidden=false;let head,keys;
- if(mode=='io'){head='<b>Individual obstacles</b>Click an obstacle or pick one from the list.';keys=CAMK+K('Mouse drag','orbit')+K('Right drag','pan')}
+ if(mode=='io'){head='<b>Individual obstacles</b>Click an obstacle to see how it is done.';keys=CAMK+K('Mouse drag','orbit')+K('Right drag','pan')}
  else if(!p){head=`<b>${cur.t}</b>Click an object or press Tab to pick one.`;keys=K('Tab','next object')+CAMK+K('Mouse drag','orbit')+K('Right drag','pan')}
  else{const e=sel.end?p[sel.end]:null;
   head=isWood(p)?`<b>${NAME(p)} · ${p.len} ft${p.held?' · held in the air':''}</b>Tilt ${f1(p.tilt*180/Math.PI)}°, centre ${f1(p.y)} ft up.${p.float?' <span style="color:#b02a1e">Floating: press Space to drop.</span>':''}${ropeI()>=0&&ropeHangs(pieces[ropeI()])&&['loop','wrap'].includes(pieces[ropeI()].k)&&!inLoop(pieces[ropeI()]).includes(p)?`<div class="rb">${rBtn('w'+sel.pi,pieces[ropeI()].k=='loop'?'Put in rope loop':'Tie with the rope')}</div>`:''}`
@@ -1144,7 +1146,7 @@ function act0(k){if(!sel)return;const p=pieces[sel.pi],P0=tgt(sel);
 const KB={r:'up',f:'dn',q:'yl',e:'yr',z:'tu',x:'td',h:'hold',' ':'drop'},MV={w:[0,1],s:[0,-1],a:[-1,0],d:[1,0]};
 function camAxes(){const f=new THREE.Vector3();cam.getWorldDirection(f);f.y=0;f.normalize();return{f,r:new THREE.Vector3(-f.z,0,f.x)}}
 function panCam(fx,fz){const{f,r}=camAxes(),st=Math.max(1,cam.position.distanceTo(controls.target)*.07),d=r.multiplyScalar(fx*st).add(f.multiplyScalar(fz*st));cam.position.add(d);controls.target.add(d)}
-function fitView(){mode=='io'?ioCam('iso'):camView('iso')}
+function fitView(){mode=='io'?ipl?ioFit(ipl.i):ioCam('iso'):camView('iso')}
 function moveSel(fx,fz,big){if(asking)return;const s=snapAll(),pv=violations();moveSel0(fx,fz,big);guard(pv,s)}
 function moveSel0(fx,fz,big){const p=pieces[sel.pi];if(p.t=='rope'&&!ropeCoil(p))return;const P0=tgt(sel),{f,r}=camAxes(),st=big?2:.5;P0.x+=(r.x*fx+f.x*fz)*st;P0.z+=(r.z*fx+f.z*fz)*st;
  if(p.t=='rope')P0.y=supTop(P0.x,P0.z,P0.y+3,p).h+.06;
@@ -1158,8 +1160,8 @@ addEventListener('keydown',e=>{if(/TEXTAREA|SELECT|INPUT/.test(document.activeEl
  const cm={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[key];
  if(cm){e.preventDefault();panCam(...cm);return}
  if(key=='+'||key=='='){zoomCam(.72,true);return}if(key=='-'||key=='_'){zoomCam(1.39,true);return}if(key=='0'||key=='Home'){fitView();return}
- if(mode!='gt')return;
- if(play){if(key==' '){e.preventDefault();togglePlay()}else if(lk=='n')stepPlay(1);else if(lk=='p')stepPlay(-1);else if(key=='Escape')stopPlay();return}
+ if(ipl?0:mode!='gt')return;
+ if(play||ipl){if(key==' '){e.preventDefault();togglePlay()}else if(lk=='n')stepPlay(1);else if(lk=='p')stepPlay(-1);else if(key=='Escape')stopPlay();return}
  if(key=='Tab'){e.preventDefault();cycleSel(e.shiftKey?-1:1);return}
  if(key=='Escape'&&asking){cancelAsk();return}
  if(key=='Escape'){sel=null;highlight();chip();objBtns();return}
@@ -1182,15 +1184,15 @@ function findFit(){const P=[],box=(x0,x1,y,z0,z1)=>{for(const x of[x0,x1])for(co
  const g=cur.it.find(e=>e[0]=='finish');if(g)box(g[1],g[1]+3,4,-2,2);FITP=P;FITC=new THREE.Box3().setFromPoints(P).getCenter(new THREE.Vector3())}
 /* the closest camera, looking along -dir, that shows all of it clear of the buttons */
 function fitPose(dir){const n=dir.clone().normalize().negate(),r=new THREE.Vector3().crossVectors(n,new THREE.Vector3(0,1,0));if(r.lengthSq()<1e-6)r.set(1,0,0);r.normalize();const u=new THREE.Vector3().crossVectors(r,n),
-  vr=cv.getBoundingClientRect(),tb=$('tb').getBoundingClientRect(),low=Math.max(0,Math.min(.4,(vr.bottom-tb.top)/vr.height)),ty=Math.tan(cam.fov*Math.PI/360),tx=ty*cam.aspect,
+  vr=cv.getBoundingClientRect(),tb=$('tb').getBoundingClientRect(),low=Math.max(ipl?Math.min(.4,170/vr.height):0,Math.min(.4,(vr.bottom-tb.top)/vr.height)),ty=Math.tan(cam.fov*Math.PI/360),tx=ty*cam.aspect,
   axis=(a,lo,hi)=>{let A=-1e9,B=1e9;for(const p of FITP){const v=p.dot(a),z=p.dot(n);A=Math.max(A,v-hi*z);B=Math.min(B,v-lo*z)}return{A,B,lo,hi,cz:(B-A)/(hi-lo)}},
   X=axis(r,-.93*tx,.93*tx),Y=axis(u,(-1+2*low+.05)*ty,.84*ty),cz=Math.min(X.cz,Y.cz),mid=q=>(q.A+q.hi*cz+q.B+q.lo*cz)/2,pos=new THREE.Vector3().addScaledVector(r,mid(X)).addScaledVector(u,mid(Y)).addScaledVector(n,cz);
  pos.y=Math.max(1,pos.y);let dep=Math.max(4,FITC.clone().sub(pos).dot(n));if(n.y<-.02){if(pos.y+n.y*dep<0)dep=pos.y/-n.y;if(pos.y+n.y*dep>12)dep=(pos.y-12)/-n.y}
  return{pos,target:pos.clone().addScaledVector(n,dep)}}
 const VIEWD={iso:[-13,17,25],side:[0,5,32],top:[0,42,.1]};
 /* signs stay readable: smaller in the world as you come close */
-function scaleLabels(){for(const g of[structG,playG])g.traverse(o=>{const l=o.userData.lab;if(l){const k=Math.max(.22,Math.min(1.15,o.getWorldPosition(new THREE.Vector3()).distanceTo(cam.position)/34));o.scale.set(l[0]*k,l[1]*k,1)}})}
-function camView(v){zq=null;if(mode=='io'){ioCam(v);return}if(VIEWD[v]){const f=fitPose(new THREE.Vector3(...VIEWD[v]));flyTo(f.pos,f.target);return}const cx=courseCx(),sx=cur.it.find(e=>e[0]=='start')[1];const V={side:[[cx,7,32],[cx,3,0]],iso:[[cx-16,17,25],[cx,2.5,0]],top:[[cx,42,.1],[cx,0,0]],eye:[[sx-6,5.4,0],[sx+8,3,0]]}[v];flyTo(new THREE.Vector3(...V[0]),new THREE.Vector3(...V[1]))}
+function scaleLabels(){for(const g of mode=='io'?[ioRoot]:[structG,playG])g.traverse(o=>{const l=o.userData.lab;if(l){const k=Math.max(.22,Math.min(1.15,o.getWorldPosition(new THREE.Vector3()).distanceTo(cam.position)/34));o.scale.set(l[0]*k,l[1]*k,1)}})}
+function camView(v){zq=null;if(mode=='io'){ioSel!=null?ioFit(ioSel,VIEWD[v]):ioCam(v);return}if(VIEWD[v]){const f=fitPose(new THREE.Vector3(...VIEWD[v]));flyTo(f.pos,f.target);return}const cx=courseCx(),sx=cur.it.find(e=>e[0]=='start')[1];const V={side:[[cx,7,32],[cx,3,0]],iso:[[cx-16,17,25],[cx,2.5,0]],top:[[cx,42,.1],[cx,0,0]],eye:[[sx-6,5.4,0],[sx+8,3,0]]}[v];flyTo(new THREE.Vector3(...V[0]),new THREE.Vector3(...V[1]))}
 document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>camView(b.dataset.cam));
 
 /* ---------- scenario load / UI ---------- */
@@ -1557,9 +1559,9 @@ function startPlay(){if(mode!='gt')return;const beats=SCRIPTS[cur.id];if(!beats)
  play={beats,A:playActors(),i:0,t:0,on:true,done:false,speed:+$('pSpeed').value,gap:0,fromLearn:watchFromLearn};watchFromLearn=false;pieceG.visible=false;ghostG.visible=false;
  $('tb').classList.add('play');$('chip').hidden=true;$('sol').hidden=false;$('solB2').textContent='■ Stop full solution';
  $('steps').innerHTML=beats.map(b=>`<li>${b[0]}</li>`).join('');seek(0);play.on=true;showBeat();camView('iso')}
-function stopPlay(){if(!play)return;const back=play.fromLearn;play=null;setTimeout(()=>back&&window.gtoLearn?.open(),0);playG.clear();pieceG.visible=true;ghostG.visible=true;$('tb').classList.remove('play');$('cap').hidden=true;$('sol').hidden=true;$('solB2').textContent='▶ Show full solution';$('pExit').innerHTML='Exit <kbd>Esc</kbd>';chip()}
-function togglePlay(){if(!play)return;if(play.done){play.done=false;seek(0);play.on=true}else play.on=!play.on;showBeat()}
-function stepPlay(d){if(!play)return;play.done=false;seek(play.i+d);showBeat()}
+function stopPlay(){if(ipl)ioStop();if(!play)return;const back=play.fromLearn;play=null;setTimeout(()=>back&&window.gtoLearn?.open(),0);playG.clear();pieceG.visible=true;ghostG.visible=true;$('tb').classList.remove('play');$('cap').hidden=true;$('sol').hidden=true;$('solB2').textContent='▶ Show full solution';$('pExit').innerHTML='Exit <kbd>Esc</kbd>';chip()}
+function togglePlay(){if(ipl){ioToggle();return}if(!play)return;if(play.done){play.done=false;seek(0);play.on=true}else play.on=!play.on;showBeat()}
+function stepPlay(d){if(ipl){ioSeek(ipl.b+d);return}if(!play)return;play.done=false;seek(play.i+d);showBeat()}
 function tickPlay(dt){if(!play||!play.on)return;const b=play.beats[play.i];if(play.gap>0){play.gap-=dt*play.speed;if(play.gap<=0){if(play.i+1<play.beats.length){beginBeat(play.i+1)}else{play.on=false;play.done=true;showBeat();if(!cur.var&&fuList().length){fuShown=true;if(!fuOpen)openFu(0);pingFu()}}}return}
  play.t+=dt*play.speed;const u=play.t/b[1];evalBeat(u);if(u>=1)play.gap=.6}
 $('solB2').onclick=()=>play?stopPlay():startPlay();$('bSol').onclick=()=>play?stopPlay():startPlay();
@@ -1581,12 +1583,12 @@ tGo.onclick=()=>{if(tid){clearInterval(tid);tid=null;tGo.textContent='Resume';re
 $('tRe').onclick=resetT;tSel.onchange=resetT;
 
 /* ---------- individual obstacles course ---------- */
-const IOPOS=[];
+const IOPOS=[],IOG=[];let ioIdle=null;
 function buildIO(){const W_=paint('w'),R_=paint('r'),Y_=paint('y'),wood=barkMat(),plankM=woodMat();
  const box=(g,w,h,d,m,x,y,z,ry=0,rz=0)=>{const o=mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z);o.rotation.set(0,ry,rz);g.add(o);return o};
  const pole=(g,x,h,z,m=W_,s=.3)=>box(g,s,h,s,m,x,h/2,z);
  const log=(g,len,x,y,z,ry=0,r=.3)=>{const o=mesh(new THREE.CylinderGeometry(r,r,len,14).rotateZ(Math.PI/2),wood,x,y,z);o.rotation.y=ry;g.add(o);return o};
- const rope=(g,a,b,sag=.3)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),m=A.clone().add(B).multiplyScalar(.5);m.y-=sag;g.add(mesh(ropeTube(new THREE.QuadraticBezierCurve3(A,m,B),24,.08),ropeMat,0,0,0))};
+ const rope=(g,a,b,sag=.3)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),m=A.clone().add(B).multiplyScalar(.5);m.y-=sag;g.add(mesh(ropeTube(new THREE.QuadraticBezierCurve3(A,m,B),24,.08),ropeMat,0,0,0));return g.children.at(-1)};
  const ramp=(g,len,h,x,m=plankM)=>{const a=Math.atan2(h,len);box(g,Math.hypot(len,h),.3,3,m,x+len/2,h/2,0,0,a);for(const z of[-1.3,1.3])pole(g,x+len-.15,h,z,W_,.25)};
  const plat=(g,x,w,h,d=4)=>{box(g,w,.25,d,plankM,x+w/2,h,0);for(const xx of[x+.2,x+w-.2])for(const z of[-d/2+.2,d/2-.2])pole(g,xx,h,z,W_,.3)};
  const ladder=(g,x,h)=>{for(const z of[-.8,.8])box(g,.15,h,.15,W_,x,h/2,z);for(let y=1;y<h;y+=1.2)box(g,.12,.12,1.6,W_,x,y,0)};
@@ -1597,24 +1599,164 @@ function buildIO(){const W_=paint('w'),R_=paint('r'),Y_=paint('y'),wood=barkMat(
   g=>{ramp(g,5,4,-5,plankM);log(g,14,7,4.1,0);for(const x of[1,7,13])pole(g,x,4,0,W_,.35)},
   g=>{ramp(g,7,3,0);box(g,.25,5,5,new THREE.MeshStandardMaterial({color:'#e9e4d8',side:THREE.DoubleSide}),10,2.5+1,0);for(const z of[-2.6,2.6])pole(g,10,6,z)},
   g=>{for(const x of[0,25]){for(const z of[-1.4,1.4])pole(g,x,11,z,W_,.35);plat(g,x+(x?0:-3),3,6,3.2);ladder(g,x+(x?3.2:-3.2),6)}rope(g,[0,6.3,0],[25,6.3,0],.8);for(const z of[-1.4,1.4])rope(g,[0,9.3,z],[25,9.3,z],.7);for(let x=3;x<25;x+=3){rope(g,[x,9.1,-1.4],[x,6.2,0],0);rope(g,[x,9.1,1.4],[x,6.2,0],0)}},
-  g=>{plat(g,0,4,10);ladder(g,-.3,10);for(const z of[-3,3])pole(g,7,18,z,W_,.35);box(g,.35,.35,6.4,W_,7,18,0);rope(g,[7,18,0],[7,9,0],0);const c=new THREE.Mesh(new THREE.RingGeometry(1.2,1.5,32).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:'#fff'}));c.position.set(14,.04,0);g.add(c)},
-  g=>{const dm=new THREE.MeshStandardMaterial({color:'#4a3622',roughness:1});box(g,8,.05,6,dm,4,.01,0);box(g,4,.05,6,dm,12,.01,0);for(const x of[0,8,10,14])box(g,.12,.5,6,new THREE.MeshStandardMaterial({color:'#6b4a2a'}),x,-.2,0);for(const z of[-3.2,3.2])pole(g,4,14,z,W_,.3);box(g,.3,.3,6.6,W_,4,14,0);rope(g,[4,14,0],[4,4,0],0)},
+  g=>{plat(g,0,4,10);ladder(g,-.3,10);for(const z of[-3,3])pole(g,10.5,17,z,W_,.35);box(g,.35,.35,6.4,W_,10.5,17,0);g.userData.rope=rope(g,[10.5,17,0],[10.5,6,0],0);const c=new THREE.Mesh(new THREE.RingGeometry(1.2,1.5,32).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:'#fff'}));c.position.set(17.6,.04,0);g.add(c)},
+  g=>{const dm=new THREE.MeshStandardMaterial({color:'#4a3622',roughness:1});box(g,8,.05,6,dm,4,.01,0);box(g,4,.05,6,dm,12,.01,0);for(const x of[0,8,10,14])box(g,.12,.5,6,new THREE.MeshStandardMaterial({color:'#6b4a2a'}),x,-.2,0);for(const z of[-3.2,3.2])pole(g,4,14,z,W_,.3);box(g,.3,.3,6.6,W_,4,14,0);g.userData.rope=rope(g,[4,14,0],[4,1.5,0],0)},
   g=>{const pts=[[0,0],[5,5],[7,5],[11,2.5],[13,2.5],[17,6],[19,6],[24,0]];for(let i=0;i<pts.length-1;i++){const[a,b]=pts[i],[c,d]=pts[i+1],len=Math.hypot(c-a,d-b);box(g,len,.3,.8,plankM,(a+c)/2,(b+d)/2,0,0,Math.atan2(d-b,c-a))}for(const[x,y]of pts.slice(1,-1))pole(g,x,y,0,W_,.3)},
   g=>{let x=0,z=0,dir=1;for(let i=0;i<5;i++){const nx=x+4.5,nz=z+dir*3.5,len=Math.hypot(4.5,3.5),a=Math.atan2(nz-z,4.5);box(g,len,.3,.6,plankM,(x+nx)/2,3,(z+nz)/2,-a);pole(g,nx,3,nz,W_,.3);x=nx;z=nz;dir=-dir}pole(g,0,3,0,W_,.3)},
-  g=>{plat(g,0,4,9);ladder(g,-.3,9);for(const z of[-3,3])pole(g,8,17,z,W_,.35);box(g,.35,.35,6.4,W_,8,17,0);rope(g,[8,17,0],[8,6,0],0)}];
- B.forEach((b,i)=>{const g=new THREE.Group(),col=i%5,row=i<5?0:1,x=-58+col*24,z=row?16:-16;g.position.set(x,0,z);b(g);g.traverse(o=>{o.userData.io=i});const s=label(`${G.IO[i][0]} · ${G.IO[i][1]}`,{h:1.6});s.position.set(6,i==4?14:i==5||i==9?20:9,0);g.add(s);ioRoot.add(g);IOPOS.push(new THREE.Vector3(x+(i==4?12:6),3,z))});
- const m=makeMan(0);m.position.set(-64,0,-16);ioRoot.add(m)}
+  g=>{plat(g,0,4,9);ladder(g,-.3,9);for(const z of[-3,3])pole(g,8,17,z,W_,.35);box(g,.35,.35,6.4,W_,8,17,0);g.userData.rope=rope(g,[8,17,0],[8,1.5,0],0)}];
+ B.forEach((b,i)=>{const g=new THREE.Group(),col=i%5,row=i<5?0:1,x=-58+col*24,z=row?16:-16;g.position.set(x,0,z);b(g);g.traverse(o=>{o.userData.io=i});const s=label(`${G.IO[i][0]} · ${G.IO[i][1]}`,{h:1.6});s.position.set(6,i==4?14:i==5||i==9?20:9,0);g.add(s);g.userData.sign=s;ioRoot.add(g);IOG.push(g);IOPOS.push(new THREE.Vector3(x+(i==4?12:6),3,z))});
+ const m=makeMan(0);m.position.set(-64,0,-16);ioRoot.add(m);ioIdle=m}
 buildIO();
 const iol=$('iol');iol.innerHTML=G.IO.map((r,i)=>`<button data-io="${i}"><b>${r[0]}</b>${r[1]}</button>`).join('');
 iol.onclick=e=>{const b=e.target.closest('[data-io]');if(b)ioFocus(+b.dataset.io)};
-function ioFocus(i){const r=G.IO[i],p=IOPOS[i];iol.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j==i));$('ioInfo').innerHTML=`<h3>${r[0]} point${r[0]>1?'s':''} · ${r[1]}</h3><p style="margin:0 0 6px">${r[2]}</p><p class="mut" style="margin:0"><b>Tip:</b> ${r[3]}</p>`;flyTo(p.clone().add(new THREE.Vector3(-14,12,22)),p.clone())}
+function ioFocus(i){if(ipl)ioStop(true);ioSel=i;ioPanel(i);$('side').scrollTop=0;ioFit(i)}
 function ioCam(v){const t=new THREE.Vector3(-4,0,0);flyTo(v=='top'?new THREE.Vector3(-4,120,.1):v=='side'?new THREE.Vector3(-4,22,90):new THREE.Vector3(-60,42,68),t)}
-function ioClick(e){setNdc(e);const h=ray.intersectObjects(ioRoot.children,true).find(h=>h.object.userData.io!=null);if(h)ioFocus(h.object.userData.io)}
+function ioClick(e){if(ipl)return;setNdc(e);const h=ray.intersectObjects(ioRoot.children,true).find(h=>h.object.userData.io!=null);if(h)ioFocus(h.object.userData.io)}
+
+/* ---------- individual obstacles: how to do each one ----------
+   A jointed candidate acts out every obstacle. A pose is a flat list of numbers, so two poses can be blended:
+   [hipX, hipY, lean, footL xyz, footR xyz, handL xyz, handR xyz], in feet, measured from the ground under the body, x forward. */
+function makeActor(){const g=new THREE.Group(),M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8}),sh=M(shirts[0]),sk=M('#b07a50'),tr=M('#1f232c'),wh=M('#eee'),hair=M('#1a1410'),J={};
+ const add=(geo,m)=>{const o=new THREE.Mesh(geo,m);o.castShadow=true;g.add(o);return o},cap=(r,l,m)=>add(new THREE.CapsuleGeometry(r,l,4,10),m);
+ J.torso=new THREE.Group();g.add(J.torso);const put=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;J.torso.add(o);return o};
+ put(new THREE.CapsuleGeometry(.5,.85,4,12),sh,0,.85,0).scale.set(.7,1,1.05);put(new THREE.SphereGeometry(.4,16,12),sk,.04,2.42,0);put(new THREE.SphereGeometry(.42,16,8,0,Math.PI*2,0,Math.PI/2.2),hair,.01,2.49,0);
+ for(const f of[1,-1]){const b=new THREE.Mesh(new THREE.PlaneGeometry(.62,.62),new THREE.MeshStandardMaterial({map:numTex(1,shirts[0])}));b.rotation.y=f*Math.PI/2;b.position.set(f*.375,1.1,0);J.torso.add(b)}
+ for(const s of['L','R']){J['t'+s]=cap(.23,1.25,tr);J['s'+s]=cap(.19,1.25,tr);J['f'+s]=add(new THREE.BoxGeometry(.75,.25,.34),wh);J['u'+s]=cap(.17,.9,sh);J['a'+s]=cap(.14,.9,sk);J['h'+s]=add(new THREE.SphereGeometry(.17,10,8),sk)}
+ const Y=new THREE.Vector3(0,1,0),bone=(m,a,b)=>{m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(Y,b.clone().sub(a).normalize())};
+ /* two-bone limb from a to b, bending towards pole */
+ const limb=(up,lo,a,b,l,pole)=>{const d=b.clone().sub(a);let n=d.length();if(n>2*l-.02){n=2*l-.02;d.setLength(n);b=a.clone().add(d)}d.divideScalar(n||1);const p=pole.clone().addScaledVector(d,-pole.dot(d)).normalize(),k=a.clone().addScaledVector(d,n/2).addScaledVector(p,Math.sqrt(Math.max(0,l*l-n*n/4)));bone(up,a,k);bone(lo,k,b);return b};
+ g.userData.pose=q=>{const hip=new THREE.Vector3(q[0],q[1],0),c=Math.cos(q[2]),s=Math.sin(q[2]);J.torso.position.copy(hip);J.torso.rotation.z=-q[2];
+  [['L',-1,3,9],['R',1,6,12]].forEach(([k,z,f,h])=>{const foot=limb(J['t'+k],J['s'+k],hip.clone().setZ(z*.28),new THREE.Vector3(q[f],q[f+1]+.22,q[f+2]),1.28,new THREE.Vector3(1,.15,z*.12));J['f'+k].position.set(foot.x+.13,foot.y-.1,foot.z);
+   const sho=new THREE.Vector3(hip.x+s*1.5,hip.y+c*1.5,z*.6),hand=limb(J['u'+k],J['a'+k],sho,new THREE.Vector3(q[h],q[h+1],q[h+2]),.98,new THREE.Vector3(-1,-.6,z*.5));J['h'+k].position.copy(hand)})};
+ return g}
+const mix=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
+const P_={stand:[0,2.55,0,0,0,-.28,0,0,.28,.12,2.3,-.78,.12,2.3,.78],ready:[0,2.4,.12,.45,0,-.28,-.45,0,.28,.5,3,-.6,.3,3,.6],crouch:[-.25,1.45,.65,.1,0,-.32,.1,0,.32,1.2,2.1,-.5,1.2,2.1,.5],
+ push:[.25,2.5,.25,.1,0,-.28,.75,1.3,.28,.9,3.9,-.6,-.4,3,.6],tuck:[0,2.6,.5,.75,1.45,-.28,.55,1.3,.28,1.1,3.6,-.8,1.1,3.6,.8],reach:[-.1,2.4,.3,.75,.3,-.28,.6,.2,.28,1.1,3.3,-.75,1.1,3.3,.75],
+ hang:[0,2.6,.05,.95,1.6,-.24,.8,1.45,.24,.4,5.25,-.06,.4,4.95,.06],hold:[-.12,2.5,-.06,.42,1.25,-.14,.42,1.05,.14,.4,4.45,-.06,.4,4.05,.06],
+ take:[0,2.55,-.05,.25,0,-.28,-.3,0,.28,.4,5,-.06,.4,4.7,.06]};
+/* moving poses; w is how far through the stride, in radians */
+const gait={run:w=>{const s=Math.sin(w),c=Math.cos(w);return[0,2.42+.1*Math.abs(c),.24,.95*s,Math.max(0,c)*.8,-.26,-.95*s,Math.max(0,-c)*.8,.26,.4-.75*s,3.05-.3*s,-.62,.4+.75*s,3.05+.3*s,.62]},
+ walk:w=>{const s=Math.sin(w),c=Math.cos(w);return[0,2.5,.05,.6*s,Math.max(0,c)*.32,-.24,-.6*s,Math.max(0,-c)*.32,.24,.1-.4*s,2.4,-.74,.1+.4*s,2.4,.74]},
+ beam:w=>{const s=Math.sin(w),c=Math.cos(w);return[0,2.48,.03,.5*s,Math.max(0,c)*.28,-.07,-.5*s,Math.max(0,-c)*.28,.07,.1,3.9+.12*s,-2.3,.1,3.9-.12*s,2.3]},
+ rope:w=>{const s=Math.sin(w),c=Math.cos(w);return[0,2.42,.08,.32*s,Math.max(0,c)*.2,-.06,-.32*s,Math.max(0,-c)*.2,.06,.35-.3*s,3.05,-1.4,.35+.3*s,3.05,1.4]},
+ climb:w=>{const s=Math.sin(w);return[-.25,2.5,.12,.42,.45-.45*s,-.3,.42,.45+.45*s,.3,.55,4.1+.5*s,-.5,.55,4.1-.5*s,.5]},
+ down:w=>{const s=Math.sin(w);return[-.12,2.45,-.04,.42,1.15+.2*s,-.14,.42,.95+.2*s,.14,.4,4.4+.32*s,-.05,.4,4.4-.32*s,.05]}};
+const STRIDE={run:7.5,walk:4.2,beam:3.2,rope:2.2,climb:2.4,down:1.4};
+/* pieces of movement: {d seconds, f(u) => {x,y,z,ry,rz,pose,grip}} */
+const seg=(d,f,o={})=>({d,f,...o});
+function go(g,d,pts,o={}){const pa=pathOf({x:pts[0][0],y:pts[0][1],z:pts[0][2]||0},pts.slice(1).map(p=>[p[0],p[1],p[2]||0]));return seg(d,u=>{const e=o.ease?ease(u):u,q=pathAt(pa,e),a=pathAt(pa,Math.max(0,e-.025)),b=pathAt(pa,Math.min(1,e+.025));let hx=b.x-a.x,hz=b.z-a.z;if(o.back)hx=-hx;return{x:q.x,y:q.y,z:q.z,ry:o.ry??(Math.hypot(hx,hz)>.001?Math.atan2(-hz,hx):0),pose:gait[g](e*pa.tot/STRIDE[g]*Math.PI*2)}},o)}
+function leap(d,a,b,h,o={}){return seg(d,u=>{const p=u<.22?mix(P_.push,P_.tuck,u/.22):u<.62?P_.tuck:mix(P_.tuck,P_.reach,Math.min(1,(u-.62)/.3));return{x:lerp(a[0],b[0],u),y:lerp(a[1],b[1],u)+4*h*u*(1-u),z:lerp(a[2]||0,b[2]||0,u),ry:o.ry||0,pose:o.low?mix(p,P_.reach,.6):p}},o)}
+const still=(d,p,a,b,o={})=>seg(d,u=>({x:p[0],y:p[1],z:p[2]||0,ry:o.ry||0,pose:mix(P_[a],P_[b],ease(u))}),o);
+const landing=(p,o={})=>still(o.d||.75,p,'crouch','stand',o);
+/* holding the rope: the hands are on it at distance r below the bar, at angle th from straight down */
+function onRope(bar,r,th,pose,pitch){const G={x:bar[0]+r*Math.sin(th),y:bar[1]-r*Math.cos(th)},hx=.4,hy=(pose[10]+pose[13])/2,c=Math.cos(pitch),s=Math.sin(pitch);return{x:G.x-(hx*c-hy*s),y:G.y-(hx*s+hy*c),z:0,ry:0,rz:pitch,pose,grip:G}}
+function swing(d,bar,r,A,t0,t1,from){const s0=Math.acos(Math.max(-1,Math.min(1,-t0/A)))/Math.PI,s1=Math.acos(Math.max(-1,Math.min(1,-t1/A)))/Math.PI;return seg(d,u=>{const th=-A*Math.cos(Math.PI*lerp(s0,s1,u)),k=from?ease(Math.min(1,u/.22)):1,q=onRope(bar,r,th,mix(P_.take,P_.hang,k),th*.35*k);if(from){q.x=lerp(from[0],q.x,k);q.y=lerp(from[1],q.y,k)}return q})}
+const RAD=Math.PI/180,T_BAR=[10.5,17],T_R=7,T_A=Math.atan2(6.2,3.25),D_BAR=[4,14],D_R=8.9,D_A=34*RAD,D_T=28.9*RAD,L_BAR=[8,17];
+const burmaY=x=>{const t=x/25;return 6.3-1.6*t*(1-t)+.08};
+/* per obstacle: v = what the camera frames [x0,x1,height], beats = [what to do, ...movement], no = common mistakes, rope = [bar, length] */
+const IOP=[
+{v:[-9,15,7],beats:[
+ ['Start about 10 steps back and run straight at the ramp. Build speed early.',go('run',1.3,[[-9,0],[0,.15]])],
+ ['Keep running up the slope. Look ahead at the line, not at your feet.',go('run',.9,[[0,.15],[7.7,3.05]])],
+ ['Push off the top edge with your stronger leg and swing both arms up. Go forward more than up.',leap(.75,[7.7,3.05],[13,0],1)],
+ ['Land past the white line on both feet, knees bent. Then run to the next obstacle.',landing([13,0]),go('run',.5,[[13,0],[15,0]])]],
+ no:'Stopping at the top of the ramp, or landing with straight knees.'},
+{v:[-14,11,7],beats:[
+ ['Take a full run-up. This is a long jump, so speed matters most.',go('run',1.7,[[-14,0],[-3.6,0]])],
+ ['Take off just before the first drum, on your stronger leg.',still(.16,[-3.6,0],'push','push')],
+ ['Pull your knees up to clear the 3 ft drums and stretch forward. Think long, not high.',leap(1.05,[-3.6,0],[7.3,0],3)],
+ ['Bring your feet forward and land on both feet beyond the line. Bend your knees and let the speed carry you on.',landing([7.3,0]),go('run',.6,[[7.3,0],[11,0]])]],
+ no:'Slowing down before take-off, or touching a drum with a trailing foot.'},
+{v:[-8,19,10],beats:[
+ ['Walk up the ramp at a normal pace.',go('walk',1.8,[[-8,0],[-5,.1],[0,4.3]])],
+ ['Step onto the log and stretch your arms out sideways. Fix your eyes on the far end.',seg(.8,u=>({x:.2+.4*u,y:4.4,z:0,ry:0,pose:mix(P_.stand,gait.beam(0),ease(u))}))],
+ ['Walk heel to toe with small, steady steps. If you wobble, bend your knees and keep moving.',go('beam',4.6,[[.6,4.4],[13.6,4.4]])],
+ ['At the end, bend down first, then drop lightly and land on both feet.',still(.45,[13.6,4.4],'stand','crouch'),leap(.6,[13.6,4.4],[15.6,0],.3,{low:1}),landing([15.6,0]),go('run',.5,[[15.6,0],[18.5,0]])]],
+ no:'Looking down at your feet, or running along the log.'},
+{v:[-8,17,10],beats:[
+ ['Run up the ramp without slowing down.',go('run',1.6,[[-8,0],[0,.15],[6.7,3.05]])],
+ ['Take off from the top edge. Drive one knee and both arms up.',still(.16,[6.7,3.05],'push','push')],
+ ['Fold both knees to your chest so that your feet pass over the 6 ft screen.',leap(1.05,[6.7,3.05],[13.6,0],3.75)],
+ ['Drop your feet, land on both together and bend your knees deeply. It is a long way down.',landing([13.6,0],{d:.9}),go('run',.5,[[13.6,0],[16.5,0]])]],
+ no:'Stopping at the top to look over, or kicking the screen with a low foot.'},
+{v:[-6,31,12],beats:[
+ ['Climb the ladder. Always keep three points of contact: two hands and a foot, or two feet and a hand.',go('climb',2.2,[[-3.85,0],[-3.85,6.1]],{ry:0,top:6.4}),seg(.6,u=>({x:lerp(-3.85,-1.4,u),y:6.13+.5*Math.sin(Math.PI*u),z:0,ry:0,pose:mix(P_.push,P_.stand,u)}))],
+ ['Take the two upper ropes, one in each hand, before you step on the lower rope.',seg(.9,u=>({x:lerp(-1.4,.2,u),y:lerp(6.13,burmaY(.2),u),z:0,ry:0,pose:mix(P_.stand,gait.rope(0),ease(u))}))],
+ ['Take small steps with your feet turned slightly sideways. Slide your hands along the ropes; never let go of both.',seg(6.4,u=>{const x=lerp(.2,24.8,u);return{x,y:burmaY(x),z:.16*Math.sin(u*30),ry:0,pose:gait.rope(u*24.6/STRIDE.rope*Math.PI*2)}})],
+ ['The bridge will shake. Keep your weight in the centre and look at the far platform, not down.',seg(.8,u=>({x:lerp(24.8,26.4,u),y:lerp(burmaY(24.8),6.13,u),z:0,ry:0,pose:mix(gait.rope(0),P_.stand,ease(u))}))],
+ ['Step onto the platform, turn round and climb down facing the ladder. Don\'t jump.',seg(.8,u=>({x:lerp(26.4,28.85,u),y:6.13+.3*Math.sin(Math.PI*u),z:0,ry:Math.PI*ease(Math.min(1,u*1.6)),pose:mix(P_.stand,gait.climb(0),ease(u))})),go('climb',1.8,[[28.85,6.1],[28.85,0]],{ry:Math.PI,top:6.4})]],
+ no:'Long steps, looking down, or leaning on one side rope.'},
+{v:[-3,21,19],rope:[T_BAR,11,[4.2,13.2]],beats:[
+ ['Climb the ladder to the 10 ft platform, one rung at a time.',go('climb',2.8,[[-.95,0],[-.95,10.1]],{ry:0,top:10.4}),seg(.6,u=>({x:lerp(-.95,1.4,u),y:10.13+.5*Math.sin(Math.PI*u),z:0,ry:0,pose:mix(P_.push,P_.stand,u)}))],
+ ['Walk to the edge and take the rope, one hand above the other, as high as you can reach.',go('walk',.8,[[1.4,10.13],[3.4,10.13]]),seg(.8,u=>{const G={x:T_BAR[0]-T_R*Math.sin(T_A),y:T_BAR[1]-T_R*Math.cos(T_A)};return{x:3.4,y:10.13,z:0,ry:0,pose:mix(P_.stand,[0,2.4,.1,.35,0,-.28,-.35,0,.28,.9,G.y-10.0,-.06,.9,G.y-10.3,.06],ease(u)),grip:u>.5?G:null}})],
+ ['Step off, keep your arms bent and lift your knees. Don\'t jump at the rope.',swing(1.0,T_BAR,T_R,T_A,-T_A,-8*RAD,[3.4,10.13])],
+ ['Ride the swing through the bottom with your knees up. Wait for the end of the swing.',swing(.75,T_BAR,T_R,T_A,-8*RAD,32*RAD)],
+ ['Let go as the rope rises on the far side. Look at the landing circle.',seg(.62,u=>{const a=onRope(T_BAR,T_R,32*RAD,P_.hang,32*RAD*.35);return{x:lerp(a.x,17.6,u),y:lerp(a.y,0,u*u),z:0,ry:0,rz:lerp(a.rz,0,Math.min(1,u*2)),pose:mix(P_.hang,P_.reach,Math.min(1,u*1.6))}},{let:1})],
+ ['Land in the circle on both feet with your knees bent.',landing([17.6,0],{d:.9}),go('run',.5,[[17.6,0],[20,0]])]],
+ no:'Holding the rope low, straight arms, or letting go too early.'},
+{v:[-9,19,15],rope:[D_BAR,12.5,[-.3,6.1]],beats:[
+ ['Run up and take the rope at the edge of the first ditch, as high as you can.',go('run',1.2,[[-9,0],[-1.2,0]]),seg(.3,u=>({x:lerp(-1.2,-.7,u),y:.9*u,z:0,ry:0,pose:mix(P_.push,P_.take,u),grip:u>.7?{x:-.3,y:6.2}:null}))],
+ ['Swing with your arms bent and your knees up, so that your feet stay clear of the 8 ft ditch.',swing(1.35,D_BAR,D_R,D_A,-D_T,D_T,[-.7,.9])],
+ ['Let go at the far side and land on the strip between the two ditches.',seg(.32,u=>{const a=onRope(D_BAR,D_R,D_T,P_.hang,D_T*.35);return{x:lerp(a.x,8.9,u),y:lerp(a.y,0,u*u),z:0,ry:0,rz:lerp(a.rz,0,u),pose:mix(P_.hang,P_.reach,u)}},{let:1}),still(.3,[8.9,0],'crouch','push')],
+ ['Don\'t stop. Use the same speed to jump the second ditch, which is only 4 ft wide.',go('run',.16,[[8.9,0],[9.6,0]]),leap(.62,[9.6,0],[14.9,0],1.3)],
+ ['Land on both feet, knees bent, and run on.',landing([14.9,0]),go('run',.5,[[14.9,0],[18,0]])]],
+ no:'Dragging your feet through the ditch, or standing still between the ditches and losing your speed.'},
+{v:[-4,28,12],beats:[
+ ['Walk up the first beam. Lean slightly forward and place your whole foot on the plank.',go('beam',2.4,[[-3,0],[0,.2],[5,5.2]])],
+ ['Straighten up on the flat part and take a breath. Look at the next beam, not at the ground.',go('beam',.9,[[5,5.2],[7,5.2]])],
+ ['Going down, lean back a little, bend your knees and take short steps.',go('beam',1.6,[[7,5.2],[11,2.7],[13,2.7]])],
+ ['Walk up to the highest beam, 6 ft, at the same steady pace. The plank will shake; keep moving.',go('beam',2.2,[[13,2.7],[17,6.2],[19,6.2]])],
+ ['Walk down the last slope with short steps. Run only when you are on the ground.',go('beam',2.4,[[19,6.2],[24,.2]]),go('run',.5,[[24,.1],[27,0]])]],
+ no:'Running on the beams, or stopping halfway, which makes the plank shake more.'},
+{v:[-4,27,8],beats:[
+ ['Step up onto the beam and get your balance before you start.',go('walk',.8,[[-3.5,0],[-1.2,0]]),leap(.55,[-1.2,0],[.2,3.15],.9),still(.5,[.2,3.15],'crouch','stand')],
+ ['Arms out, small steps, eyes on the next corner.',go('beam',1.9,[[.2,3.15,.15],[4.5,3.15,3.5]])],
+ ['At each corner, stop for a moment, turn your feet first and then your body.',seg(.7,u=>({x:4.5,y:3.15,z:3.5,ry:lerp(-1,1,ease(u))*Math.atan2(3.5,4.5),pose:gait.beam(0)})),go('beam',1.9,[[4.5,3.15,3.5],[9,3.15,0]]),seg(.6,u=>({x:9,y:3.15,z:0,ry:lerp(1,-1,ease(u))*Math.atan2(3.5,4.5),pose:gait.beam(0)}))],
+ ['Repeat the same way: look, short steps, turn.',go('beam',4.6,[[9,3.15,0],[13.5,3.15,3.5],[18,3.15,0],[22.3,3.15,3.35]])],
+ ['At the end, bend your knees and drop off lightly.',still(.4,[22.3,3.15,3.35],'stand','crouch'),leap(.5,[22.3,3.15,3.35],[24.2,0,3.5],.3,{low:1}),landing([24.2,0,3.5])]],
+ no:'Cutting across a corner, or taking long steps on the turns.'},
+{v:[-3,14,18],rope:[L_BAR,15.5],beats:[
+ ['Climb to the 9 ft platform. Dry your hands before you start.',go('climb',2.6,[[-.95,0],[-.95,9.1]],{ry:0,top:9.4}),seg(.6,u=>({x:lerp(-.95,1.2,u),y:9.13+.5*Math.sin(Math.PI*u),z:0,ry:0,pose:mix(P_.push,P_.stand,u)}))],
+ ['Stand near the edge, look at the rope at chest height and decide. Don\'t wait long at the top.',go('walk',.8,[[1.2,9.13],[3.3,9.13]]),still(.5,[3.3,9.13],'stand','ready')],
+ ['Leap forward about 4 ft with both arms stretched towards the rope.',seg(.6,u=>({x:lerp(3.3,7.6,u),y:lerp(9.13,8.75,u)+1.0*4*u*(1-u)*.8,z:0,ry:0,pose:u<.3?mix(P_.push,P_.reach,u/.3):mix([0,2.55,.35,-.5,.5,-.28,-.2,.3,.28,1.5,4.6,-.15,1.5,4.2,.15],P_.hold,Math.max(0,(u-.7)/.3))}))],
+ ['Catch the rope at chest level with both hands and pull it in tight.',seg(1.0,u=>{const th=10*RAD*Math.exp(-2.2*u)*Math.sin(u*7);return onRope(L_BAR,4,th,P_.hold,th*.6)})],
+ ['Trap the rope between your legs and feet before you move your hands.',seg(.8,u=>onRope(L_BAR,4,.0,mix(P_.hold,gait.down(0),ease(u)),0))],
+ ['Climb down hand under hand. Never slide: the rope burns your palms, and you need them for the rest.',seg(3.6,u=>{const w=u*8.7/STRIDE.down*Math.PI*2,p=gait.down(w);return{x:7.6,y:lerp(8.75,0,u),z:0,ry:0,pose:u>.93?mix(p,P_.stand,(u-.93)/.07):p,grip:u<.95?{x:8,y:lerp(8.75,0,u)+4.4}:null}})],
+ ['Feet on the ground, let go and move away.',seg(1.0,u=>({x:lerp(7.6,6.2,u),y:0,z:lerp(0,2.4,u),ry:-Math.PI/2*ease(Math.min(1,u*2)),pose:gait.walk(u*4)}))]],
+ no:'Hesitating at the edge, catching the rope too high or low, or sliding down.'}];
+/* beats -> one timeline */
+for(const o of IOP){let t=0;o.S=[];o.B=o.beats.map(([,...m],b)=>{const t0=t;for(const s of m){o.S.push({...s,t0:t,b});if(s.let)o.rel=t;t+=s.d}return{t0,t1:t}});o.T=t}
+const ioAct=makeActor(),ioRope=new THREE.Group();let ipl=null,ioSel=null;
+function ioPose(T){const o=IOP[ipl.i],S=o.S;let k=S.findIndex(s=>T<s.t0+s.d);if(k<0)k=S.length-1;const s=S[k],t=T-s.t0,u=Math.max(0,Math.min(1,t/s.d)),q=s.f(u);let pose=q.pose;
+ if(k&&t<.16&&!q.grip)pose=mix(S[k-1].f(1).pose,pose,t/.16);
+ if(s.top){pose=pose.slice();for(const h of[10,13])pose[h]=Math.min(pose[h],s.top-q.y)}// hands stop at the top of the ladder
+ ioAct.position.set(q.x,q.y,q.z);ioAct.rotation.set(0,q.ry||0,q.rz||0);ioAct.userData.pose(pose);
+ if(o.rope){const[bar,len,rest]=o.rope,B=new THREE.Vector3(bar[0],bar[1],0);let G=null;if(q.grip)G=new THREE.Vector3(q.grip.x,q.grip.y,0);else if(rest&&!(o.rel<=T))G=new THREE.Vector3(rest[0],rest[1],0);
+  let th=0;if(!G&&o.rel<=T){const tau=T-o.rel;th=.5*Math.cos(2.4*tau)*Math.exp(-.45*tau)}
+  const pts=[B];if(G){const r=B.distanceTo(G);pts.push(B.clone().lerp(G,.5),G,G.clone().setY(G.y-(len-r)*.5),G.clone().setY(Math.max(.15,G.y-(len-r))))}else pts.push(new THREE.Vector3(B.x+Math.sin(th)*len*.5,B.y-Math.cos(th)*len*.5,0),new THREE.Vector3(B.x+Math.sin(th)*len,B.y-Math.cos(th)*len,0));
+  ioRope.traverse(m=>m.geometry&&m.geometry.dispose());ioRope.clear();const m=new THREE.Mesh(tubePts(pts,.11),ropeMat);m.castShadow=true;ioRope.add(m)}}
+function ioFit(i,dir){const g=IOG[i],[x0,x1,h]=IOP[i].v,keep=[FITP,FITC],P=[];for(const x of[x0,x1])for(const y of[0,h])for(const z of[-3,i==8?5:3])P.push(new THREE.Vector3(x,y,z).add(g.position));FITP=P;FITC=new THREE.Box3().setFromPoints(P).getCenter(new THREE.Vector3());
+ const f=fitPose(new THREE.Vector3(...(dir||[-7,8,26])));[FITP,FITC]=keep;zq=null;flyTo(f.pos,f.target)}
+function ioStart(i,all){if(ipl)ioStop(true);ioSel=i;ipl={i,T:0,b:-1,on:true,done:false,all:!!all,hold:0};const g=IOG[i];g.add(ioAct);if(IOP[i].rope){g.add(ioRope);if(g.userData.rope)g.userData.rope.visible=false}ioIdle.visible=false;IOG.forEach(q=>q.visible=q==g);g.userData.sign.visible=false;
+ $('tb').classList.add('play');$('cap').classList.add('lo');$('chip').hidden=true;ioPanel(i);$('side').scrollTop=0;ioPose(0);ioBeat();ioFit(i)}
+function ioStop(keep){if(!ipl)return;const g=IOG[ipl.i];if(g.userData.rope)g.userData.rope.visible=true;ioAct.removeFromParent();ioRope.removeFromParent();ioIdle.visible=true;IOG.forEach(q=>q.visible=true);g.userData.sign.visible=true;ipl=null;$('cap').hidden=true;$('cap').classList.remove('lo');$('tb').classList.remove('play');if(!keep&&ioSel!=null&&mode=='io')ioPanel(ioSel)}
+function ioBeat(){const o=IOP[ipl.i];let b=o.B.findIndex(q=>ipl.T<q.t1-1e-6);if(b<0)b=o.B.length-1;ipl.b=b;$('cap').hidden=false;$('cap').innerHTML=`<b>${G.IO[ipl.i][1]} · step ${b+1} of ${o.B.length}</b>${o.beats[b][0]}`;
+ document.querySelectorAll('#ioSteps li').forEach((li,j)=>li.classList.toggle('cur',j==b));$('pPlay').innerHTML=ipl.on?'Pause <kbd>Space</kbd>':ipl.done?'Replay <kbd>Space</kbd>':'Play <kbd>Space</kbd>'}
+function ioSeek(b){const o=IOP[ipl.i];b=Math.max(0,Math.min(o.B.length-1,b));ipl.T=o.B[b].t0;ipl.hold=0;ipl.done=false;ioPose(ipl.T);ioBeat()}
+function ioToggle(){if(ipl.done){ioSeek(0);ipl.on=true}else ipl.on=!ipl.on;ioBeat()}
+/* each step pauses long enough to read its line */
+function tickIo(dt){if(!ipl||!ipl.on)return;const o=IOP[ipl.i],q=o.B[ipl.b],v=+($('ioSpeed')?.value||1);
+ if(ipl.hold>0){ipl.hold-=dt*Math.max(1,v);if(ipl.hold>0)return;if(ipl.b+1<o.B.length){ipl.T=q.t1;ioBeat()}else if(ipl.all&&ipl.i<IOP.length-1){ioStart(ipl.i+1,true);return}else{ipl.on=false;ipl.done=true;ioBeat();return}}
+ ipl.T=Math.min(q.t1-1e-4,ipl.T+dt*v*.85);ioPose(ipl.T);if(ipl.T>=q.t1-2e-4)ipl.hold=Math.max(.5,Math.min(3,o.beats[ipl.b][0].length*.034-(q.t1-q.t0)))}
+function ioPanel(i){const r=G.IO[i],o=IOP[i],v=$('ioSpeed')?.value||'1';iol.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j==i));
+ $('ioInfo').innerHTML=`<h3>${r[0]} point${r[0]>1?'s':''} · ${r[1]}</h3><p style="margin:0 0 6px">${r[2]}</p><div class="row"><button class="acc" id="ioGo">${ipl?'■ Stop':'▶ Show how to do it'}</button><label class="row" style="font-size:14px">Speed <select id="ioSpeed" aria-label="Demo speed">${['0.5','1','1.5'].map(x=>`<option value="${x}"${x==v?' selected':''}>${x}×</option>`).join('')}</select></label></div><ol class="steps" id="ioSteps" style="margin:10px 0">${o.beats.map(b=>`<li>${b[0]}</li>`).join('')}</ol><p style="margin:0 0 6px"><b>Tip:</b> ${r[3]}</p><p style="margin:0"><b>Common mistakes:</b> ${o.no}</p>`;
+ $('ioGo').onclick=()=>ipl?ioStop():ioStart(i);$('ioSteps').onclick=e=>{const li=e.target.closest('li');if(!li)return;const b=[...li.parentNode.children].indexOf(li);if(!ipl)ioStart(i);ioSeek(b);ipl.on=true;ioBeat()}}
+$('ioAll').onclick=()=>ioStart(0,true);$('bIo').onclick=()=>ioStart(ioSel??0);
 
 /* ---------- modes / routing ---------- */
-function setMode(m){if(m!='gt')stopPlay();mode=m;gtRoot.visible=m=='gt';ioRoot.visible=m=='io';$('sideGT').hidden=m!='gt';$('sideIO').hidden=m!='io';$('tb').classList.toggle('io',m=='io');
+function setMode(m){stopPlay();ioSel=null;mode=m;gtRoot.visible=m=='gt';ioRoot.visible=m=='io';$('sideGT').hidden=m!='gt';$('sideIO').hidden=m!='io';$('tb').classList.toggle('io',m=='io');
  $('mGT').classList.toggle('cur',m=='gt');$('mIO').classList.toggle('cur',m=='io');$('vw').querySelector('[data-cam=eye]').hidden=m=='io';
- if(m=='io'){setSun(-4,0,80);scene.fog.near=160;scene.fog.far=380;ioCam('iso');$('ioInfo').innerHTML='<p class="mut" style="margin:0">Click an obstacle in the scene or in the list.</p>'}else{scene.fog.near=90;scene.fog.far=260;setSun(courseCx(),0,30);camView('iso')}chip()}
+ if(m=='io'){setSun(-4,0,80);scene.fog.near=160;scene.fog.far=380;ioCam('iso');$('ioInfo').innerHTML='<p class="mut" style="margin:0">Click an obstacle in the scene or in the list to see how it is done.</p>';iol.querySelectorAll('button').forEach(b=>b.classList.remove('on'))}else{scene.fog.near=90;scene.fog.far=260;setSun(courseCx(),0,30);camView('iso')}chip()}
 $('mGT').onclick=()=>{location.hash=cur.id};$('mIO').onclick=()=>{location.hash='individual-obstacles'};
 function route(){const h=location.hash.slice(1);if(h=='individual-obstacles'){if(mode!='io')setMode('io');return}
  const s=G.SC.find(x=>x.id==h);if(!cur||(s&&s.id!=cur.id))load(s?s.id:(cur?cur.id:G.SC[0].id));if(mode!='gt')setMode('gt')}
@@ -1624,7 +1766,7 @@ addEventListener('hashchange',route);
 function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(resize);ro.observe(view);
 const clock=new THREE.Clock();
-renderer.setAnimationLoop(()=>{const dt=clock.getDelta();tickPlay(dt);tickZoom(dt);scaleLabels();if(fly){fly.t=Math.min(1,fly.t+dt/0.7);const k=1-Math.pow(1-fly.t,3);cam.position.lerpVectors(fly.p0,fly.p1,k);controls.target.lerpVectors(fly.t0,fly.t1,k);if(fly.t>=1)fly=null}const tg=controls.target,lim=mode=='io'?95:60;if(Math.hypot(tg.x,tg.z)>lim){const k=lim/Math.hypot(tg.x,tg.z),dx=tg.x*k-tg.x,dz=tg.z*k-tg.z;tg.x+=dx;tg.z+=dz;cam.position.x+=dx;cam.position.z+=dz}tg.y=Math.max(0,Math.min(12,tg.y));controls.update();renderer.render(scene,cam)});
+renderer.setAnimationLoop(()=>{const dt=clock.getDelta();tickPlay(dt);tickIo(dt);tickZoom(dt);scaleLabels();if(fly){fly.t=Math.min(1,fly.t+dt/0.7);const k=1-Math.pow(1-fly.t,3);cam.position.lerpVectors(fly.p0,fly.p1,k);controls.target.lerpVectors(fly.t0,fly.t1,k);if(fly.t>=1)fly=null}const tg=controls.target,lim=mode=='io'?95:60;if(Math.hypot(tg.x,tg.z)>lim){const k=lim/Math.hypot(tg.x,tg.z),dx=tg.x*k-tg.x,dz=tg.z*k-tg.z;tg.x+=dx;tg.z+=dz;cam.position.x+=dx;cam.position.z+=dz}tg.y=Math.max(0,Math.min(12,tg.y));controls.update();renderer.render(scene,cam)});
 const boot=d=>{if(d&&d.sc&&!location.hash)history.replaceState(null,'','#'+d.sc);route();resize()};
 window.claude?.hot?.snapshot?.(()=>({sc:mode=='io'?'individual-obstacles':cur?.id}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});

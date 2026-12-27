@@ -11,7 +11,7 @@ A learning module and 3D practice ground for the outdoor GTO tasks in SSB and AF
 - **Full animated solutions** for all 17 tasks. Press *Show full solution* and the men walk, jump and swing, the planks are laid, the load is passed hand to hand and the rope is tied, step by step with captions. Pause, step back or forward, change speed, or jump to any step. Shortcuts: `Space` play/pause, `P`/`N` previous/next, `Esc` exit.
 - A timer and a place to write your plan.
 - **Learn GTO**: 11 lessons covering what the GTO watches, colours, the 4 ft rule, slopes (with a calculator), rigidity and supports, the 8 techniques, a 6-step method for *any* new structure (with a structure analyser), the last man and load, how to run a command task, and what to do when the GTO changes the task. Ends with a 10-question test. Each lesson links to the 3D animation of that technique.
-- A 3D individual obstacles course (Burma bridge, tiger leap, Tarzan swing and the rest).
+- A 3D individual obstacles course with an animated, step-by-step demo of all ten obstacles (Burma bridge, tiger leap, Tarzan swing and the rest), each with a tip and the common mistakes.
 - A rules and guide section.
 
 ## Run
