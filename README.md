@@ -32,6 +32,7 @@ Open `index.html` in a modern browser. It needs an internet connection, because 
 | `Q` / `E` | Turn |
 | `Z` / `X` | Tilt |
 | `H` | Hold in the air |
+| `O` | Show what the selected object can do here |
 | `Space` | Let go |
 | `Esc` | Deselect |
 
@@ -47,5 +48,13 @@ Open `index.html` in a modern browser. It needs an internet connection, because 
 - **Loop height:** drag the yellow handle or press `R` / `F`. Wood in the loop moves with it.
 - **Take it off:** press `Space`. If wood on the rope would fall out of bounds, the move is undone.
 - The rope can't touch red, yellow or blue.
+
+### Phatta, balli, candidates and the load
+
+Let go of any of them next to a structure, a plank, a candidate or the rope, and it asks what to do. Moves that don't fit or break a rule are greyed out with the reason.
+
+- **Phatta or balli:** bridge a gap, make a ramp, push it out over the gap, or keep it flat.
+- **Candidate:** stand, jump (4 ft limit), walk a plank, hold down its back end, swing on the rope, or pick up the load.
+- **Load:** put it on a structure, give it to a candidate, slide it along a plank, or tie the rope to it.
 
 The rules and obstacle types are compiled from coaching guides. Always follow your GTO's briefing.

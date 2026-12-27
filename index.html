@@ -50,7 +50,7 @@ header nav button.cur{background:var(--acc);color:#2a2100;border-color:var(--acc
 #objs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#objs button{min-height:38px;padding:4px 10px;font-size:14px;font-weight:500}
 #warn{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:min(440px,calc(100% - 20px));background:#fff4cc;color:#3d3000;border:2px solid #d9a91a;border-radius:12px;padding:10px 14px;font-size:15px;box-shadow:0 4px 14px #0004;z-index:3}
 #chip .rb{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#chip .rb:empty{display:none}#chip .rb button{min-height:38px;padding:4px 12px;font-size:14px}#chip .st{margin:6px 0 2px;color:#1d6b26}
-#ask{position:absolute;z-index:5;width:300px;max-width:calc(100% - 16px);background:#fffffff7;color:#1c2014;border-radius:12px;padding:12px;box-shadow:0 6px 24px #0005;font-size:14px}#ask>b{display:block;font-size:16px;margin-bottom:8px}#ask button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#f3f1e6;color:#1c2014;border:2px solid transparent;border-radius:10px;padding:6px 10px;margin-top:6px;font-size:13px;font-weight:400;line-height:1.35}#ask button b{display:block;font-size:15px}#ask button svg{width:52px;height:52px;flex:none}#ask button.on{border-color:#2f7d32;background:#e6f3dd}#ask button:disabled{opacity:.5}#ask .x{justify-content:center;background:none;font-weight:600;min-height:36px}
+#ask{max-height:calc(100% - 16px);overflow:auto;position:absolute;z-index:5;width:300px;max-width:calc(100% - 16px);background:#fffffff7;color:#1c2014;border-radius:12px;padding:12px;box-shadow:0 6px 24px #0005;font-size:14px}#ask>b{display:block;font-size:16px;margin-bottom:8px}#ask>small{display:block;margin-top:-4px;font-size:13px;color:#5a5f4c}#ask button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#f3f1e6;color:#1c2014;border:2px solid transparent;border-radius:10px;padding:6px 10px;margin-top:6px;font-size:13px;font-weight:400;line-height:1.35}#ask button b{display:block;font-size:15px}#ask button svg{width:52px;height:52px;flex:none}#ask button.on{border-color:#2f7d32;background:#e6f3dd}#ask button:disabled{opacity:.5}#ask .x{justify-content:center;background:none;font-weight:600;min-height:36px}
 #ropeTip{position:absolute;pointer-events:none;z-index:4;max-width:220px;background:#1c2014;color:#fff;border-radius:8px;padding:5px 10px;font-size:14px;font-weight:600}#ropeTip.ok{background:#2f7d32}#ropeTip.bad{background:#b02a1e}
 #warn.undone{background:#fde3df;color:#5c140c;border-color:#c9302a}
 #warn b{display:block;font-size:16px;margin-bottom:4px}#warn div{margin-top:4px}#warn span{font-size:13px;opacity:.85}
@@ -451,11 +451,11 @@ SC:[
  steps:['Jump 3 ft onto the yellow ring. Men may stand on yellow.','The man on yellow holds the load and passes it on by hand. Never put the load, plank or balli down on yellow.','Jump the 4 ft to the white ring. Plank and balli are handed over the yellow ring, not rested on it.','From the white ring, lay the 8 ft plank down to the finish (7.8 ft slope).','Everyone walks down; the balli and load are passed down.'],
  hint:'Yellow takes men but not material, so material has to go through men\'s hands there.',lesson:'On yellow (and blue), people become the structure: hold and pass, never rest.',tech:['Load chain','Colour check','Bridge']},
 {id:'wall-ramp',t:'Ramp over the wall',ty:'HGT',lv:'Easy',brief:'A 6 ft white wall stands between start and finish. Ground on both sides is out of bounds.',
- mat:{plank:8,balli:8,rope:15},load:1,goal:{x:14},
+ mat:{plank:9,balli:9,rope:15},load:1,goal:{x:14},
  it:[['ob',2,14],['start',2],['wall',8,1,6,'w'],['finish',14],['dim',2,8,'6 ft'],['dim',9,14,'5 ft']],
- sol:[['plank',3,0,8.2,6,1],['man',8.5,6,2],['balli',8.8,6,14,0,3],['load',8.4,6,4]],
- steps:['Lift the plank and lean it from the start line onto the wall top as a ramp (7.9 ft).','First man walks up, sits astride the wall and takes the balli.','He lays the balli down the far side to the finish as a slide (7.9 ft).','Tie the rope to the load, haul it up the ramp, lower it down the far side.','Last man walks up, pulls the plank up after him and hands it down the far side.'],
- hint:'Height needs a slope. 6 ft up and 5–6 ft across fits inside an 8 ft piece.',lesson:'High wall: ramp up, slide down, rope for the load.',tech:['Ramp','Load haul','Recovery']},
+ sol:[['plank',1.9,0,8.2,6,1],['man',8.5,6,2],['balli',8.8,6,14.1,0,3],['load',8.4,6,4]],
+ steps:['Lift the plank and lean it from the start line onto the wall top as a ramp (8.5 ft).','First man walks up, sits astride the wall and takes the balli.','He lays the balli down the far side to the finish as a slide (7.8 ft).','Tie the rope to the load, haul it up the ramp, lower it down the far side.','Last man walks up, pulls the plank up after him and hands it down the far side.'],
+ hint:'Height needs a slope. 6 ft up and 5–6 ft across fits inside a 9 ft piece.',lesson:'High wall: ramp up, slide down, rope for the load.',tech:['Ramp','Load haul','Recovery']},
 {id:'steps',t:'Up-and-down benches',ty:'HGT',lv:'Medium',brief:'Three white benches, 2 ft, 4 ft and 2 ft high, with 5 ft gaps. Finish is 4 ft beyond the last.',
  mat:{plank:6,balli:6,rope:15},load:1,goal:{x:26},
  it:[['ob',1,26],['start',1],['table',6,2,2,'w'],['table',13,2,4,'w'],['table',20,2,2,'w'],['finish',26],['dim',1,6,'5 ft'],['dim',8,13,'5 ft'],['dim',15,20,'5 ft'],['dim',22,26,'4 ft']],
@@ -799,7 +799,7 @@ function buildScenario(s){structG.clear();SUP.length=0;OB=[];
   else if(k=='post'){buildPost(g,a,b,c,d);if(o.band){const pw=d||.4;g.add(mesh(new THREE.BoxGeometry(pw+.04,1.2,pw+.04),paint(o.band),a+pw/2,b*.42,0));SUP[SUP.length-1].c=o.band}}
   else if(k=='wall')buildWall(g,a,b,c,d);else if(k=='goal')buildGoal(g,a,b,c);else if(k=='dim')buildDim(g,a,b,c);
   else if(k=='hframe')buildHFrame(g,a,b,c,d,o);else if(k=='stump')buildStump(g,a,b,c,o);else if(k=='vpair')buildV(g,a,b,c,o);else if(k=='pad')buildPad(g,a,b,c);else if(k=='abench')buildABench(g,a,b,c,d,w,e[6],o);
-  if(o.z)for(let i=n0;i<SUP.length;i++){SUP[i].z0+=o.z;SUP[i].z1+=o.z}}}
+  for(let i=n0;i<SUP.length;i++)SUP[i].it=n0;if(o.z)for(let i=n0;i<SUP.length;i++){SUP[i].z0+=o.z;SUP[i].z1+=o.z}}}
 
 /* ---------- physics-ish helpers ---------- */
 const isWood=p=>p.t=='plank'||p.t=='balli';
@@ -845,7 +845,7 @@ function buildPieces(){pieceG.clear();objs=[];pick=[];
   o.userData.pi=i;pieceG.add(o);objs[i]=o;sync(i)});objBtns()}
 function sync(i){const p=pieces[i],o=objs[i];if(!o)return;
  if(isWood(p)){o.position.set(p.x,p.y,p.z);o.rotation.set(0,p.yaw,p.tilt)}
- else if(p.t=='man'||p.t=='load'){o.position.set(p.x,p.y,p.z)}
+ else if(p.t=='man'||p.t=='load'){o.position.set(p.x,p.y,p.z);if(p.t=='man')carried(i)}
  else drawRope(i)}
 function objBtns(){const el=$('objs');if(!el)return;el.innerHTML=selList().map((s,j)=>{const p=pieces[s.pi],n=p.t=='rope'?'Rope':NAME(p).replace('Candidate ','Man ').replace('The ','').replace(/^./,c=>c.toUpperCase());const on=sel&&sel.pi==s.pi&&sel.end==s.end;return `<button data-o="${j}" class="${on?'acc':''}">${n}</button>`}).join('')}
 $('objs').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;sel=selList()[+b.dataset.o];highlight();chip();objBtns()};
@@ -887,17 +887,19 @@ const CAMK=K('← → ↑ ↓','move view')+K('+ / −','zoom')+K('0','whole vie
 const snapAll=()=>JSON.parse(JSON.stringify(pieces));
 function restore(s){pieces.forEach((p,i)=>{for(const k in p)delete p[k];Object.assign(p,s[i])});pieces.forEach((_,i)=>sync(i))}
 function guard(prev,snap){const add=violations().filter(t=>!prev.includes(t));if(!add.length)return true;restore(snap);warn(add,true);save();judge();highlight();return false}
-const ruleOf=t=>/red/.test(t)?'Red: nothing may touch it, not men, material or load.':/yellow/.test(t)?'Yellow: men may stand on it, but no plank, balli, rope or load.':/blue/.test(t)?'Blue: only the body may touch it.':/out-of-bounds/.test(t)?'Out of bounds: the ground between the start and finish lines must not be touched.':/rope/.test(t)?'Untie one end first, or move it closer.':'';
+const ruleOf=t=>/red/.test(t)?'Red: nothing may touch it, not men, material or load.':/yellow/.test(t)?'Yellow: men may stand on it, but no plank, balli, rope or load.':/blue/.test(t)?'Blue: only the body may touch it.':/out-of-bounds/.test(t)?'Out of bounds: the ground between the start and finish lines must not be touched.':/^The rope is tied/.test(t)?'Untie one end first, or move it closer.':'';
 let warnT=null;
 function warn(add,undone,title){const el=$('warn');el.className=undone?'undone':'';el.innerHTML=`<b>${title?title:undone?'Rule broken, so that move was undone':'Not allowed here: letting go will be undone'}</b>`+add.map(t=>`<div>${t}<br><span>${ruleOf(t)}</span></div>`).join('');el.hidden=false;clearTimeout(warnT);if(undone)warnT=setTimeout(hideWarn,5000)}
 function hideWarn(){const el=$('warn');if(el){el.hidden=true;clearTimeout(warnT)}}
 function chip(){const c=$('chip'),p=mode=='gt'&&sel&&pieces[sel.pi];document.querySelectorAll('#tb .need button').forEach(b=>b.disabled=!p);if(!p){c.hidden=true;return}c.hidden=false;let head,keys;
  if(mode=='io'){head='<b>Individual obstacles</b>Click an obstacle to see how it is done.';keys=CAMK+K('Mouse drag','orbit')+K('Right drag','pan')}
  else if(!p){head=`<b>${cur.t}</b>Click an object or press Tab to pick one.`;keys=K('Tab','next object')+CAMK+K('Mouse drag','orbit')+K('Right drag','pan')}
+ else if(asking&&p.t!='rope'){c.hidden=true;return}
  else{const e=sel.end?p[sel.end]:null;
   head=isWood(p)?`<b>${NAME(p)} · ${p.len} ft${p.held?' · held in the air':''}</b>Tilt ${f1(p.tilt*180/Math.PI)}°, centre ${f1(p.y)} ft up.${p.float?' <span style="color:#b02a1e">Floating: press Space to drop.</span>':''}${ropeI()>=0&&ropeHangs(pieces[ropeI()])&&['loop','wrap'].includes(pieces[ropeI()].k)&&!inLoop(pieces[ropeI()]).includes(p)?`<div class="rb">${rBtn('w'+sel.pi,pieces[ropeI()].k=='loop'?'Put in rope loop':'Tie with the rope')}</div>`:''}`
    :p.t=='rope'?ropeInfo(p)
-   :`<b>${NAME(p)}</b>Standing at ${f1(p.y)} ft.`;
+   :`<b>${NAME(p)}</b>${p.t=='load'?p.by!=null?`Carried by ${NAME(pieces[p.by])}.`:`Resting at ${f1(p.y)} ft.`:`Standing at ${f1(p.y)} ft.${pieces.some(q=>q.t=='load'&&q.by===sel.pi)?' Carrying the load.':''}`}`;
+  if(p.t!='rope')head+=`<div class="rb">${rBtn('opts','What can it do here? <kbd>O</kbd>')}</div>`;
   keys=K('W A S D','move (Shift = faster)')+K('R / F','lift / lower')+(isWood(p)?K('Q / E','turn')+K('Z / X','tilt')+K('H','hold in air')+K('Space','let go'):p.t=='rope'?'':K('Space','drop'))+K('Tab','next object')+K('Esc','deselect')+K('← → ↑ ↓','move view')}
  c.innerHTML=head}
 
@@ -912,7 +914,7 @@ cv.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY];if(mode!='gt'
  const lift=e.shiftKey;const plane=new THREE.Plane();
  if(lift){const n=new THREE.Vector3();cam.getWorldDirection(n);n.y=0;n.normalize().negate();plane.setFromNormalAndCoplanarPoint(n,h.point)}else plane.set(new THREE.Vector3(0,1,0),-h.point.y);
  const base=isWood(p)?p.y-Math.abs(Math.sin(p.tilt))*p.len/2:P0.y;
- drag={plane,lift,off:new THREE.Vector3(P0.x-h.point.x,P0.y-h.point.y,P0.z-h.point.z),base,moved:false,snap:snapAll(),prev:violations()};
+ const sn=snapAll();if(p.t=='load')delete p.by;drag={plane,lift,off:new THREE.Vector3(P0.x-h.point.x,P0.y-h.point.y,P0.z-h.point.z),base,moved:false,snap:sn,prev:violations()};
  controls.enabled=false;cv.setPointerCapture(e.pointerId);highlight();chip();objBtns()});
 cv.addEventListener('pointermove',e=>{if(asking)return;if(rd){ropeMove(e);return}if(!drag){ropeHover(e);return}
  setNdc(e);const q=new THREE.Vector3();if(!ray.ray.intersectPlane(drag.plane,q))return;drag.moved=true;
@@ -922,7 +924,8 @@ cv.addEventListener('pointermove',e=>{if(asking)return;if(rd){ropeMove(e);return
   if(!(isWood(p)&&p.held)){if(isWood(p))p.tilt=0;p.y=rideHeight(p,drag.base);p.float=isWood(p)}}
  sync(sel.pi);judge();tip(e,isWood(p)&&!p.held&&!drag.lift&&loopFor(p)?'Let go here to use the rope':'','ok');const add=violations().filter(t=>!drag.prev.includes(t));add.length?warn(add,false):hideWarn()});
 function endDrag(e){if(rd){ropeUp();return}
- if(!drag)return;const p=pieces[sel.pi];tip();if(!drag.lift&&!(isWood(p)&&p.held)){const rp=drag.moved&&isWood(p)&&loopFor(p);if(rp){const d=drag;drag=null;controls.enabled=true;hideWarn();askWood(p,rp,d.snap,d.prev,mouse(e));return}isWood(p)?settleWood(p):settlePoint(p);sync(sel.pi)}const d=drag;drag=null;controls.enabled=true;if(guard(d.prev,d.snap)){hideWarn();save();judge();highlight()}}
+ if(!drag)return;const p=pieces[sel.pi];tip();if(!drag.moved){const d=drag;drag=null;controls.enabled=true;restore(d.snap);judge();highlight();return}if(!drag.lift&&!(isWood(p)&&p.held)){const rp=drag.moved&&isWood(p)&&loopFor(p);if(rp){const d=drag;drag=null;controls.enabled=true;hideWarn();askWood(p,rp,d.snap,d.prev,mouse(e));return}
+  if(drag.moved&&askPiece(p,drag.snap,drag.prev,mouse(e))){drag=null;controls.enabled=true;hideWarn();return}isWood(p)?settleWood(p):settlePoint(p);sync(sel.pi)}const d=drag;drag=null;controls.enabled=true;if(guard(d.prev,d.snap)){hideWarn();save();judge();highlight()}}
 cv.addEventListener('pointerup',e=>{const wasDrag=!!drag||ropeTook;ropeTook=false;endDrag(e);if(!wasDrag&&downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5&&mode=='gt'){setNdc(e);if(!ray.intersectObjects(pick,true).length){sel=null;highlight();chip();objBtns()}}if(mode=='io'&&downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5)ioClick(e)});
 cv.addEventListener('pointercancel',endDrag);
 
@@ -975,8 +978,9 @@ const ICONS={loop:ICON('M26 5V16M32 5V16M30 14V28C14 36 16 54 30 54S46 36 30 28'
 const KNOT={loop:'Hanging loop',wrap:'Tight round it',line:'Rope hanging down',over:'Over the wall'};
 /* opts: {i icon, t title, s what it is for, run() applies it, no: why it can't} */
 function ask(title,opts,snap,prev,m){closeAsk();asking={snap,prev,opts};const el=$('ask'),show=k=>{restore(structuredClone(snap));opts[k].run();settleAll();judge();el.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',+b.dataset.k==k))};
- el.innerHTML=`<b>${title}</b>${opts.map((o,k)=>`<button data-k="${k}" ${o.no?'disabled':''}>${ICONS[o.i]}<span><b>${o.t}</b>${o.no||o.s}</span></button>`).join('')}<button class="x">Cancel</button>`;el.hidden=false;
+ el.innerHTML=`<b>${title}</b>${m.piece?'<small>Point at an answer to see it in 3D, click to keep it.</small>':''}${opts.map((o,k)=>`<button data-k="${k}" ${o.no?'disabled':''}>${ICONS[o.i]}<span><b>${o.t}</b>${o.no||o.s}</span></button>`).join('')}<button class="x">Cancel</button>`;el.hidden=false;
  const w=cv.clientWidth,h=cv.clientHeight;el.style.left=(m.x<w/2?Math.min(m.x+110,w-el.offsetWidth-8):Math.max(8,m.x-110-el.offsetWidth))+'px';el.style.top=Math.max(8,Math.min(m.y-el.offsetHeight/2,h-el.offsetHeight-140))+'px';
+ if(m.piece){const q=m.piece,X=[];for(const o of opts)if(!o.no){restore(structuredClone(snap));o.run();const hh=isWood(q)?q.len/2:0,{ux,uz}=isWood(q)?woodAxis(q):{ux:0,uz:0};for(const e of[-1,1]){const s=toPx(new THREE.Vector3(q.x+ux*hh*e,q.y+1,q.z+uz*hh*e));if(s.ok)X.push(s.x)}}const wd=el.offsetWidth+16,hid=L=>X.filter(x=>L?x<wd+30:x>w-wd-30).length,left=hid(true)<=hid(false);el.style.left=left?'8px':w-el.offsetWidth-8+'px';el.style.top=left?'8px':'56px'}
  el.onpointerover=e=>{const b=e.target.closest('[data-k]');if(b&&!b.disabled&&!b.classList.contains('on'))show(+b.dataset.k)};
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k==null){cancelAsk();return}const o=opts[+b.dataset.k];closeAsk();restore(structuredClone(snap));o.run();ropeDone(prev,snap)};
  const f=opts.findIndex(o=>!o.no);if(f>=0)show(f);chip()}
@@ -990,12 +994,12 @@ function askKnot(t,snap,prev,m){const i=ropeI(),p=pieces[i],o=[],y=t.P.y,it=t.n.
  else{o.push({i:'loop',t:'Hanging loop',s:'Phatta or balli goes inside it.',no:y<1.9?'Too low here for a loop to hang.':'',run:put('loop')},{i:'wrap',t:`Tight round the ${it}`,s:'Clove hitch. To tie phatta or balli to it.',run:put('wrap')},{i:'line',t:'Rope hanging down',s:'Two half hitches. To hold, swing or tie to a phatta.',no:y<1.5?'Too low here to hang down.':'',run:put('line')})}
  if(t.top)o.push({i:'down',t:'Just keep it on top',s:'Not tied to anything.',no:t.topC!='w'?`Rope can't touch ${CN[t.topC]}.`:'',run:()=>{p.a={...t.top};p.b={...t.top};delete p.k}});
  ask(`How should the rope go on ${t.n}?`,o,snap,prev,m)}
-function askWood(w,p,snap,prev,m){const i=pieces.indexOf(w),ref={x:w.x,z:w.z},n=w.t,at={...w},test={...w},can=p.k=='line'||layInLoop(w,ref);Object.assign(w,test);
+function askWood(w,p,snap,prev,m){const i=pieces.indexOf(w),ref={x:w.x,z:w.z},n=w.t,at={...w},test={...w},can=p.k=='line'||layInLoop(w,ref);Object.assign(w,test);const more=woodOpts(w,at,prev).filter(q=>!q.no&&['bridge','ramp'].includes(q.i));
  const far=`The ${w.len} ft ${n} doesn't reach a bench or other support from here.`,o=[];
  if(p.k=='loop')o.push({i:'inside',t:'Put it inside the loop',s:'One end in the loop, the other on a support.',no:can?'':far,run:()=>{layInLoop(w,ref);sync(i)}});
  if(p.k=='wrap')o.push({i:'lash',t:`Tie it to ${p.a.at.n}`,s:'Crossed turns hold it there.',no:can?'':far,run:()=>{layInLoop(w,ref);sync(i)}});
  if(p.k=='line')o.push({i:'tie',t:`Tie the rope to the ${n}`,s:'The rope holds that end up.',run:()=>{Object.assign(w,at,{float:false});sync(i);const{ux,uz}=woodAxis(w),s=Math.max(-w.len/2+.3,Math.min(w.len/2-.3,(p.b.x-w.x)*ux+(p.b.z-w.z)*uz));tieEnd(p,i,s)}});
- o.push({i:'leave',t:'Leave it here',s:'Don\'t use the rope.',run:()=>{Object.assign(w,at);settleWood(w);sync(i)}});
+ o.push(...more.slice(0,2));o.push({i:'leave',t:'Leave it here',s:'Don\'t use the rope.',run:()=>{Object.assign(w,at);settleWood(w);sync(i)}});
  ask(`How should the ${n} go on the rope?`,o,snap,prev,m)}
 function tieEnd(p,i,s){const o=objs[i];o.updateWorldMatrix(true,false);const P=o.localToWorld(new THREE.Vector3(s,0,0));p.b={...arr2(P),at:{n:NAME(pieces[i]).toLowerCase(),pi:i,l:[s,0,0],h:P.y-T[pieces[i].t]/2}}}
 
@@ -1087,12 +1091,106 @@ function ropeUp(){const d=rd,p=d.p;rd=null;controls.enabled=true;cv.style.cursor
  dropBends(p);ropeDone(d.prev,d.snap)}
 /* wood on the rope goes up and down with it, and settles again */
 function ropeDone(prev,snap){const i=ropeI(),p=pieces[i],o=structuredClone(snap[i]);ropeFollow();
- if(ropeHangs(p)&&o.a.at&&!o.b.at&&p.k=='loop'&&o.k=='loop'&&p.a.x==o.a.x&&p.a.z==o.a.z&&p.a.y==o.a.y&&p.b.y!=o.b.y){const ws=inLoop(o).sort((q,r)=>woodAtLoop(q,o)-woodAtLoop(r,o)).map(w=>[w,{...w}]);
+ if(p&&ropeHangs(p)&&o.a.at&&!o.b.at&&p.k=='loop'&&o.k=='loop'&&p.a.x==o.a.x&&p.a.z==o.a.z&&p.a.y==o.a.y&&p.b.y!=o.b.y){const ws=inLoop(o).sort((q,r)=>woodAtLoop(q,o)-woodAtLoop(r,o)).map(w=>[w,{...w}]);
   for(const[w]of ws)w.x=1e3;for(const[w,at]of ws){Object.assign(w,at);if(!layInLoop(w,at,true)){restore(snap);judge();highlight();warn([`At that height the ${w.t} no longer reaches from the loop to where it rests, so the loop went back.`],true,"It won't reach");return}}}
  settleAll();if(guard(prev,snap)){hideWarn();save();judge();highlight();objBtns()}}
 function ropeOff(){const p=pieces[ropeI()],s=snapAll(),pv=violations(),n=initPieces(cur).find(q=>q.t=='rope');p.a=n.a;p.b=n.b;for(const k of['pts','ly','k','lash'])delete p[k];ropeDone(pv,s)}
 function loopStep(d){const p=pieces[ropeI()];if(!ropeHangs(p)||p.k!='loop'&&p.k!='line')return;const s=snapAll(),pv=violations();p.ly=Math.round((p.b.y+d)*4)/4;ropeDone(pv,s)}
 function ropeHover(e){if(mode!='gt'||play||e.buttons)return;cv.style.cursor=ropeAt(e)?'pointer':''}
+
+/* ---------- every other item: use ----------
+   Wood, men and the load ask too. Let one go next to a structure, a plank, a man or the rope and it offers what can be done there.
+   Each answer is worked out first, so only moves that really fit and break no rule can be picked. */
+const PIPE='stroke="#9a9a92" stroke-width="7"',WD='stroke="#8a5a2c" stroke-width="7"',MANI=(x,y)=>`<circle cx="${x}" cy="${y}" r="4.5" fill="#24345e" stroke="none"/><path d="M${x} ${y+6}V${y+16}M${x} ${y+15}L${x-5} ${y+24}M${x} ${y+15}L${x+5} ${y+24}M${x-6} ${y+11}H${x+6}" stroke="#24345e" stroke-width="4"/>`,BOX=(x,y)=>`<rect x="${x}" y="${y}" width="15" height="15" fill="#7d5a33" stroke="#4a3218" stroke-width="3"/>`,ARC=d=>`<path d="${d}" stroke="#2f7d32" stroke-width="3.5" stroke-dasharray="1 6"/>`;
+const PIC=s=>`<svg viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round">${s}</g></svg>`;
+Object.assign(ICONS,{bridge:PIC(`<path d="M12 54V32M48 54V32" ${PIPE}/><path d="M5 26H55" ${WD}/>`),ramp:PIC(`<path d="M46 54V24" ${PIPE}/><path d="M5 52L53 15" ${WD}/>`),push:PIC(`<path d="M8 54V38M24 54V38" ${PIPE}/><path d="M4 31H56" ${WD}/>${MANI(10,5)}`),flat:PIC(`<path d="M16 54V36H44V54" ${PIPE}/><path d="M8 28H52" ${WD}/>`),
+ stand:PIC(`<path d="M14 56V38H46V56" ${PIPE}/>${MANI(30,8)}`),jump:PIC(`<path d="M8 56V46M52 56V46" ${PIPE}/>${ARC('M10 38Q30 4 50 36')}${MANI(30,14)}`),walk:PIC(`<path d="M5 48H55" ${WD}/>${MANI(20,14)}${ARC('M34 28H54')}`),swing:PIC(`<path d="M8 6H52" ${PIPE}/><path d="M30 8L19 34" stroke="#c9a86a" stroke-width="4"/>${MANI(17,30)}${ARC('M28 50Q42 50 50 36')}`),
+ carry:PIC(MANI(20,14)+BOX(30,20)),put:PIC(`<path d="M12 56V40H48V56" ${PIPE}/>${BOX(22,18)}`),slide:PIC(`<path d="M5 48H55" ${WD}/>${BOX(10,26)}${ARC('M33 34H54')}`),here:PIC(`<path d="M8 50H52" ${PIPE}/>${ARC('M30 10V38')}`)});
+const PNAME={bench:'bench',ring:'drum',wall:'wall',bar:'crossbar',stump:'stump',brace:'brace',tyre:'tyre',vee:'V',pad:'pad',post:'pole',lug:'lug'},THIN=['post','lug','vee'];
+const gapTo=(x,z,s)=>Math.hypot(Math.max(s.x0-x,0,x-s.x1),Math.max(s.z0-z,0,z-s.z1)),clamp=(v,a,b)=>a>b?(a+b)/2:Math.max(a,Math.min(b,v)),ft=v=>`${+(+v).toFixed(1)} ft`;
+/* the structures of this task, as places something can be put on; the start and finish ground count too */
+function places(){const by=new Map();for(const s of SUP){const k=s.it+s.kind;if(!by.has(k))by.set(k,{kind:s.kind,s:[]});by.get(k).s.push(s)}
+ const L=[...by.values()];for(const p of L){p.x0=Math.min(...p.s.map(s=>s.x0));p.x1=Math.max(...p.s.map(s=>s.x1));p.top=Math.max(...p.s.map(s=>s.top))}L.sort((a,b)=>a.x0-b.x0);
+ for(const k in PNAME){const same=L.filter(p=>p.kind==k);same.forEach((p,i)=>p.n=same.length>1?`${PNAME[k]} ${'ABCDEFGH'[i]}`:`the ${PNAME[k]}`)}
+ const st=cur.it.find(e=>e[0]=='start')[1],fi=cur.it.find(e=>e[0]=='finish')?.[1],g=(x0,x1,n,e)=>({kind:'ground',n,x0,x1,top:0,edge:e,s:[{x0,x1,z0:-5.5,z1:5.5,top:0,c:'w',kind:'ground'}]});
+ if(!startPlat(cur))L.unshift(g(st-14,st,'the start line',st));if(fi!=null&&!SUP.some(s=>s.x0<fi&&s.x1>fi+1))L.push(g(fi,fi+14,'the finish line',fi));return L}
+const distTo=(p,x,z)=>Math.min(...p.s.map(s=>gapTo(x,z,s)));
+/* what a trial position breaks, if anything */
+const breaks=pv=>violations().find(t=>!pv.includes(t));
+
+/* ---- plank and balli ---- */
+function woodOpts(w,at,pv){const out=[],i=pieces.indexOf(w),keep=snapAll(),n=w.t,L=places(),{ux,uz}=woodAxis(at),near=p=>{let d=1e9;for(let k=-4;k<=4;k++)d=Math.min(d,distTo(p,at.x+ux*at.len/8*k,at.z+uz*at.len/8*k));return d};
+ for(const p of L)p.d=near(p);const over=p=>p.kind!='ground'?p.d<1.3:[-1,1].some(e=>{const x=at.x+ux*at.len/2*e;return p.edge>p.x0?x>p.edge-.3:x<p.edge+.3})&&p.d<.3;
+ const under=(x,z)=>{const t=woodTopAt(w,x,z);return t==null?null:t-T[n]/Math.cos(w.tilt)},pose=()=>({x:w.x,y:w.y,z:w.z,yaw:w.yaw,tilt:w.tilt,held:false,float:false}),use=q=>()=>{Object.assign(w,q);sync(i)};
+ const got=[];let short=null;
+ for(let a=0;a<L.length;a++)for(let b=a+1;b<L.length;b++){const A=L[a],B=L[b];if(A.kind=='ground'&&B.kind=='ground'||!(over(A)||over(B)))continue;let best=null;
+  const gA=A.kind=='ground',gB=B.kind=='ground',dirs=[];
+  for(const s of A.s)for(const q of B.s){if(s.c!='w'||q.c!='w'||q.x0<s.x1-.05)continue;const m=W[n]/2,lo=Math.max(s.z0,q.z0)+Math.min(m,.3),hi=Math.min(s.z1,q.z1)-Math.min(m,.3),zz=lo<=hi?[clamp(at.z,lo,hi),clamp(0,lo,hi)]:null;
+   for(const k of zz?[0,1]:[0]){const P={x:s.x1,z:zz?zz[k]:clamp((q.z0+q.z1)/2,s.z0+.2,s.z1-.2),h:s.top},Q={x:q.x0,z:zz?zz[k]:clamp((s.z0+s.z1)/2,q.z0+.2,q.z1-.2),h:q.top};dirs.push({P,Q,g:Math.hypot(Q.x-P.x,Q.z-P.z)})}}
+  dirs.sort((p,q)=>p.g+Math.abs(p.P.z-at.z)*.1-q.g-Math.abs(q.P.z-at.z)*.1);
+  for(const{P,Q,g}of dirs.slice(0,10)){const h=Q.h-P.h,span=Math.hypot(g,h);if(Math.abs(h)>w.len*.86)continue;if(w.len<span+(gA||gB?.2:.5)){const near2=A.d+B.d;if(!short||near2<short.d)short={d:near2,A,B,g:span};continue}
+   const u={x:(Q.x-P.x)/(g||1),z:(Q.z-P.z)/(g||1)},ex=(w.len-span)/2;
+   for(const sh of gA?[ex-.25]:gB?[-ex+.25]:[0,ex*.5,-ex*.5,ex-.3,1-ex]){const t=Math.atan2(h,g),run=gA||gB?Math.sqrt(Math.max(.1,(w.len-.2)**2-h*h)):0,c=gA?{x:Q.x-u.x*run/2,z:Q.z-u.z*run/2}:gB?{x:P.x+u.x*run/2,z:P.z+u.z*run/2}:{x:(P.x+Q.x)/2+u.x*sh*Math.cos(t),z:(P.z+Q.z)/2+u.z*sh*Math.cos(t)};
+    if((gA||gB)&&run<g)break;const tl=gA||gB?Math.atan2(h,run):t;
+    Object.assign(w,{x:c.x,z:c.z,y:(P.h+Q.h)/2+T[n]/2+.35,yaw:Math.atan2(-u.z,u.x),tilt:tl,held:false});settleWood(w);
+    const hA=gA?0:under(P.x-u.x*.06,P.z-u.z*.06),hB=gB?0:under(Q.x+u.x*.06,Q.z+u.z*.06);if(hA==null||hB==null||Math.abs(hA-P.h)>.3||Math.abs(hB-Q.h)>.3||breaks(pv))continue;
+    const d=Math.hypot(w.x-at.x,w.z-at.z)+Math.abs(w.z-at.z)*.3;if(!best||d<best.d)best={d,q:pose(),g:span,h};break}}
+  if(best){const steep=Math.abs(best.h)>1;got.push({d:best.d,o:{i:steep?'ramp':'bridge',t:steep?`Ramp: ${A.n.replace('the ','')} to ${B.n.replace('the ','')}`:`Bridge: ${A.n.replace('the ','')} to ${B.n.replace('the ','')}`,s:`${ft(best.g)} to cover, ${ft(w.len)} ${n}. ${gA?'Foot behind the start line.':gB?'Foot beyond the finish line.':'Both ends rest on white.'}`,run:use(best.q)}})}}
+ got.sort((a,b)=>a.d-b.d);out.push(...got.slice(0,2).map(x=>x.o));
+ if(!got.length&&short)out.push({i:'bridge',t:`Bridge: ${short.A.n.replace('the ','')} to ${short.B.n.replace('the ','')}`,no:`${ft(short.g)} to cover, and each end needs a few inches to rest on. This ${n} is only ${ft(w.len)}.`});
+ const on=L.filter(p=>p.kind!='ground'&&p.d<1.3).sort((a,b)=>distTo(a,at.x,at.z)-distTo(b,at.x,at.z));
+ for(const p of on){const s=p.s.filter(s=>s.c=='w').sort((a,b)=>gapTo(at.x,at.z,a)-gapTo(at.x,at.z,b))[0];if(!s||!['bench','ring','wall'].includes(p.kind))continue;const z=clamp(at.z,s.z0+.45,s.z1-.45);
+  const lay=x=>{Object.assign(w,{x,z,y:s.top+T[n]/2+.35,yaw:0,tilt:0,held:false});settleWood(w);const h=under(x,z);return h!=null&&Math.abs(h-s.top)<.1&&Math.abs(w.tilt)<.03&&!breaks(pv)};
+  if(s.x1-s.x0>=1.4&&p.kind!='wall'&&!out.some(o=>o.i=='push')&&lay(s.x1-.3))out.push({i:'push',t:`Push it out from ${p.n}`,s:`Tip hangs ${ft(w.len/2-.3)} over the gap. A man must stand on the back end.`,run:use(pose())});
+  if(!out.some(o=>o.i=='flat')&&lay((s.x0+s.x1)/2))out.push({i:'flat',t:`Keep it flat on ${p.n}`,s:'Parked there until you need it.',run:use(pose())})}
+ restore(keep);return out}
+
+/* ---- men and the load ---- */
+/* a free spot on this place, as near to x,z as possible */
+function roomOn(p,x,z,self){const r=self.t=='load'?.75:.35;let best=null;for(const s of p.s){if(self.t=='load'?s.c!='w':s.c=='r')continue;const mx=Math.min(r,(s.x1-s.x0)/2),mz=Math.min(r,(s.z1-s.z0)/2);
+  for(let a=-6;a<=6;a++)for(let b=-6;b<=6;b++){const X=clamp(x+a*.5,s.x0+mx,s.x1-mx),Z=clamp(z+b*.5,s.z0+mz,s.z1-mz),d=Math.hypot(X-x,Z-z);if(best&&d>=best.d)continue;const q=supTop(X,Z,s.top+.7,self);if(q.h<s.top-.01||self.t=='load'&&q.c!='w'&&q.c!='wood'||q.c=='r')continue;
+   if(pieces.some(o=>o!==self&&(o.t=='man'||o.t=='load')&&o.by==null&&Math.abs(o.y-q.h)<2&&Math.hypot(o.x-X,o.z-Z)<(o.t=='load'||self.t=='load'?1.1:.9)))continue;best={d,x:X,y:q.h,z:Z}}}
+ return best&&{x:best.x,y:best.y,z:best.z}}
+/* the plank or balli next to a point, with what each end rests on */
+function woodNear(x,z,y,L){let best=null;for(const w of pieces){if(!isWood(w)||w.held||w.float)continue;const{ux,uz}=woodAxis(w),hh=w.len/2*Math.cos(w.tilt),s=(x-w.x)*ux+(z-w.z)*uz,c=clamp(s,-hh,hh),d=Math.hypot(x-w.x-c*ux,z-w.z-c*uz),top=w.y+c*Math.tan(w.tilt);if(d>1.1||Math.abs(top-y)>2.2&&d>.5||best&&d>best.d)continue;
+  const end=e=>{const k=e*(hh-.3),X=w.x+k*ux,Z=w.z+k*uz,bot=w.y+k*Math.tan(w.tilt)-T[w.t]/2;let held=null;for(let j=0;j<=6;j++){const r=e*(hh-.05-j*.3),x1=w.x+r*ux,z1=w.z+r*uz,b=w.y+r*Math.tan(w.tilt)-T[w.t]/2;if(Math.abs(supTop(x1,z1,b+.3,w).h-b)<.3){held=[x1,z1,b];break}}
+   const pl=held&&L.filter(p=>p.s.some(q=>Math.abs(q.top-held[2])<.4&&gapTo(held[0],held[1],q)<.4)).sort((a,b)=>distTo(a,X,Z)-distTo(b,X,Z))[0];return{e,x:X,z:Z,top:woodTopAt(w,X,Z),held:!!held,p:pl,ox:X+e*ux*.9,oz:Z+e*uz*.9}};
+  best={w,d,s,hh,A:end(-1),B:end(1)}}
+ return best}
+const farEnd=k=>Math.abs(k.s)<k.hh*.25?(k.B.x>k.A.x?k.B:k.A):k.s>0?k.A:k.B;
+/* a place ahead (towards the finish), and how wide the gap is */
+function ahead(L,from,z){let best=null;for(const p of L){if(p===from||THIN.includes(p.kind)||p.x0<from.x1-.05||p.top>from.top+3||p.s.every(s=>s.c=='r'))continue;let g=1e9;for(const a of from.s)for(const b of p.s)if(b.c!='r')g=Math.min(g,Math.hypot(Math.max(b.x0-a.x1,0),Math.max(b.z0-a.z1,0,a.z0-b.z1)));if(!best||g<best.g)best={p,g}}return best}
+function manOpts(m,at,pv){const out=[],i=pieces.indexOf(m),L=places(),nm=NAME(m),go=q=>()=>{Object.assign(m,q,{float:false});sync(i)},add=o=>{if(!o.no){const k=snapAll();o.run();const v=breaks(pv);restore(k);if(v)o.no=v}out.push(o)};
+ const on=L.filter(p=>p.kind!='ground'&&!THIN.includes(p.kind)&&p.top<at.y+7&&distTo(p,at.x,at.z)<1.2).sort((a,b)=>distTo(a,at.x,at.z)-distTo(b,at.x,at.z))[0],gr=L.find(p=>p.kind=='ground'&&Math.min(Math.abs(at.x-p.x0),Math.abs(at.x-p.x1))<1.6&&distTo(p,at.x,at.z)<.3),wd=woodNear(at.x,at.z,at.y,L);
+ if(on){const q=roomOn(on,at.x,at.z,m),red=on.s.every(s=>s.c=='r');add({i:'stand',t:on.kind=='bar'?`Climb onto ${on.n}`:`Stand on ${on.n}`,s:`${ft(on.top)} up.${on.top>4.5?' Needs a push up, a ramp or a rope.':''}`,no:red?'It is red. Nobody may touch it.':q?'':'No room left there.',run:go(q)})}
+ if(wd){const f=farEnd(wd),b=f===wd.A?wd.B:wd.A,t=wd.w.t,sOf=o=>(o.x-wd.w.x)*woodAxis(wd.w).ux+(o.z-wd.w.z)*woodAxis(wd.w).uz;
+  if(f.held){const q=f.p?roomOn(f.p,f.ox,f.oz,m):null;if(f.p)add({i:'walk',t:`Walk the ${t} to ${f.p.n}`,s:'One at a time, arms out, eyes ahead.',no:q?'':'No room left there.',run:go(q)})}
+  const tip=[wd.A,wd.B].find(e=>!e.held),tail=tip&&(tip===wd.A?wd.B:wd.A);
+  if(tip){const holds=pieces.some(o=>o!==m&&o.t=='man'&&Math.abs(o.y-tail.top)<.5&&Math.hypot(o.x-tail.x,o.z-tail.z)<1.6);
+   add({i:'push',t:`Stand on the back end of the ${t}`,s:'Body weight holds it down while others walk out.',run:go({x:tail.x,y:tail.top,z:tail.z})});
+   add({i:'walk',t:`Walk out to the tip of the ${t}`,s:'The back end is held down, so it is safe.',no:holds?'':'First put another man on the back end, or it will tip over.',run:go({x:tip.x,y:tip.top,z:tip.z})})}
+  else if(!on)add({i:'stand',t:`Stand on the ${t} here`,s:'',run:()=>{Object.assign(m,at);const{ux,uz}=woodAxis(wd.w),s=clamp(wd.s,-wd.hh+.2,wd.hh-.2),x=wd.w.x+s*ux,z=wd.w.z+s*uz;Object.assign(m,{x,z,y:woodTopAt(wd.w,x,z)});sync(i)}})}
+ const from=on||gr,nx=from&&ahead(L,from,at.z);if(nx&&!(wd&&farEnd(wd).p===nx.p)){const q=roomOn(nx.p,nx.p.x0+.4,at.z,m),far=nx.g>4.05;if(!(far&&!on))add({i:'jump',t:`Jump ahead to ${nx.p.n}`,s:`The gap is ${ft(nx.g)}. Up to 4 ft is allowed.`,no:far?`The gap is ${ft(nx.g)}. Nobody may jump more than 4 ft, so use a phatta or balli.`:q?'':'No room left there.',run:go(q)})}
+ const r=pieces[ropeI()];if(r&&ropeHangs(r)&&r.k=='line'&&r.a.at.pi==null&&r.a.y>=6&&from){const d=r.a.x-(from.x1<r.a.x?from.x1:at.x);if(d>.5&&d<9){const t=L.filter(p=>p!==from&&!THIN.includes(p.kind)&&p.x0>r.a.x+.5&&p.top<from.top+2&&p.s.some(s=>s.c!='r')).sort((a,b)=>a.x0-b.x0)[0];if(t){const reach=t.x0-r.a.x,q=roomOn(t,t.x0+.5,at.z,m);add({i:'swing',t:`Swing across to ${t.n}`,s:'Hold high, knees up, let go at the far end.',no:reach>d+1.5?`${t.n[0].toUpperCase()+t.n.slice(1)} is ${ft(reach)} past the rope. A swing goes about as far as it starts, ${ft(d)} here.`:q?'':'No room left there.',run:go(q)})}}}
+ const li=pieces.findIndex(p=>p.t=='load'),l=pieces[li];if(l&&l.by==null&&Math.hypot(l.x-at.x,l.z-at.z)<2.3&&Math.abs(l.y-at.y)<3)add({i:'carry',t:'Pick up the load',s:'It then moves with the candidate.',run:()=>{Object.assign(m,at);settlePoint(m);l.by=i;sync(i)}});
+ return{o:out,here:!on}}
+function loadOpts(l,at,pv){const out=[],i=pieces.indexOf(l),L=places(),go=q=>()=>{delete l.by;Object.assign(l,q,{float:false});sync(i)},add=o=>{if(!o.no){const k=snapAll();o.run();const v=breaks(pv);restore(k);if(v)o.no=v}out.push(o)};
+ const on=L.filter(p=>p.kind!='ground'&&!THIN.includes(p.kind)&&p.top<at.y+7&&distTo(p,at.x,at.z)<1.2).sort((a,b)=>distTo(a,at.x,at.z)-distTo(b,at.x,at.z))[0],wd=woodNear(at.x,at.z,at.y,L);
+ if(on){const q=roomOn(on,at.x,at.z,l),c=on.s.find(s=>s.c!='w');add({i:'put',t:`Put it on ${on.n}`,s:`${ft(on.top)} up.`,no:on.s.every(s=>s.c!='w')?`It is ${CN[c.c]}. The load may only rest on white.`:q?'':'No room left there.',run:go(q)})}
+ pieces.map((m,k)=>({m,k,d:m.t=='man'?Math.hypot(m.x-at.x,m.z-at.z):99})).filter(q=>q.d<3.2).sort((a,b)=>a.d-b.d).slice(0,2).forEach(({m,k})=>add({i:'carry',t:`Give it to ${NAME(m)}`,s:'It then moves with the candidate.',run:()=>{l.by=k;sync(k)}}));
+ if(wd){const f=farEnd(wd);if(f.p&&f.held){const q=roomOn(f.p,f.ox,f.oz,l);add({i:'slide',t:`Slide it along the ${wd.w.t} to ${f.p.n}`,s:'Push it across; a man at the far end takes it.',no:q?'':f.p.s.every(s=>s.c!='w')?`${f.p.n[0].toUpperCase()+f.p.n.slice(1)} isn't white, so the load can't go there.`:'No room left there.',run:go(q)})}}
+ const r=pieces[ropeI()];if(r&&ropeHangs(r)&&r.k=='line'&&r.a.at.pi==null&&Math.hypot(r.b.x-at.x,r.b.z-at.z)<4.6)add({i:'tie',t:'Tie the rope to it',s:'To pull it up or guide it across.',run:()=>{delete l.by;Object.assign(l,at);settlePoint(l);sync(i);r.b={x:l.x,y:l.y+.75,z:l.z,at:{n:'the load',pi:i,l:[0,.75,0]}}}});
+ return{o:out,here:!on}}
+/* asks about the piece just put down; false if there is nothing to ask here */
+function askPiece(p,snap,prev,m,force){const i=pieces.indexOf(p),at={...p};delete at.by;let o,here=true;
+ if(isWood(p))o=woodOpts(p,at,prev);else({o,here}=(p.t=='man'?manOpts:loadOpts)(p,at,prev));
+ if(!o.some(q=>!q.no)&&!(force&&o.length))return false;
+ if(here){const k=snapAll(),run=()=>{delete p.by;Object.assign(p,at);isWood(p)?settleWood(p):settlePoint(p);sync(i)};run();settleAll();const v=breaks(prev);restore(k);
+  o.push({i:isWood(p)?'leave':'here',t:p.t=='man'?'Stay here':'Leave it here',s:'Just where you let go.',no:v||'',run})}
+ ask(isWood(p)?`What should the ${p.t} do here?`:p.t=='man'?`What should ${NAME(p)} do here?`:'What happens to the load here?',o,snap,prev,{...m,piece:p});return true}
+function askSel(){if(!sel||asking||play||mode!='gt')return;const p=pieces[sel.pi];if(p.t=='rope')return;const s=toPx(new THREE.Vector3(p.x,p.y+1,p.z));if(!askPiece(p,snapAll(),violations(),s,true))warn([`Move ${NAME(p).replace('The','the')} next to a bench, a drum, ${isWood(p)?'the edge of a gap':'a plank'} or the rope, then choose again.`],false,'Nothing to choose here yet')}
+/* a carried load goes where the man goes */
+function carried(i){const m=pieces[i],k=pieces.findIndex(q=>q.t=='load'&&q.by===i);if(k<0)return;Object.assign(pieces[k],{x:m.x+1.12,y:m.y+2.5,z:m.z});if(objs[k])objs[k].position.set(m.x+1.12,m.y+2.5,m.z)}
 
 /* ---- the card ---- */
 const rBtn=(k,t)=>`<button data-r="${k}">${t}</button>`;
@@ -1101,7 +1199,7 @@ function ropeInfo(p){if(asking)return'<b>Choose how to put it</b>Point at an ans
  if(ropeHangs(p)){const inn=inLoop(p),w=pieces.map((q,i)=>[q,i]).filter(([q])=>isWood(q)&&!inn.includes(q)),wd=p.k=='loop'||p.k=='wrap'&&p.a.at.g;
   return`<b>${p.a.at.pi!=null?'Tied':KNOT[p.k]} · ${p.a.at.n}</b>${p.k=='loop'?`Loop is ${f1(p.b.y)} ft up. `:''}${inn.length?`Holding ${inn.map(q=>NAME(q).toLowerCase()).join(' and ')}.`:''}${wd&&w.length?`<b class="st">Now bring a phatta or balli to it.</b>`:''}${wd&&w.length?`<div class="rb">${w.map(([q,i])=>rBtn('w'+i,p.k=='loop'?`Put ${q.t} in loop`:`Tie ${q.t} here`)).join('')}</div>`:''}<div class="rb">${p.k=='loop'?rBtn('up','Loop up')+rBtn('dn','Loop down'):''}${p.a.at.pi==null&&!p.a.at.w?rBtn('knot','Change knot'):''}${rBtn('off','Take rope off')}</div>${p.k=='line'?'Drag the yellow end onto a phatta, the load, a man or another pole to tie it there.':''}`}
  return`<b>Rope tied from ${p.a.at?p.a.at.n:'…'} to ${p.b.at?p.b.at.n:'…'}</b>${f1(ropeLen(p))} of ${p.len} ft used. Pull the rope to bend it.<div class="rb">${p.pts?rBtn('str','Straighten'):''}${rBtn('loop','Untie far end')}${rBtn('off','Take rope off')}</div>`}
-$('chip').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||asking)return;const k=b.dataset.r,p=pieces[ropeI()];if(k[0]=='w'){putInLoop(+k.slice(1));return}
+$('chip').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||asking)return;const k=b.dataset.r,p=pieces[ropeI()];if(k=='opts'){askSel();return}if(k[0]=='w'){putInLoop(+k.slice(1));return}
  if(k=='up')loopStep(.5);else if(k=='dn')loopStep(-.5);else if(k=='off')ropeOff();
  else if(k=='knot'){const s=toPx(V3(p.a));askKnot({P:V3(p.a),n:p.a.at.n,at:p.a.at,c:'w'},snapAll(),violations(),s)}
  else{const s=snapAll(),pv=violations();delete p.pts;if(k=='loop'){delete p.b.at;delete p.ly;p.k='line'}ropeDone(pv,s)}});
@@ -1133,7 +1231,7 @@ cv.addEventListener('pointermove',e=>{lastM=mouse(e)});cv.addEventListener('poin
 /* + and - zoom to the pointer, else to the picked object, else to the middle */
 function zoomCam(k,key){const p=mode=='gt'&&sel&&pieces[sel.pi],c={x:cv.clientWidth/2,y:cv.clientHeight/2};let m=key&&lastM||c;if(!(key&&lastM)&&p&&!play){const s=toPx(p.t=='rope'?V3(p.b):V3(p));if(s.ok&&s.x>0&&s.y>0&&s.x<c.x*2&&s.y<c.y*2)m={x:s.x,y:s.y}}zoomTo(m,k)}
 
-function act(k){if(!sel||asking)return;if(pieces[sel.pi].t=='rope'){act0(k);return}const s=snapAll(),pv=violations();act0(k);guard(pv,s)}
+function act(k){if(!sel||asking)return;if(pieces[sel.pi].t=='rope'){act0(k);return}const s=snapAll(),pv=violations();delete pieces[sel.pi].by;act0(k);guard(pv,s)}
 function act0(k){if(!sel)return;const p=pieces[sel.pi],P0=tgt(sel);
  if(p.t=='rope'){if(k=='up')loopStep(.5);if(k=='dn')loopStep(-.5);if(k=='drop')ropeOff();return}
  if(k=='up'){P0.y+=1;p.float=true}
@@ -1147,7 +1245,7 @@ const KB={r:'up',f:'dn',q:'yl',e:'yr',z:'tu',x:'td',h:'hold',' ':'drop'},MV={w:[
 function camAxes(){const f=new THREE.Vector3();cam.getWorldDirection(f);f.y=0;f.normalize();return{f,r:new THREE.Vector3(-f.z,0,f.x)}}
 function panCam(fx,fz){const{f,r}=camAxes(),st=Math.max(1,cam.position.distanceTo(controls.target)*.07),d=r.multiplyScalar(fx*st).add(f.multiplyScalar(fz*st));cam.position.add(d);controls.target.add(d)}
 function fitView(){mode=='io'?ipl?ioFit(ipl.i):ioCam('iso'):camView('iso')}
-function moveSel(fx,fz,big){if(asking)return;const s=snapAll(),pv=violations();moveSel0(fx,fz,big);guard(pv,s)}
+function moveSel(fx,fz,big){if(asking)return;const s=snapAll(),pv=violations();delete pieces[sel.pi].by;moveSel0(fx,fz,big);guard(pv,s)}
 function moveSel0(fx,fz,big){const p=pieces[sel.pi];if(p.t=='rope'&&!ropeCoil(p))return;const P0=tgt(sel),{f,r}=camAxes(),st=big?2:.5;P0.x+=(r.x*fx+f.x*fz)*st;P0.z+=(r.z*fx+f.z*fz)*st;
  if(p.t=='rope')P0.y=supTop(P0.x,P0.z,P0.y+3,p).h+.06;
  else if(isWood(p)){if(!p.held){if(Math.abs(p.tilt)<.05){p.y=rideHeight(p,p.y-T[p.t]/2)}settleWood(p)}}
@@ -1166,6 +1264,7 @@ addEventListener('keydown',e=>{if(/TEXTAREA|SELECT|INPUT/.test(document.activeEl
  if(key=='Escape'&&asking){cancelAsk();return}
  if(key=='Escape'){sel=null;highlight();chip();objBtns();return}
  if(!sel)return;
+ if(lk=='o'){askSel();return}
  if(MV[lk]){e.preventDefault();moveSel(...MV[lk],e.shiftKey);return}
  const k=KB[lk];if(k){e.preventDefault();act(k)}});
 $('bFit').onclick=fitView;$('bNext').onclick=()=>cycleSel(1);$('zIn').onclick=()=>zoomCam(.72);$('zOut').onclick=()=>zoomCam(1.39);
@@ -1201,7 +1300,7 @@ const strip=p=>{const{float,...r}=p;return r};
 function save(){if(cur&&!cur.var)ls.set('gto3d.p2.'+cur.id,pieces.map(strip))}
 function load(id,keepCam){base=null;fuOpen=false;fuShown=false;fuI=0;loadSc(G.SC.find(s=>s.id==id)||G.SC[0],keepCam)}
 function loadSc(sc,keepCam){stopPlay();cur=sc;pickSel.value=(base||cur).id;closeAsk();buildScenario(cur);findMembers();findFit();
- const saved=cur.var?null:ls.get('gto3d.p2.'+cur.id,null);pieces=saved&&saved.length?saved:initPieces(cur);;
+ const saved=cur.var?null:ls.get('gto3d.p2.'+cur.id,null);pieces=saved&&saved.length?saved:initPieces(cur);for(const p of pieces)if(isWood(p)&&cur.mat[p.t])p.len=cur.mat[p.t];
  if(!saved)for(const p of pieces){if(isWood(p))settleWood(p);else if(p.t!='rope')settlePoint(p)}
  sel=null;showSol=false;step=1;buildPieces();buildGhost();highlight();
  $('title').textContent=cur.t+(cur.var?' · GTO twist':'');$('tags').innerHTML=`<span class="tag ${cur.ty}">${cur.ty=='CT'?'Command task':cur.ty}</span><span class="tag">${cur.lv}</span>`;
@@ -1314,17 +1413,17 @@ const SCRIPTS={
 ['The last man pulls the plank down after him. Obstacle cleared.',2,Wd('P',21.2,0,29.2,0,-4.4)]],
 'wall-ramp':[
 ['Read it: a 6 ft wall. Ramp up with the plank, slide down with the balli, and use the rope for the load.',2.6],
-['M1 and M2 lift the plank and lean it from the start line onto the wall top (7.9 ft).',2.2,Mv('M1',[2.6,0,-1]),Mv('M2',[1.2,0,1]),Wd('P',3,0,8.2,6)],
-['M1 walks up the ramp and sits astride the wall.',2,Mv('M1',[3.2,0.05,0],[8.4,6,0])],
-['M2 brings the balli to the foot of the ramp.',1.6,ON('B','M2'),Mv('M2',[3,0,0.9])],
+['M1 and M2 lift the plank and lean it from the start line onto the wall top (8.5 ft).',2.2,Mv('M1',[1.6,0,-1]),Mv('M2',[0.2,0,1]),Wd('P',1.9,0,8.2,6)],
+['M1 walks up the ramp and sits astride the wall.',2,Mv('M1',[1.9,0.05,0],[8.4,6,0])],
+['M2 brings the balli to the foot of the ramp.',1.6,ON('B','M2'),Mv('M2',[1.3,0,0.9])],
 ['He passes it up to M1.',1.2,ON('B','M1')],
-['M1 lays the balli down the far side to the finish as a slide.',1.8,Wd('B',8.8,6,14,0)],
+['M1 lays the balli down the far side to the finish as a slide.',1.8,Wd('B',8.8,6,14.1,0)],
 ['M1 slides down to the finish.',1.8,Mv('M1',[8.9,6,0],[14.3,0,0],[15.6,0,-1.4])],
-['M3 ties the rope to the load. M2 carries the free end up the ramp.',2.4,RA(1,1.6,-0.3),RB(8.4,6.4,0.4),Mv('M2',[3.2,0.05,0],[8.3,6,0.4])],
+['M3 ties the rope to the load. M2 carries the free end up the ramp.',2.4,RA(1,1.6,-0.3),RB(8.4,6.4,0.4),Mv('M2',[1.9,0.05,0],[8.3,6,0.4])],
 ['M2 hauls the load up the ramp...',2.4,AT('L',8.4,6.1,-0.8),RA(8.4,7,-0.8)],
 ['...and lowers it down the far side to M1.',1.8,AT('L',15,0,1.4),RA(15,1.5,1.4)],
-['M2 slides down. M3 follows up the ramp and down the slide.',3.4,Mv('M2',[8.9,6,0],[14.3,0,0],[16.2,0,0.4]),Mv('M3',[3.2,0.05,0],[8.4,6,0],[8.9,6,0],[14.3,0,0],[16.8,0,1.6])],
-['Last man M4 walks up and pulls the plank up after him.',2.2,Mv('M4',[3.2,0.05,0],[8.4,6,0]),RB(8.6,6.3,0.8)],
+['M2 slides down. M3 follows up the ramp and down the slide.',3.4,Mv('M2',[8.9,6,0],[14.3,0,0],[16.2,0,0.4]),Mv('M3',[1.9,0.05,0],[8.4,6,0],[8.9,6,0],[14.3,0,0],[16.8,0,1.6])],
+['Last man M4 walks up and pulls the plank up after him.',2.2,Mv('M4',[1.9,0.05,0],[8.4,6,0]),RB(8.6,6.3,0.8)],
 ['He hands the plank down the far side, then slides down himself.',2.6,Wd('P',15.5,0,23.5,0,-3),RB(16,0.1,2.4),Mv('M4',[8.9,6,0],[14.3,0,0],[17.4,0,-0.4])],
 ['The balli comes down too. Obstacle cleared.',1.8,Wd('B',15.5,0,23.5,0,-4.4)]],
 'steps':[
