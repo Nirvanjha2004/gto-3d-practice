@@ -1772,7 +1772,7 @@ $('ioAll').onclick=()=>ioStart(0,true);$('bIo').onclick=()=>ioStart(ioSel??0);
 function setMode(m){stopPlay();ioSel=null;mode=m;gtRoot.visible=m=='gt';ioRoot.visible=m=='io';$('sideGT').hidden=m!='gt';$('sideIO').hidden=m!='io';$('tb').classList.toggle('io',m=='io');
  $('mGT').classList.toggle('cur',m=='gt');$('mIO').classList.toggle('cur',m=='io');$('vw').querySelector('[data-cam=eye]').hidden=m=='io';
  if(m=='io'){setSun(-4,0,80);scene.fog.near=160;scene.fog.far=380;ioCam('iso');$('ioInfo').innerHTML='<p class="mut" style="margin:0">Click an obstacle in the scene or in the list to see how it is done.</p>';iol.querySelectorAll('button').forEach(b=>b.classList.remove('on'))}else{scene.fog.near=90;scene.fog.far=260;setSun(courseCx(),0,30);camView('iso')}chip()}
-$('mGT').onclick=()=>{location.hash=cur.id};$('mIO').onclick=()=>{location.hash='individual-obstacles'};
+$('mGT').onclick=()=>{location.hash=(cur||G.SC[0]).id};$('mIO').onclick=()=>{location.hash='individual-obstacles'};
 function route(){const h=location.hash.slice(1);if(h=='individual-obstacles'){if(mode!='io')setMode('io');return}
  const s=G.SC.find(x=>x.id==h);if(!cur||(s&&s.id!=cur.id))load(s?s.id:(cur?cur.id:G.SC[0].id));if(mode!='gt')setMode('gt')}
 addEventListener('hashchange',route);
