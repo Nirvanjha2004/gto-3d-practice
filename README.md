@@ -35,15 +35,15 @@ Open `index.html` in a modern browser. It needs an internet connection, because 
 | `Space` | Let go |
 | `Esc` | Deselect |
 
-### Bending a rope
+### Rope
 
-Bend a rope the way you bend an arrow in a drawing app. Select either rope end, and dots appear along the rope.
+The rope has two numbered ends. Yellow means loose, green means tied.
 
-- Drag a yellow end ball to move that end. It sits on whatever is under the pointer: a bench top, the side of a pole, a bar, a plank or the ground. The balls show through other objects, so you can always find them.
-- Drag the rope itself to move the whole rope. Shift + drag lifts it.
-- Drag a faint dot (halfway between two points) to add a bend there.
-- Drag a white dot to move that bend. Shift + drag keeps it at the same height.
-- Double-click a white dot, or click it and press `Delete`, to remove the bend.
-- The rope can't be stretched past its length: when it is pulled tight, the bend stops moving.
+- **Tie:** drag end 1 or 2 onto a pole, crossbar, bench, plank, balli, the load or a man. A label by the pointer says what will happen when you let go. Let go over the ground and the end lies there.
+- **Bend:** pull a tied rope, or a white dot on it. Over a pole or bar, the bend hooks on. Pull a bend straight, or double-click it, to remove it.
+- **Move:** pull a rope that isn't tied and the whole rope moves.
+- **Loop:** let go of a plank or balli near a tied end or bend, and it slides into the loop and rests there.
+- **Untie:** pick an end and press `Space`, or drag it away.
+- A tied rope follows the man, load or wood it is tied to. Spare rope stays in a coil. The rope can't touch red, yellow or blue.
 
 The rules and obstacle types are compiled from coaching guides. Always follow your GTO's briefing.
