@@ -24,7 +24,7 @@ Open `index.html` in a modern browser. It needs an internet connection, because 
 |---|---|
 | Left drag | Orbit |
 | Hold the scroll wheel (or the right button) and drag | Grab the ground and move the view |
-| Scroll | Zoom (follows the pointer) |
+| Scroll | Zoom to the spot under the pointer |
 | Arrow keys, `+` `-`, `0` | Move the view, zoom, whole view |
 | `Tab` | Select the next object |
 | `W` `A` `S` `D` (Shift = faster) | Move the selected object |
@@ -37,12 +37,15 @@ Open `index.html` in a modern browser. It needs an internet connection, because 
 
 ### Rope
 
-1. **Hang a loop:** click the rope, then click a green **+** on a pole top or crossbar. The loop starts level with the nearest white surface.
-2. **Put wood in it:** press **Put balli in loop** or **Put plank in loop**, or drag the piece near the loop and let go. One end rests in the loop and the other on a bench, a structure or legal ground.
+1. **Bring the rope to a structure** (a pole, crossbar, bench or wall) and let go. It asks how to tie it. Point at an answer to see that knot in 3D, and click to keep it.
+   - **Hanging loop:** a phatta or balli goes inside it.
+   - **Tight round it** (clove hitch): ties a phatta or balli to the pole or bar.
+   - **Rope hanging down:** to hold, swing on, or tie to a phatta, the load, a man or another pole.
+   - **Over the wall:** hangs down both sides.
+2. **Bring a phatta or balli to the rope** and let go. It asks how to put it: inside the loop, tied to the pole, or left alone.
 
-- **Height:** drag the yellow ↕ handle, or press `R` / `F`. Wood in the loop moves with it.
-- **Tie to something else:** drag ↕ onto a plank, balli, the load or a man. Wood tied to a rope from above is held up. With both ends tied, pull the rope to bend it.
-- **Take it off:** press `Space`. If wood in the loop would fall out of bounds, the move is undone.
+- **Loop height:** drag the yellow handle or press `R` / `F`. Wood in the loop moves with it.
+- **Take it off:** press `Space`. If wood on the rope would fall out of bounds, the move is undone.
 - The rope can't touch red, yellow or blue.
 
 The rules and obstacle types are compiled from coaching guides. Always follow your GTO's briefing.
