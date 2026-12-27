@@ -35,4 +35,13 @@ Open `index.html` in a modern browser. It needs an internet connection, because 
 | `Space` | Let go |
 | `Esc` | Deselect |
 
+### Bending a rope
+
+Bend a rope the way you bend an arrow in a drawing app. Select either rope end, and dots appear along the rope.
+
+- Drag the rope itself, or a faint dot, to add a bend there.
+- Drag a white dot to move that bend. Shift + drag keeps it at the same height.
+- Double-click a white dot, or click it and press `Delete`, to remove the bend.
+- The rope can't be stretched past its length: when it is pulled tight, the bend stops moving.
+
 The rules and obstacle types are compiled from coaching guides. Always follow your GTO's briefing.
