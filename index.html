@@ -620,7 +620,7 @@ const hatchTex=canvasTex(128,128,(x,w,h)=>{x.fillStyle='#c8a57a';x.fillRect(0,0,
 const woodTex=canvasTex(512,64,(x,w,h)=>{x.fillStyle='#bfae90';x.fillRect(0,0,w,h);for(let i=0;i<60;i++){x.strokeStyle=`rgba(${rnd()<.5?'90,70,45':'230,220,200'},${.15+rnd()*.25})`;x.lineWidth=1+rnd()*2;x.beginPath();const y=rnd()*h;x.moveTo(0,y);for(let k=0;k<=w;k+=32)x.lineTo(k,y+Math.sin(k*.02+i)*3);x.stroke()}x.fillStyle='rgba(60,45,30,.5)';for(let i=0;i<4;i++){x.beginPath();x.ellipse(rnd()*w,rnd()*h,6,3,0,0,7);x.fill()}});
 const barkTex=canvasTex(64,512,(x,w,h)=>{x.fillStyle='#8a6238';x.fillRect(0,0,w,h);for(let i=0;i<300;i++){x.fillStyle=`rgba(${rnd()<.5?'50,30,15':'180,140,90'},${rnd()*.35})`;x.fillRect(rnd()*w,rnd()*h,1+rnd()*3,6+rnd()*20)}});
 const brickTex=c=>canvasTex(256,256,(x,w,h)=>{x.fillStyle=c;x.fillRect(0,0,w,h);x.strokeStyle='rgba(0,0,0,.13)';x.lineWidth=3;for(let r=0;r<8;r++){x.beginPath();x.moveTo(0,r*32);x.lineTo(w,r*32);x.stroke();for(let k=0;k<5;k++){const xx=k*64+(r%2)*32;x.beginPath();x.moveTo(xx,r*32);x.lineTo(xx,r*32+32);x.stroke()}}for(let i=0;i<800;i++){x.fillStyle=`rgba(0,0,0,${rnd()*.06})`;x.fillRect(rnd()*w,rnd()*h,3,3)}},[1,1]);
-function label(text,{size=48,color='#1c2014',bg='rgba(255,255,255,.88)',h=1}={}){const c=document.createElement('canvas'),x=c.getContext('2d');x.font=`600 ${size}px Barlow, sans-serif`;const w=Math.ceil(x.measureText(text).width)+size*.8;c.width=w;c.height=size*1.5;x.font=`600 ${size}px Barlow, sans-serif`;x.fillStyle=bg;x.beginPath();x.roundRect(0,0,w,c.height,size*.35);x.fill();x.fillStyle=color;x.textBaseline='middle';x.fillText(text,size*.4,c.height/2+2);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(h*w/c.height,h,1);s.renderOrder=10;return s}
+function label(text,{size=48,color='#1c2014',bg='rgba(255,255,255,.88)',h=1}={}){const c=document.createElement('canvas'),x=c.getContext('2d');x.font=`600 ${size}px Barlow, sans-serif`;const w=Math.ceil(x.measureText(text).width)+size*.8;c.width=w;c.height=size*1.5;x.font=`600 ${size}px Barlow, sans-serif`;x.fillStyle=bg;x.beginPath();x.roundRect(0,0,w,c.height,size*.35);x.fill();x.fillStyle=color;x.textBaseline='middle';x.fillText(text,size*.4,c.height/2+2);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(h*w/c.height,h,1);s.userData.lab=[h*w/c.height,h];s.renderOrder=10;return s}
 
 /* ---------- environment ---------- */
 const ground=new THREE.Mesh(new THREE.CircleGeometry(96,72).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:dirtTex,roughness:1}));ground.receiveShadow=true;scene.add(ground);
@@ -826,11 +826,12 @@ function rideHeight(p,base){if(isWood(p)){const{ux,uz}=woodAxis(p),hh=p.len/2;le
 function startPlat(s){const sx=s.it.find(e=>e[0]=='start')[1];return s.it.find(e=>e[0]=='table'&&e[1]<=sx&&e[1]+e[2]>sx)}
 function initPieces(s){const out=[],sx=s.it.find(e=>e[0]=='start')[1],pl=startPlat(s),y0=pl?pl[3]:0,n=s.men||(s.ty=='CT'?3:4);
  const cx=len=>pl?pl[1]+pl[2]/2:sx-len/2-.7;
- if(s.mat.plank)out.push({t:'plank',len:s.mat.plank,x:cx(s.mat.plank),y:y0+2,z:pl?-1.2:-3.2,yaw:0,tilt:0});
- if(s.mat.balli)out.push({t:'balli',len:s.mat.balli,x:cx(s.mat.balli),y:y0+2,z:pl?-.35:-1.8,yaw:0,tilt:0});
- for(let i=0;i<n;i++)out.push(pl?{t:'man',i,x:pl[1]+.6+i*(pl[2]-1.2)/(n-1),y:y0+1,z:1.15}:{t:'man',i,x:sx-1.6-(i%2)*1.8,y:0,z:1.2+i*1.5});
- if(s.load)out.push(pl?{t:'load',x:pl[1]+pl[2]-.9,y:y0+1,z:.55}:{t:'load',x:sx-1.2,y:0,z:-.3});
- if(s.mat.rope){const x=pl?pl[1]+.8:sx-2.5,z=pl?.5:4.4;out.push({t:'rope',len:s.mat.rope,a:{x,y:y0+.06,z},b:{x:x+1.6,y:y0+.06,z}})}
+ // men stand in one line on the far side; the material lies on the near side, nothing on top of anything
+ if(s.mat.plank)out.push({t:'plank',len:s.mat.plank,x:cx(s.mat.plank),y:y0+2,z:pl?1.5:1.3,yaw:0,tilt:0});
+ if(s.mat.balli)out.push({t:'balli',len:s.mat.balli,x:cx(s.mat.balli),y:y0+2,z:pl?.78:2.5,yaw:0,tilt:0});
+ for(let i=0;i<n;i++)out.push(pl?{t:'man',i,x:pl[1]+.5+i*(pl[2]-1)/Math.max(1,n-1),y:y0+1,z:-1.5}:{t:'man',i,x:sx-1.3-i*1.6,y:0,z:-1.6});
+ if(s.load)out.push(pl?{t:'load',x:pl[1]+pl[2]-.85,y:y0+1,z:-.25}:{t:'load',x:sx-1.6,y:0,z:4.2});
+ if(s.mat.rope){const x=pl?pl[1]+.75:sx-4.2,z=pl?-.2:4.2;out.push({t:'rope',len:s.mat.rope,a:{x,y:y0+.06,z},b:{x,y:y0+.06,z}})}
  return out}
 function buildPieces(){pieceG.clear();objs=[];pick=[];
  pieces.forEach((p,i)=>{let o;
@@ -1104,17 +1105,28 @@ $('chip').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!
  else{const s=snapAll(),pv=violations();delete p.pts;if(k=='loop'){delete p.b.at;delete p.ly;p.k='line'}ropeDone(pv,s)}});
 
 /* ---------- zoom ----------
-   The point under the pointer stays under the pointer, and the view then turns about that spot. */
+   In: the spot under the pointer stays under the pointer. Out: the view eases back until the whole task is in frame, and stops there. */
 let zq=null,lastM=null;
 function zoomPoint(m){const r=cv.getBoundingClientRect(),roots=mode=='io'?[ioRoot]:[structG,play?playG:pieceG],aim=(x,y)=>{ndc.set(x/r.width*2-1,1-y/r.height*2);ray.setFromCamera(ndc,cam)};
  // the thing under the pointer, or a thin one (a pole, the rope) just beside it
  for(const d of[0,8,18,30])for(let k=0;k<(d?8:1);k++){const a=k*Math.PI/4;aim(m.x+Math.cos(a)*d,m.y+Math.sin(a)*d);const h=ray.intersectObjects(roots,true).find(x=>x.face&&!x.object.isSprite&&x.object.material.visible!==false);if(h){aim(m.x,m.y);return ray.ray.closestPointToPoint(h.point,new THREE.Vector3())}}
- // else the ground, or, for the far ground and the sky, a spot as deep as what the view is centred on
- aim(m.x,m.y);const g=new THREE.Vector3(),D=cam.position.distanceTo(controls.target);if(ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),g)&&g.distanceTo(cam.position)<D*1.8)return g;return ray.ray.at(D,g)}
-function zoomTo(m,f){fly=null;if(!zq||Math.hypot(zq.m.x-m.x,zq.m.y-m.y)>6)zq={m,Q:zoomPoint(m),k:zq?zq.k:1};zq.k=Math.max(.15,Math.min(6,zq.k*f))}
-function tickZoom(){if(!zq)return;const Q=zq.Q,D=cam.position.distanceTo(Q);let s=Math.pow(zq.k,.28);zq.k/=s;if(D*s<1.2&&s<1){s=Math.min(1,1.2/D);zq.k=1}if(D*s>170&&s>1){s=Math.max(1,170/D);zq.k=1}
- cam.position.sub(Q).multiplyScalar(s).add(Q);const n=cam.getWorldDirection(new THREE.Vector3()),y=cam.position.y;let dep=Math.max(1,Q.clone().sub(cam.position).dot(n));if(n.y<-.02){if(y+n.y*dep<0)dep=y/-n.y;if(y+n.y*dep>12)dep=(y-12)/-n.y}controls.target.copy(cam.position).addScaledVector(n,dep);if(Math.abs(zq.k-1)<.004)zq=null}
-cv.addEventListener('wheel',e=>{e.preventDefault();e.stopImmediatePropagation();const d=e.deltaY*(e.deltaMode==1?33:e.deltaMode==2?400:1);zoomTo(mouse(e),Math.exp(Math.max(-240,Math.min(240,d))*.0016))},{passive:false,capture:true});
+ // nothing there: aim between the pointer and the nearest thing, so the view never flies past the task into empty ground
+ aim(m.x,m.y);const n=cam.getWorldDirection(new THREE.Vector3()),g=new THREE.Vector3(),ground=ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),g);
+ if(mode=='io'){const D=cam.position.distanceTo(controls.target);return ground&&g.distanceTo(cam.position)<D*1.8?g:ray.ray.at(D,g)}
+ const deep=Math.max(6,FITC.clone().sub(cam.position).dot(n))/Math.max(.2,ray.ray.direction.dot(n)),P=ground&&g.distanceTo(cam.position)<deep?g:ray.ray.at(deep,new THREE.Vector3());let best=null;
+ for(const q of[...SUP.map(q=>new THREE.Vector3((q.x0+q.x1)/2,q.top*.7,(q.z0+q.z1)/2)),...pieces.map(p=>p.t=='rope'?V3(p.b):p.t=='man'?new THREE.Vector3(p.x,p.y+2.5,p.z):V3(p))]){if(q.clone().sub(cam.position).dot(n)<2)continue;const d=pxTo(q,m);if(!best||d<best.d)best={d,q}}
+ const Q=best?P.lerp(best.q,.6):P;Q.free=true;return Q}
+function zoomTo(m,f){fly=null;if(!zq||Math.hypot(zq.m.x-m.x,zq.m.y-m.y)>6||(f<1)!=(zq.k<1))zq={m,Q:zoomPoint(m),k:1};zq.k=Math.max(.2,Math.min(5,zq.k*f))}
+/* put the orbit point on the view axis at this depth, kept between the ground and 12 ft */
+function aimDepth(dep){const n=cam.getWorldDirection(new THREE.Vector3()),y=cam.position.y;if(n.y<-.02){if(y+n.y*dep<0)dep=y/-n.y;if(y+n.y*dep>12)dep=(y-12)/-n.y}controls.target.copy(cam.position).addScaledVector(n,Math.max(1,dep))}
+function tickZoom(dt){if(!zq)return;const Q=zq.Q,D=cam.position.distanceTo(Q),n=cam.getWorldDirection(new THREE.Vector3());let s=Math.pow(zq.k,1-Math.exp(-14*Math.min(.05,dt)));zq.k/=s;
+ if(s<1){const lo=Q.free?9:mode=='io'?4:3;if(D*s<lo){s=Math.min(1,lo/D);zq.k=1}cam.position.sub(Q).multiplyScalar(s).add(Q);aimDepth(Q.clone().sub(cam.position).dot(n))}
+ else if(mode=='io'){if(D*s>170){s=Math.max(1,170/D);zq.k=1}cam.position.sub(Q).multiplyScalar(s).add(Q);aimDepth(Q.clone().sub(cam.position).dot(n))}
+ else{const f=fitPose(n.clone().negate()),gap=f.pos.clone().sub(cam.position),g=gap.length(),back=gap.dot(n)<0,step=(s-1)*Math.max(5,g*1.2);
+  if(back&&g>.05){cam.position.addScaledVector(gap,Math.min(1,step/g));aimDepth(FITC.clone().sub(cam.position).dot(n))}else zq.k=1}
+ if(Math.abs(zq.k-1)<.004)zq=null}
+/* wheel notches, two-finger scrolling and trackpad pinches (which arrive as small ctrl+wheel steps) */
+cv.addEventListener('wheel',e=>{e.preventDefault();e.stopImmediatePropagation();const d=e.deltaY*(e.deltaMode==1?33:e.deltaMode==2?400:1);zoomTo(mouse(e),Math.exp(Math.max(-.3,Math.min(.3,d*(e.ctrlKey?.012:.0022)))))},{passive:false,capture:true});
 cv.addEventListener('pointermove',e=>{lastM=mouse(e)});cv.addEventListener('pointerleave',()=>{lastM=null});
 /* + and - zoom to the pointer, else to the picked object, else to the middle */
 function zoomCam(k,key){const p=mode=='gt'&&sel&&pieces[sel.pi],c={x:cv.clientWidth/2,y:cv.clientHeight/2};let m=key&&lastM||c;if(!(key&&lastM)&&p&&!play){const s=toPx(p.t=='rope'?V3(p.b):V3(p));if(s.ok&&s.x>0&&s.y>0&&s.x<c.x*2&&s.y<c.y*2)m={x:s.x,y:s.y}}zoomTo(m,k)}
@@ -1162,16 +1174,32 @@ $('bFit').onclick=fitView;$('bNext').onclick=()=>cycleSel(1);$('zIn').onclick=()
 let fly=null;
 function flyTo(pos,target){fly={p0:cam.position.clone(),t0:controls.target.clone(),p1:pos,t1:target,t:0}}
 function courseCx(){const xs=cur.it.flatMap(itemX);return(Math.min(...xs)+Math.max(...xs))/2}
-function camView(v){if(mode=='io'){ioCam(v);return}const cx=courseCx(),sx=cur.it.find(e=>e[0]=='start')[1];const V={side:[[cx,7,32],[cx,3,0]],iso:[[cx-16,17,25],[cx,2.5,0]],top:[[cx,42,.1],[cx,0,0]],eye:[[sx-6,5.4,0],[sx+8,3,0]]}[v];flyTo(new THREE.Vector3(...V[0]),new THREE.Vector3(...V[1]))}
+/* everything that must be in view: the structures, the start group, and room for the men past the finish */
+let FITP=[],FITC=new THREE.Vector3();
+function findFit(){const P=[],box=(x0,x1,y,z0,z1)=>{for(const x of[x0,x1])for(const z of[z0,z1])for(const h of[0,y])P.push(new THREE.Vector3(x,h,z))};
+ for(const q of SUP)box(q.x0,q.x1,q.top,q.z0,q.z1);
+ for(const p of initPieces(cur)){if(isWood(p))box(p.x-p.len/2,p.x+p.len/2,.3,p.z,p.z);else if(p.t=='man')box(p.x,p.x,p.y+5,p.z,p.z);else if(p.t=='load')box(p.x-.7,p.x+.7,1.5,p.z-.7,p.z+.7)}
+ const g=cur.it.find(e=>e[0]=='finish');if(g)box(g[1],g[1]+3,4,-2,2);FITP=P;FITC=new THREE.Box3().setFromPoints(P).getCenter(new THREE.Vector3())}
+/* the closest camera, looking along -dir, that shows all of it clear of the buttons */
+function fitPose(dir){const n=dir.clone().normalize().negate(),r=new THREE.Vector3().crossVectors(n,new THREE.Vector3(0,1,0));if(r.lengthSq()<1e-6)r.set(1,0,0);r.normalize();const u=new THREE.Vector3().crossVectors(r,n),
+  vr=cv.getBoundingClientRect(),tb=$('tb').getBoundingClientRect(),low=Math.max(0,Math.min(.4,(vr.bottom-tb.top)/vr.height)),ty=Math.tan(cam.fov*Math.PI/360),tx=ty*cam.aspect,
+  axis=(a,lo,hi)=>{let A=-1e9,B=1e9;for(const p of FITP){const v=p.dot(a),z=p.dot(n);A=Math.max(A,v-hi*z);B=Math.min(B,v-lo*z)}return{A,B,lo,hi,cz:(B-A)/(hi-lo)}},
+  X=axis(r,-.93*tx,.93*tx),Y=axis(u,(-1+2*low+.05)*ty,.84*ty),cz=Math.min(X.cz,Y.cz),mid=q=>(q.A+q.hi*cz+q.B+q.lo*cz)/2,pos=new THREE.Vector3().addScaledVector(r,mid(X)).addScaledVector(u,mid(Y)).addScaledVector(n,cz);
+ pos.y=Math.max(1,pos.y);let dep=Math.max(4,FITC.clone().sub(pos).dot(n));if(n.y<-.02){if(pos.y+n.y*dep<0)dep=pos.y/-n.y;if(pos.y+n.y*dep>12)dep=(pos.y-12)/-n.y}
+ return{pos,target:pos.clone().addScaledVector(n,dep)}}
+const VIEWD={iso:[-13,17,25],side:[0,5,32],top:[0,42,.1]};
+/* signs stay readable: smaller in the world as you come close */
+function scaleLabels(){for(const g of[structG,playG])g.traverse(o=>{const l=o.userData.lab;if(l){const k=Math.max(.22,Math.min(1.15,o.getWorldPosition(new THREE.Vector3()).distanceTo(cam.position)/34));o.scale.set(l[0]*k,l[1]*k,1)}})}
+function camView(v){zq=null;if(mode=='io'){ioCam(v);return}if(VIEWD[v]){const f=fitPose(new THREE.Vector3(...VIEWD[v]));flyTo(f.pos,f.target);return}const cx=courseCx(),sx=cur.it.find(e=>e[0]=='start')[1];const V={side:[[cx,7,32],[cx,3,0]],iso:[[cx-16,17,25],[cx,2.5,0]],top:[[cx,42,.1],[cx,0,0]],eye:[[sx-6,5.4,0],[sx+8,3,0]]}[v];flyTo(new THREE.Vector3(...V[0]),new THREE.Vector3(...V[1]))}
 document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>camView(b.dataset.cam));
 
 /* ---------- scenario load / UI ---------- */
 const pickSel=$('pick');pickSel.innerHTML=G.SC.map(s=>`<option value="${s.id}">${s.ty=='CT'?'Command task':s.ty} · ${s.t}</option>`).join('');
 const strip=p=>{const{float,...r}=p;return r};
-function save(){if(cur&&!cur.var)ls.set('gto3d.p.'+cur.id,pieces.map(strip))}
+function save(){if(cur&&!cur.var)ls.set('gto3d.p2.'+cur.id,pieces.map(strip))}
 function load(id,keepCam){base=null;fuOpen=false;fuShown=false;fuI=0;loadSc(G.SC.find(s=>s.id==id)||G.SC[0],keepCam)}
-function loadSc(sc,keepCam){stopPlay();cur=sc;pickSel.value=(base||cur).id;closeAsk();buildScenario(cur);findMembers();
- const saved=cur.var?null:ls.get('gto3d.p.'+cur.id,null);pieces=saved&&saved.length?saved:initPieces(cur);;
+function loadSc(sc,keepCam){stopPlay();cur=sc;pickSel.value=(base||cur).id;closeAsk();buildScenario(cur);findMembers();findFit();
+ const saved=cur.var?null:ls.get('gto3d.p2.'+cur.id,null);pieces=saved&&saved.length?saved:initPieces(cur);;
  if(!saved)for(const p of pieces){if(isWood(p))settleWood(p);else if(p.t!='rope')settlePoint(p)}
  sel=null;showSol=false;step=1;buildPieces();buildGhost();highlight();
  $('title').textContent=cur.t+(cur.var?' · GTO twist':'');$('tags').innerHTML=`<span class="tag ${cur.ty}">${cur.ty=='CT'?'Command task':cur.ty}</span><span class="tag">${cur.lv}</span>`;
@@ -1182,7 +1210,7 @@ function loadSc(sc,keepCam){stopPlay();cur=sc;pickSel.value=(base||cur).id;close
  $('lesson').textContent='Lesson: '+cur.lesson;
  $('plan').value=ls.get('gto3d.plan.'+(base||cur).id,'');$('tSel').value=cur.ty=='CT'?'10':cur.ty=='HGT'?'15':cur.ty=='FGT'?'20':'40';resetT();score();judge();
  $('solB2').disabled=$('bSol').disabled=!SCRIPTS[cur.id];$('solB2').textContent=SCRIPTS[cur.id]?'▶ Show full solution':'No animation for a twist: use the expected answer';twistBar();renderFu();
- setSun(courseCx(),0,30);if(!keepCam){const cx=courseCx();cam.position.set(cx-16,17,25);controls.target.set(cx,2.5,0)}}
+ setSun(courseCx(),0,30);if(!keepCam){resize();camView('iso');cam.position.copy(fly.p1);controls.target.copy(fly.t1);fly=null}}
 /* ---------- GTO asks: follow-up questions and twists ---------- */
 const FU={
 'drum-hop':[{q:'"Show me a second way to cross."',a:'Swap the jobs of the two pieces. The balli goes from the start line up to ring A (6.7 ft slope, 8 ft balli), the plank goes across A to B (5 ft gap, 7 ft plank), then the balli leapfrogs forward from B down to the finish. Changing which piece does which job is the quickest "other solution".',s:'S',src:'Candidates report being asked for two or three solutions to the same structure (SSBCrack, 2018 and 2021).'},
@@ -1596,7 +1624,7 @@ addEventListener('hashchange',route);
 function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(resize);ro.observe(view);
 const clock=new THREE.Clock();
-renderer.setAnimationLoop(()=>{const dt=clock.getDelta();tickPlay(dt);tickZoom();if(fly){fly.t=Math.min(1,fly.t+dt/0.7);const k=1-Math.pow(1-fly.t,3);cam.position.lerpVectors(fly.p0,fly.p1,k);controls.target.lerpVectors(fly.t0,fly.t1,k);if(fly.t>=1)fly=null}const tg=controls.target,lim=mode=='io'?95:60;if(Math.hypot(tg.x,tg.z)>lim){const k=lim/Math.hypot(tg.x,tg.z),dx=tg.x*k-tg.x,dz=tg.z*k-tg.z;tg.x+=dx;tg.z+=dz;cam.position.x+=dx;cam.position.z+=dz}tg.y=Math.max(0,Math.min(12,tg.y));controls.update();renderer.render(scene,cam)});
+renderer.setAnimationLoop(()=>{const dt=clock.getDelta();tickPlay(dt);tickZoom(dt);scaleLabels();if(fly){fly.t=Math.min(1,fly.t+dt/0.7);const k=1-Math.pow(1-fly.t,3);cam.position.lerpVectors(fly.p0,fly.p1,k);controls.target.lerpVectors(fly.t0,fly.t1,k);if(fly.t>=1)fly=null}const tg=controls.target,lim=mode=='io'?95:60;if(Math.hypot(tg.x,tg.z)>lim){const k=lim/Math.hypot(tg.x,tg.z),dx=tg.x*k-tg.x,dz=tg.z*k-tg.z;tg.x+=dx;tg.z+=dz;cam.position.x+=dx;cam.position.z+=dz}tg.y=Math.max(0,Math.min(12,tg.y));controls.update();renderer.render(scene,cam)});
 const boot=d=>{if(d&&d.sc&&!location.hash)history.replaceState(null,'','#'+d.sc);route();resize()};
 window.claude?.hot?.snapshot?.(()=>({sc:mode=='io'?'individual-obstacles':cur?.id}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
