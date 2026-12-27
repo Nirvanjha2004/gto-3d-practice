@@ -679,7 +679,7 @@ const V3=q=>new THREE.Vector3(q.x,q.y,q.z);
 const ropeChain=p=>[p.a,...(p.pts||[]),p.b];
 const ropeLen=p=>{const c=ropeChain(p);let L=0;for(let i=1;i<c.length;i++)L+=Math.hypot(c[i].x-c[i-1].x,c[i].y-c[i-1].y,c[i].z-c[i-1].z);return L};
 function ropeGeo(p,r=.07){const c=ropeChain(p).map(V3);if(c.length==2)return new THREE.TubeGeometry(ropeCurve(c[0],c[1]),24,r,6);return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(c,false,'centripetal'),20*c.length,r,6)}
-function ropeCurve(a,b){const d=a.distanceTo(b),hz=Math.hypot(a.x-b.x,a.z-b.z),sag=Math.min(1.4,.08*d)*(hz/(d||1));const mid=a.clone().add(b).multiplyScalar(.5);mid.y-=sag;return new THREE.QuadraticBezierCurve3(a,mid,b)}
+function ropeCurve(a,b){const d=a.distanceTo(b),hz=Math.hypot(a.x-b.x,a.z-b.z),sag=Math.min(1.4,.08*d,Math.max(0,Math.min(a.y,b.y)-.12))*(hz/(d||1));const mid=a.clone().add(b).multiplyScalar(.5);mid.y-=sag;return new THREE.QuadraticBezierCurve3(a,mid,b)}
 
 /* ---------- world groups ---------- */
 const gtRoot=new THREE.Group(),ioRoot=new THREE.Group();scene.add(gtRoot,ioRoot);ioRoot.visible=false;
@@ -766,7 +766,7 @@ function buildPieces(){pieceG.clear();objs=[];pick=[];
   else if(p.t=='man')o=makeMan(p.i);
   else if(p.t=='load')o=makeLoad();
   else if(p.t=='rope'){o=new THREE.Group();const tube=new THREE.Mesh(new THREE.BufferGeometry(),ropeMat);tube.castShadow=true;o.add(tube);o.userData.tube=tube;const fat=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({visible:false}));fat.userData={pi:i,ropeBody:true};o.add(fat);o.userData.fat=fat;const hs=new THREE.Group();o.add(hs);o.userData.hs=hs;
-   for(const end of['a','b']){const h=new THREE.Mesh(new THREE.SphereGeometry(.28,16,12),new THREE.MeshStandardMaterial({color:'#e8c25a',roughness:.6}));h.userData={pi:i,end};o.add(h);o.userData[end]=h;pick.push(h)}}
+   for(const end of['a','b']){const h=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),new THREE.MeshStandardMaterial({color:'#e8c25a',roughness:.6,depthTest:false,transparent:true}));h.renderOrder=4;h.userData={pi:i,end};const hz=new THREE.Mesh(new THREE.SphereGeometry(.85,10,8),new THREE.MeshBasicMaterial({visible:false}));hz.userData={pi:i,end};h.add(hz);o.add(h);o.userData[end]=h;pick.push(h)}}
   if(p.t!='rope'){o.traverse(c=>c.userData.pi=i);pick.push(o)}
   o.userData.pi=i;pieceG.add(o);objs[i]=o;sync(i)});objBtns()}
 function sync(i){const p=pieces[i],o=objs[i];if(!o)return;
@@ -827,7 +827,7 @@ function chip(){const c=$('chip'),p=mode=='gt'&&sel&&pieces[sel.pi];document.que
  else if(!p){head=`<b>${cur.t}</b>Click an object or press Tab to pick one.`;keys=K('Tab','next object')+CAMK+K('Mouse drag','orbit')+K('Right drag','pan')}
  else{const e=sel.end?p[sel.end]:null;
   head=isWood(p)?`<b>${NAME(p)} · ${p.len} ft${p.held?' · held in the air':''}</b>Tilt ${f1(p.tilt*180/Math.PI)}°, centre ${f1(p.y)} ft up.${p.float?' <span style="color:#b02a1e">Floating: press Space to drop.</span>':''}`
-   :p.t=='rope'?`<b>Rope end ${sel.end=='a'?'1':'2'} · ${f1(e.y)} ft up</b>Rope used: ${f1(ropeLen(p))} of ${p.len} ft${bendDrag&&bendDrag.tight?' <span style="color:#b02a1e">(pulled tight)</span>':''}. Lift an end to a pole top or crossbar to tie it.<br><span style="opacity:.8">Bend it like an arrow: drag the rope itself (or a faint dot) to add a bend, drag a white dot to move it, double-click a dot or press Delete to remove it. Shift + drag keeps the bend level.</span>`
+   :p.t=='rope'?`<b>Rope end ${sel.end=='a'?'1':'2'} · ${f1(e.y)} ft up</b>Rope used: ${f1(ropeLen(p))} of ${p.len} ft${bendDrag&&bendDrag.tight?' <span style="color:#b02a1e">(pulled tight)</span>':''}. Lift an end to a pole top or crossbar to tie it.<br><span style="opacity:.8">Drag a yellow end ball onto a bench, pole or bar to put that end there. Drag the rope itself to move the whole rope (Shift + drag lifts it). Drag a faint dot to add a bend, drag a white dot to move it, double-click it or press Delete to remove it.</span>`
    :`<b>${NAME(p)}</b>Standing at ${f1(p.y)} ft.`;
   keys=K('W A S D','move (Shift = faster)')+K('R / F','lift / lower')+(isWood(p)?K('Q / E','turn')+K('Z / X','tilt')+K('H','hold in air')+K('Space','let go'):p.t=='rope'?'':K('Space','drop'))+K('Tab','next object')+K('Esc','deselect')+K('← → ↑ ↓','move view')}
  c.innerHTML=head}
@@ -835,7 +835,7 @@ function chip(){const c=$('chip'),p=mode=='gt'&&sel&&pieces[sel.pi];document.que
 /* ---------- interaction ---------- */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),cv=renderer.domElement;let drag=null,downAt=null;
 const tgt=s=>s.end?pieces[s.pi][s.end]:pieces[s.pi];
-function clampEnd(p,end,P0){const c=ropeChain(p),n=end=='a'?c[1]:c[c.length-2];const rest=p.len-(ropeLen(p)-Math.hypot(P0.x-n.x,P0.y-n.y,P0.z-n.z));const d=Math.hypot(P0.x-n.x,P0.y-n.y,P0.z-n.z);if(d>rest&&rest>0){const k=rest/d;P0.x=n.x+(P0.x-n.x)*k;P0.z=n.z+(P0.z-n.z)*k}if(P0.y<.7)P0.y=supTop(P0.x,P0.z,P0.y+.6,null).h+.06}
+function clampEnd(p,end,P0){const c=ropeChain(p),n=end=='a'?c[1]:c[c.length-2];const rest=p.len-(ropeLen(p)-Math.hypot(P0.x-n.x,P0.y-n.y,P0.z-n.z));const d=Math.hypot(P0.x-n.x,P0.y-n.y,P0.z-n.z);if(d>rest&&rest>0){const k=rest/d;P0.x=n.x+(P0.x-n.x)*k;P0.z=n.z+(P0.z-n.z)*k}if(P0.y<.08)P0.y=.08}
 function hsHits(){const L=[];objs.forEach(o=>{if(o&&o.userData.hs&&o.userData.hs.children.length)L.push(...o.userData.hs.children)});return ray.intersectObjects(L,false)[0]}
 function segOf(p,pt){const c=ropeChain(p);let best=0,bd=1e9;for(let k=0;k<c.length-1;k++){const A=V3(c[k]),B=V3(c[k+1]),d=new THREE.Line3(A,B).closestPointToPoint(pt,true,new THREE.Vector3()).distanceTo(pt);if(d<bd){bd=d;best=k}}return best}
 function startBend(e,pi,k,pt){const n=new THREE.Vector3();cam.getWorldDirection(n);const plane=new THREE.Plane();if(e.shiftKey)plane.set(new THREE.Vector3(0,1,0),-pt.y);else plane.setFromNormalAndCoplanarPoint(n.negate(),pt);
@@ -847,8 +847,15 @@ function delBend(pi,k){const p=pieces[pi];if(!p.pts)return;const s=snapAll(),pv=
 function setNdc(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam)}
 cv.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY];if(mode!='gt'||e.button!==0||play)return;setNdc(e);
  const hh=hsHits();if(hh){const u=hh.object.userData,p=pieces[u.pi];if(u.bend!=null){const now=performance.now();if(lastBend&&lastBend.pi==u.pi&&lastBend.k==u.bend&&now-lastBend.t<450){lastBend=null;delBend(u.pi,u.bend);return}lastBend={pi:u.pi,k:u.bend,t:now};startBend(e,u.pi,u.bend,hh.object.position.clone())}else{const pt=hh.object.position.clone();startBend(e,u.pi,u.mid,pt);bendDrag.pending={at:u.mid,pt}}return}
- const tubes=objs.filter(o=>o&&o.userData.fat).map(o=>o.userData.fat);const h=ray.intersectObjects(pick.concat(tubes),true)[0];if(!h)return;
- if(h.object.userData.ropeBody){const pi=h.object.userData.pi;if(!sel||sel.pi!==pi)sel={pi,end:'a'};const k=segOf(pieces[pi],h.point);startBend(e,pi,k,h.point.clone());bendDrag.pending={at:k,pt:h.point.clone()};bendSel=null;highlight();chip();objBtns();return}
+ const tubes=objs.filter(o=>o&&o.userData.fat).map(o=>o.userData.fat);let near2=null;{const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;pieces.forEach((rp,pi)=>{if(rp.t!='rope')return;const c=ropeChain(rp).map(V3),cu=c.length==2?ropeCurve(c[0],c[1]):new THREE.CatmullRomCurve3(c,false,'centripetal');for(let k=0;k<=80;k++){const P=cu.getPoint(k/80),S=P.clone().project(cam),sx=(S.x+1)/2*r.width,sy=(1-S.y)/2*r.height,d=Math.hypot(sx-mx,sy-my);if(S.z<1&&d<12&&(!near2||d<near2.d))near2={d,pi,P,dist:P.distanceTo(cam.position)}}})}
+ const all=ray.intersectObjects(pick,true);let h=all.find(x=>x.object.userData.end&&x.object.renderOrder==4)||all[0];const ht=ray.intersectObjects(tubes,false)[0];
+ const ht0=ht||(near2?{object:objs[near2.pi].userData.fat,point:near2.P,distance:near2.dist}:null);
+ if(ht0&&!(h&&h.object.userData.end)&&(!h||ht0.distance<h.distance-.3||near2&&near2.d<6)){const ht=ht0,pi=ht.object.userData.pi,rp=pieces[pi];let near=null,nd=1.2;for(const en of['a','b']){const d=ht.point.distanceTo(V3(rp[en]));if(d<nd){nd=d;near=en}}
+  h=near?{object:objs[pi].userData[near],point:V3(rp[near])}:ht}
+ if(!h)return;
+ if(h.object.userData.ropeBody){const pi=h.object.userData.pi,rp=pieces[pi];if(!sel||sel.pi!==pi)sel={pi,end:'a'};bendSel=null;
+  const plane=new THREE.Plane();if(e.shiftKey){const n=new THREE.Vector3();cam.getWorldDirection(n);n.y=0;n.normalize().negate();plane.setFromNormalAndCoplanarPoint(n,h.point)}else plane.set(new THREE.Vector3(0,1,0),-h.point.y);
+  bendDrag={whole:true,pi,plane,lift:e.shiftKey,from:h.point.clone(),orig:JSON.parse(JSON.stringify({a:rp.a,b:rp.b,pts:rp.pts||[]})),snap:snapAll(),prev:violations(),moved:false};controls.enabled=false;cv.setPointerCapture(e.pointerId);highlight();chip();objBtns();return}
  bendSel=null;
  let o=h.object;const ud=o.userData;sel={pi:ud.pi,end:ud.end};const P0=tgt(sel),p=pieces[sel.pi];
  const lift=e.shiftKey;const plane=new THREE.Plane();
@@ -858,9 +865,17 @@ cv.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY];if(mode!='gt'
  controls.enabled=false;cv.setPointerCapture(e.pointerId);highlight();chip();objBtns()});
 cv.addEventListener('pointermove',e=>{if(bendDrag){setNdc(e);const q=new THREE.Vector3();if(!ray.ray.intersectPlane(bendDrag.plane,q))return;
   if(bendDrag.pending){if(Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<4)return;const p=pieces[bendDrag.pi],P=bendDrag.pending.pt;(p.pts=p.pts||[]).splice(bendDrag.pending.at,0,{x:P.x,y:P.y,z:P.z});bendDrag.k=bendDrag.pending.at;bendSel={pi:bendDrag.pi,k:bendDrag.k};bendDrag.pending=null}
-  bendDrag.moved=true;moveBend(q);return}
+  bendDrag.moved=true;if(bendDrag.whole){const d=q.clone().sub(bendDrag.from),rp=pieces[bendDrag.pi],O=bendDrag.orig;const L=bendDrag.lift;const mv=(P,o,dy)=>{P.x=o.x+(L?0:d.x);P.z=o.z+(L?0:d.z);const want=L?o.y+d.y:o.y+dy;P.y=Math.max(want,supTop(P.x,P.z,want+.3,null).h+.06)};
+  const land=o=>L?0:supTop(o.x+d.x,o.z+d.z,o.y+.3,null).h+.06-o.y;const da=land(O.a),db=land(O.b);
+  if(!L){rp.a.x=O.a.x+d.x;rp.a.z=O.a.z+d.z;rp.a.y=O.a.y+da;rp.b.x=O.b.x+d.x;rp.b.z=O.b.z+d.z;rp.b.y=O.b.y+db}else{mv(rp.a,O.a,0);mv(rp.b,O.b,0)}
+  (rp.pts||[]).forEach((P,k)=>mv(P,O.pts[k],(da+db)/2));sync(bendDrag.pi);chip();return}
+  moveBend(q);return}
  if(!drag)return;setNdc(e);const q=new THREE.Vector3();if(!ray.ray.intersectPlane(drag.plane,q))return;drag.moved=true;
  const P0=tgt(sel),p=pieces[sel.pi];
+ if(p.t=='rope'&&!drag.lift){const woods=objs.filter((o,i)=>o&&isWood(pieces[i]));const hs=ray.intersectObjects([structG,...woods],true).find(x=>x.face);let T0;
+  if(hs){const n=hs.face.normal.clone().transformDirection(hs.object.matrixWorld);T0=hs.point.clone().add(n.multiplyScalar(.12));if(n.y>.5)T0.y=hs.point.y+.08}
+  else{const g=new THREE.Vector3();if(!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),g))return;T0=g;T0.y=.08}
+  P0.x=T0.x;P0.y=Math.max(.08,T0.y);P0.z=T0.z;clampEnd(p,sel.end,P0);drag.moved=true;sync(sel.pi);judge();chip();const add=violations().filter(t=>!drag.prev.includes(t));add.length?warn(add,false):hideWarn();return}
  if(drag.lift){P0.y=Math.max(0,q.y+drag.off.y);if(p.t!='rope')p.float=true}
  else{P0.x=q.x+drag.off.x;P0.z=q.z+drag.off.z;
   if(p.t=='rope')clampEnd(p,sel.end,P0)

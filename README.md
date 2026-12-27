@@ -39,7 +39,9 @@ Open `index.html` in a modern browser. It needs an internet connection, because 
 
 Bend a rope the way you bend an arrow in a drawing app. Select either rope end, and dots appear along the rope.
 
-- Drag the rope itself, or a faint dot, to add a bend there.
+- Drag a yellow end ball to move that end. It sits on whatever is under the pointer: a bench top, the side of a pole, a bar, a plank or the ground. The balls show through other objects, so you can always find them.
+- Drag the rope itself to move the whole rope. Shift + drag lifts it.
+- Drag a faint dot (halfway between two points) to add a bend there.
 - Drag a white dot to move that bend. Shift + drag keeps it at the same height.
 - Double-click a white dot, or click it and press `Delete`, to remove the bend.
 - The rope can't be stretched past its length: when it is pulled tight, the bend stops moving.
