@@ -49,6 +49,7 @@ header nav button.cur{background:var(--acc);color:#2a2100;border-color:var(--acc
 #chip kbd{background:#f1f1ea;color:#1c2014;border-color:#0003}
 #objs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#objs button{min-height:38px;padding:4px 10px;font-size:14px;font-weight:500}
 #warn{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:min(440px,calc(100% - 20px));background:#fff4cc;color:#3d3000;border:2px solid #d9a91a;border-radius:12px;padding:10px 14px;font-size:15px;box-shadow:0 4px 14px #0004;z-index:3}
+#chip .rb{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#chip .rb:empty{display:none}#chip .rb button{min-height:38px;padding:4px 12px;font-size:14px}#chip .st{margin:6px 0 2px;color:#1d6b26}
 #ropeTip{position:absolute;pointer-events:none;z-index:4;max-width:220px;background:#1c2014;color:#fff;border-radius:8px;padding:5px 10px;font-size:14px;font-weight:600}#ropeTip.ok{background:#2f7d32}#ropeTip.bad{background:#b02a1e}
 #warn.undone{background:#fde3df;color:#5c140c;border-color:#c9302a}
 #warn b{display:block;font-size:16px;margin-bottom:4px}#warn div{margin-top:4px}#warn span{font-size:13px;opacity:.85}
@@ -171,7 +172,7 @@ section.g{padding-top:16px}
    <details class="box"><summary><b>Controls</b></summary>
     <p style="margin:8px 0 0">Drag empty space to orbit. Press and hold the scroll wheel (or the right button) and drag to grab the ground and move the view anywhere. Scroll or pinch to zoom. Drag a plank, balli, rope end, candidate or the load to move it. When you let go, it settles under gravity onto whatever is below.</p>
     <p><b>Camera:</b> <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> move the view · <kbd>+</kbd>/<kbd>−</kbd> zoom · <kbd>0</kbd> whole view. Zoom follows the mouse pointer.</p><p><b>Objects:</b> <kbd>Tab</kbd> pick next · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move (hold Shift for 2 ft steps) · <kbd>R</kbd>/<kbd>F</kbd> lift or lower · <kbd>Q</kbd>/<kbd>E</kbd> turn · <kbd>Z</kbd>/<kbd>X</kbd> tilt · <kbd>H</kbd> hold in the air (men holding it) · <kbd>Space</kbd> let go · <kbd>Esc</kbd> deselect · <kbd>Shift</kbd> + mouse drag moves up and down. To make a ramp onto a tall wall, lift the plank above the wall first, then drag it into place.</p>
-    <p class="mut" style="margin:0">Hatched ground is out of bounds. Rope: drag end 1 or 2 onto a pole, bar, plank, the load or a man to tie it there. Pull a tied rope to bend it. Wood can rest where the rope is tied or bent.</p>
+    <p class="mut" style="margin:0">Hatched ground is out of bounds. Rope: click it, then click a green + to hang a loop. Put the plank or balli in the loop with the button, or drag it near.</p>
    </details>
   </div>
   <div id="sideIO" hidden>
@@ -467,7 +468,7 @@ SC:[
  mat:{plank:6,balli:6,rope:20},load:1,goal:{x:15.5},
  it:[['start',1],['table',1,4,4,'w',4],['ob',5,15.5],['post',10,10,'w'],['table',15.5,4,4,'w'],['dim',5,10,'5 ft'],['dim',10.4,15.5,'5 ft']],
  sol:[['rope',10.2,10,10.2,3.9,1],['balli',4.4,4,10.3,4,2],['plank',10.1,4,16.1,4,2],['man',7,4,3],['load',12.6,4,4]],
- steps:['Throw the rope over the top of the pole and tie a loop hanging at 4 ft. (Sandbox: drag rope end 1 to the pole top, and end 2 to the pole at 4 ft.)','Rest the balli from A into the loop and the plank from the loop to B. Wood is not tied to wood.','Steady the loop and cross one at a time, stepping from balli to plank at the pole.','Pass the load along. Last man pulls the balli to the pole, steps on the plank, and the balli is drawn across.'],
+ steps:['Throw the rope over the top of the pole and tie a loop hanging at 4 ft. (Sandbox: click the rope, then the green + on the pole top.)','Rest the balli from A into the loop and the plank from the loop to B. Wood is not tied to wood.','Steady the loop and cross one at a time, stepping from balli to plank at the pole.','Pass the load along. Last man pulls the balli to the pole, steps on the plank, and the balli is drawn across.'],
  hint:'Neither 6 ft piece spans 10.5 ft. What can hold wood at 4 ft from a 10 ft pole?',lesson:'A tall thin structure is an anchor. Rope hung from it becomes a mid-support for two short pieces.',tech:['Rope sling','Bridge','Rigidity']},
 {id:'swing',t:'Goalpost swing',ty:'CT',lv:'Medium',brief:'Command task. A 12 ft out-of-bounds gap with a white goalpost frame over it. A 20 ft rope and a 6 ft plank.',
  mat:{plank:6,rope:20},load:1,goal:{x:18},
@@ -694,19 +695,30 @@ const RSEG=24;
 function ropeSamples(p){const c=ropeChain(p).map(V3),cu=c.length==2?ropeCurve(c[0],c[1],p.len-ropeLen(p)):new THREE.CatmullRomCurve3(c,false,'centripetal'),S=cu.getPoints(RSEG*(c.length-1));
  for(let i=1;i<S.length-1;i++)S[i].y=Math.max(S[i].y,supTop(S[i].x,S[i].z,S[i].y+.9,p).h+.1);return S}
 const badgeTex={};
-function badge(text,bg){return badgeTex[text+bg]||=(()=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.beginPath();x.arc(48,48,42,0,7);x.fillStyle=bg;x.fill();x.lineWidth=7;x.strokeStyle=text?'#1c2014':'#6b4522';x.stroke();x.fillStyle='#1c2014';x.font='700 56px Barlow, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(text,48,52);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true,sizeAttenuation:false})})()}
+function badge(text,bg){return badgeTex[text+bg]||=(()=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.beginPath();x.arc(48,48,42,0,7);x.fillStyle=bg;x.fill();x.lineWidth=7;x.strokeStyle='#1c2014';x.stroke();x.fillStyle='#1c2014';x.font=`700 ${text.length>1?31:62}px Barlow, sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(text,48,51);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true,sizeAttenuation:false})})()}
 function dot(pos,text,bg,size){const s=new THREE.Sprite(badge(text,bg));s.position.copy(pos);s.scale.setScalar(size);s.renderOrder=6;return s}
-function drawRope(i){const p=pieces[i],o=objs[i],S=ropeSamples(p),spare=p.len-ropeLen(p);
- o.traverse(m=>m.geometry&&!m.isSprite&&m.geometry.dispose());o.clear();o.userData.S=S;
- const add=(g,pos)=>{const m=new THREE.Mesh(g,o.userData.mat);if(pos)m.position.copy(pos);m.castShadow=true;o.add(m);return m};
- add(ropeTube(new THREE.CatmullRomCurve3(S),Math.min(200,S.length*3)));
- // spare rope is kept as a coil at a loose end (or hangs below end 2 when both are tied)
- const n=Math.min(6,Math.ceil((spare-.5)/3)),q=p.b.at&&!p.a.at?p.a:p.b;
- for(let k=0;k<n;k++){const m=add(stretchUv(new THREE.TorusGeometry(.5-.04*(k%2),.1,8,28),3),V3(q));if(q.at){m.position.y-=.55;m.position.z+=(k-(n-1)/2)*.12;m.rotation.y=.25}else{m.rotation.x=Math.PI/2;m.position.y+=.17*k}}
- for(const q of ropeChain(p))if(q.at)add(stretchUv(new THREE.TorusKnotGeometry(.17,.075,40,8),3),V3(q));
- if(play)return;
- if(sel&&sel.pi==i){for(let k=0;k<S.length-1;k+=RSEG)o.add(dot(S[k+RSEG/2],'','#ffffff',.013));(p.pts||[]).forEach(q=>o.add(dot(V3(q),'',q.at?'#7ddc6f':'#ffffff',.022)))}
- for(const e of['a','b'])o.add(dot(V3(p[e]),e=='a'?'1':'2',p[e].at?'#7ddc6f':'#ffd23f',sel&&sel.pi==i&&sel.end==e?.044:.036))}
+/* three states: a coil on the ground; a loop hanging from one knot; tied at both ends */
+const ropeCoil=p=>!p.a.at&&!p.b.at,ropeHangs=p=>!!p.a.at&&!p.b.at;
+const LOOP_H=1.9,LOOP_W=.95;
+function drawRope(i){const p=pieces[i],o=objs[i];o.traverse(m=>m.geometry&&!m.isSprite&&m.geometry.dispose());o.clear();
+ const add=(g,pos)=>{const m=new THREE.Mesh(g,o.userData.mat);if(pos)m.position.copy(pos);m.castShadow=true;o.add(m);return m},on=sel&&sel.pi==i,A=V3(p.a),B=V3(p.b);
+ const knot=P=>add(stretchUv(new THREE.TorusKnotGeometry(.17,.075,40,8),3),P);
+ const moving=rd&&rd.pi==i&&rd.free;
+ if(ropeCoil(p)&&!moving){o.userData.S=[A];for(let k=0;k<5;k++){const m=add(stretchUv(new THREE.TorusGeometry(.6-.05*(k%2),.11,8,30),4),A);m.rotation.x=Math.PI/2;m.position.y+=.18*k}
+  if(!play)o.add(dot(A.clone().setY(A.y+.5),'Rope','#ffd23f',on?.066:.058))}
+ else if(ropeHangs(p)&&!moving){
+  // two strands from the knot open into a loop; the loop faces the wood that lies in it
+  const w=inLoop(p)[0],yaw=w?w.yaw:0,nx=Math.sin(yaw),nz=Math.cos(yaw),hh=Math.min(LOOP_H,(A.y-B.y)*.8),at=(s,y)=>new THREE.Vector3(B.x+nx*s,y,B.z+nz*s),pts=[A.clone()];
+  if(A.y-B.y-hh>.6)pts.push(at(.05,(A.y+B.y+hh)/2));pts.push(at(.06,B.y+hh));
+  for(let k=1;k<12;k++){const t=k/12*Math.PI*2;pts.push(at(Math.sin(t)*LOOP_W,B.y-.1+hh/2*(1+Math.cos(t))))}
+  pts.push(at(-.06,B.y+hh),at(-.05,B.y+hh+Math.min(.5,(A.y-B.y-hh)*.6)));
+  add(ropeTube(new THREE.CatmullRomCurve3(pts,false,'centripetal'),150,.14));knot(A);knot(at(0,B.y+hh));
+  o.userData.S=[];for(let k=0;k<=30;k++)o.userData.S.push(A.clone().lerp(B,k/30));
+  if(!play){o.add(dot(A,'','#7ddc6f',on?.032:.024));o.add(dot(at(0,B.y-.85),'↕','#ffd23f',on?.05:.04))}}
+ else{const S=ropeSamples(p);o.userData.S=S;add(ropeTube(new THREE.CatmullRomCurve3(S),Math.min(200,S.length*3)));for(const q of ropeChain(p))if(q.at)knot(V3(q));
+  if(!play){if(on){for(let k=0;k<S.length-1;k+=RSEG)o.add(dot(S[k+RSEG/2],'','#ffffff',.013));(p.pts||[]).forEach(q=>o.add(dot(V3(q),'','#ffffff',.022)))}
+   for(const e of['a','b'])o.add(dot(V3(p[e]),'',p[e].at?'#7ddc6f':'#ffd23f',.034))}}
+ if(!play&&on&&(ropeCoil(p)||rd&&rd.end=='a'))for(const h of hangPoints())o.add(dot(h.P,'+','#7ddc6f',.05))}
 
 /* ---------- world groups ---------- */
 const gtRoot=new THREE.Group(),ioRoot=new THREE.Group();scene.add(gtRoot,ioRoot);ioRoot.visible=false;
@@ -761,7 +773,8 @@ function woodTopAt(p,x,z){const{ux,uz}=woodAxis(p),dx=x-p.x,dz=z-p.z,s=dx*ux+dz*
 function supTop(x,z,maxTop,self){let best={h:0,c:inOB(x,z)?'ob':'ground'};
  for(const s of SUP)if(x>=s.x0&&x<=s.x1&&z>=s.z0&&z<=s.z1&&s.top<=maxTop&&s.top>best.h)best={h:s.top,c:s.c,k:s.kind};
  for(const p of pieces){if(p===self)continue;if(isWood(p)){const h=woodTopAt(p,x,z);if(h!=null&&h<=maxTop&&h>best.h)best={h,c:'wood'}}
-  else if(p.t=='rope'){if(p.a.at||p.b.at)for(const e of ropeChain(p))if(e.y>.6&&!(e.at&&e.at.pi!=null)&&Math.abs(x-e.x)<.45&&Math.abs(z-e.z)<.45&&e.y<=maxTop&&e.y>best.h)best={h:e.y,c:'rope'}}}
+  else if(p.t=='rope'){if(p.a.at||p.b.at)for(const e of ropeChain(p)){const own=e.at&&e.at.pi!=null,held=own&&pieces[e.at.pi]===self&&e.at.h!=null&&p.a.at&&p.b.at&&(e===p.a?p.b:p.a).at.pi==null&&(e===p.a?p.b:p.a).y>e.y+.5,h=held?e.at.h:e.y;
+   if(h>.6&&(!own||held)&&Math.abs(x-e.x)<.6&&Math.abs(z-e.z)<.6&&h<=maxTop&&h>best.h)best={h,c:'rope'}}}}
  return best}
 function settleWood(p){const N=41,t0=Math.tan(p.tilt),y0=p.y,{ux,uz}=woodAxis(p);let tilt=p.tilt,hh0=p.len/2*Math.cos(p.tilt);
  const ref=s=>y0+s*t0+0.5;
@@ -799,7 +812,7 @@ function sync(i){const p=pieces[i],o=objs[i];if(!o)return;
  if(isWood(p)){o.position.set(p.x,p.y,p.z);o.rotation.set(0,p.yaw,p.tilt)}
  else if(p.t=='man'||p.t=='load'){o.position.set(p.x,p.y,p.z)}
  else drawRope(i)}
-function objBtns(){const el=$('objs');if(!el)return;el.innerHTML=selList().map((s,j)=>{const p=pieces[s.pi],n=p.t=='rope'?`Rope end ${s.end=='a'?1:2}`:NAME(p).replace('Candidate ','Man ').replace('The ','').replace(/^./,c=>c.toUpperCase());const on=sel&&sel.pi==s.pi&&sel.end==s.end;return `<button data-o="${j}" class="${on?'acc':''}">${n}</button>`}).join('')}
+function objBtns(){const el=$('objs');if(!el)return;el.innerHTML=selList().map((s,j)=>{const p=pieces[s.pi],n=p.t=='rope'?'Rope':NAME(p).replace('Candidate ','Man ').replace('The ','').replace(/^./,c=>c.toUpperCase());const on=sel&&sel.pi==s.pi&&sel.end==s.end;return `<button data-o="${j}" class="${on?'acc':''}">${n}</button>`}).join('')}
 $('objs').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;sel=selList()[+b.dataset.o];highlight();chip();objBtns()};
 function highlight(){pieces.forEach((p,i)=>{if(p.t=='rope')drawRope(i)});objs.forEach((o,i)=>o.traverse(c=>{if(c.material&&c.material.emissive){const on=sel&&sel.pi==i;c.material.emissive.set(on?'#5a4a00':(pieces[i].held&&isWood(pieces[i])?'#123a5a':'#000'))}}))}
 
@@ -841,13 +854,13 @@ function restore(s){pieces.forEach((p,i)=>{for(const k in p)delete p[k];Object.a
 function guard(prev,snap){const add=violations().filter(t=>!prev.includes(t));if(!add.length)return true;restore(snap);warn(add,true);save();judge();highlight();return false}
 const ruleOf=t=>/red/.test(t)?'Red: nothing may touch it, not men, material or load.':/yellow/.test(t)?'Yellow: men may stand on it, but no plank, balli, rope or load.':/blue/.test(t)?'Blue: only the body may touch it.':/out-of-bounds/.test(t)?'Out of bounds: the ground between the start and finish lines must not be touched.':/rope/.test(t)?'Untie one end first, or move it closer.':'';
 let warnT=null;
-function warn(add,undone){const el=$('warn');el.className=undone?'undone':'';el.innerHTML=`<b>${undone?'Rule broken, so that move was undone':'Not allowed here: letting go will be undone'}</b>`+add.map(t=>`<div>${t}<br><span>${ruleOf(t)}</span></div>`).join('');el.hidden=false;clearTimeout(warnT);if(undone)warnT=setTimeout(hideWarn,5000)}
+function warn(add,undone,title){const el=$('warn');el.className=undone?'undone':'';el.innerHTML=`<b>${title?title:undone?'Rule broken, so that move was undone':'Not allowed here: letting go will be undone'}</b>`+add.map(t=>`<div>${t}<br><span>${ruleOf(t)}</span></div>`).join('');el.hidden=false;clearTimeout(warnT);if(undone)warnT=setTimeout(hideWarn,5000)}
 function hideWarn(){const el=$('warn');if(el){el.hidden=true;clearTimeout(warnT)}}
 function chip(){const c=$('chip'),p=mode=='gt'&&sel&&pieces[sel.pi];document.querySelectorAll('#tb .need button').forEach(b=>b.disabled=!p);if(!p){c.hidden=true;return}c.hidden=false;let head,keys;
  if(mode=='io'){head='<b>Individual obstacles</b>Click an obstacle or pick one from the list.';keys=CAMK+K('Mouse drag','orbit')+K('Right drag','pan')}
  else if(!p){head=`<b>${cur.t}</b>Click an object or press Tab to pick one.`;keys=K('Tab','next object')+CAMK+K('Mouse drag','orbit')+K('Right drag','pan')}
  else{const e=sel.end?p[sel.end]:null;
-  head=isWood(p)?`<b>${NAME(p)} · ${p.len} ft${p.held?' · held in the air':''}</b>Tilt ${f1(p.tilt*180/Math.PI)}°, centre ${f1(p.y)} ft up.${p.float?' <span style="color:#b02a1e">Floating: press Space to drop.</span>':''}`
+  head=isWood(p)?`<b>${NAME(p)} · ${p.len} ft${p.held?' · held in the air':''}</b>Tilt ${f1(p.tilt*180/Math.PI)}°, centre ${f1(p.y)} ft up.${p.float?' <span style="color:#b02a1e">Floating: press Space to drop.</span>':''}${ropeI()>=0&&ropeHangs(pieces[ropeI()])&&!inLoop(pieces[ropeI()]).includes(p)?`<div class="rb">${rBtn('w'+sel.pi,'Put in rope loop')}</div>`:''}`
    :p.t=='rope'?ropeInfo(p)
    :`<b>${NAME(p)}</b>Standing at ${f1(p.y)} ft.`;
   keys=K('W A S D','move (Shift = faster)')+K('R / F','lift / lower')+(isWood(p)?K('Q / E','turn')+K('Z / X','tilt')+K('H','hold in air')+K('Space','let go'):p.t=='rope'?'':K('Space','drop'))+K('Tab','next object')+K('Esc','deselect')+K('← → ↑ ↓','move view')}
@@ -858,7 +871,7 @@ const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),cv=renderer.domElement;l
 const tgt=s=>s.end?pieces[s.pi][s.end]:pieces[s.pi];
 function setNdc(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam)}
 cv.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY];if(mode!='gt'||e.button!==0||play)return;setNdc(e);
- if(ropeDown(e))return;
+ ropeTook=ropeDown(e);if(ropeTook)return;
  const h=ray.intersectObjects(pick,true)[0];if(!h)return;
  let o=h.object;const ud=o.userData;sel={pi:ud.pi,end:ud.end};const P0=tgt(sel),p=pieces[sel.pi];
  const lift=e.shiftKey;const plane=new THREE.Plane();
@@ -872,100 +885,146 @@ cv.addEventListener('pointermove',e=>{if(rd){ropeMove(e);return}if(!drag){ropeHo
  if(drag.lift){P0.y=Math.max(0,q.y+drag.off.y);p.float=true}
  else{P0.x=q.x+drag.off.x;P0.z=q.z+drag.off.z;
   if(!(isWood(p)&&p.held)){if(isWood(p))p.tilt=0;p.y=rideHeight(p,drag.base);p.float=isWood(p)}}
- sync(sel.pi);judge();tip(e,isWood(p)&&!p.held&&!drag.lift&&loopFor(p)?'Rest in the rope loop':'','ok');const add=violations().filter(t=>!drag.prev.includes(t));add.length?warn(add,false):hideWarn()});
+ sync(sel.pi);judge();tip(e,isWood(p)&&!p.held&&!drag.lift&&loopFor(p)?'Let go to put it in the loop':'','ok');const add=violations().filter(t=>!drag.prev.includes(t));add.length?warn(add,false):hideWarn()});
 function endDrag(){if(rd){ropeUp();return}
- if(!drag)return;const p=pieces[sel.pi];tip();if(!drag.lift&&!(isWood(p)&&p.held)){const lp=drag.moved&&isWood(p)&&loopFor(p);if(lp){p.x+=lp.dx;p.z+=lp.dz;p.y=Math.max(p.y,lp.y+.3)}isWood(p)?settleWood(p):settlePoint(p);sync(sel.pi)}const d=drag;drag=null;controls.enabled=true;if(guard(d.prev,d.snap)){hideWarn();save();judge();highlight()}}
-cv.addEventListener('pointerup',e=>{const wasDrag=!!drag||!!rd;endDrag();if(!wasDrag&&downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5&&mode=='gt'){setNdc(e);if(!ray.intersectObjects(pick,true).length){sel=null;highlight();chip();objBtns()}}if(mode=='io'&&downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5)ioClick(e)});
+ if(!drag)return;const p=pieces[sel.pi];tip();if(!drag.lift&&!(isWood(p)&&p.held)){if(drag.moved&&isWood(p)&&loopFor(p))layInLoop(p,{x:p.x,z:p.z});isWood(p)?settleWood(p):settlePoint(p);sync(sel.pi)}const d=drag;drag=null;controls.enabled=true;if(guard(d.prev,d.snap)){hideWarn();save();judge();highlight()}}
+cv.addEventListener('pointerup',e=>{const wasDrag=!!drag||ropeTook;ropeTook=false;endDrag();if(!wasDrag&&downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5&&mode=='gt'){setNdc(e);if(!ray.intersectObjects(pick,true).length){sel=null;highlight();chip();objBtns()}}if(mode=='io'&&downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5)ioClick(e)});
 cv.addEventListener('pointercancel',endDrag);
 
 /* ---------- rope: use ----------
-   Drag end 1 or 2 onto something and it ties there. Pull the rope and it bends; pull a bend straight and it goes.
-   An untied rope moves as a whole. */
-let rd=null,ropeTap=null;
+   1. Pick the rope and click a green + (a pole top or a crossbar): a loop hangs there.
+   2. Put the plank or balli in the loop, with the button or by dragging it near.
+   The loop's handle sets its height, or ties that end to wood, the load or a man. */
+let rd=null,ropeTap=null,ropeTook=false;
 const toPx=v=>{const s=v.clone().project(cam),r=cv.getBoundingClientRect();return{x:(s.x+1)/2*r.width,y:(1-s.y)/2*r.height,ok:s.z<1}};
 const mouse=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
 const pxTo=(v,m)=>{const s=toPx(v);return s.ok?Math.hypot(s.x-m.x,s.y-m.y):1e9};
-/* which part of a rope is under the pointer: an end, a bend, or the rope itself */
-function ropeAt(e){const m=mouse(e);setNdc(e);let best=null;const take=(d,max,r)=>{if(d<max&&(!best||d<best.d))best={d,...r}};
- pieces.forEach((p,pi)=>{if(p.t!='rope')return;for(const end of['a','b'])take(pxTo(V3(p[end]),m),20,{pi,end,P:V3(p[end])})});if(best)return best;
- pieces.forEach((p,pi)=>{if(p.t=='rope')(p.pts||[]).forEach((q,k)=>take(pxTo(V3(q),m),14,{pi,k,P:V3(q)}))});if(best)return best;
- pieces.forEach((p,pi)=>{if(p.t=='rope')objs[pi].userData.S.forEach((P,j)=>take(pxTo(P,m),12,{pi,seg:Math.min((p.pts||[]).length,Math.floor(j/RSEG)),mid:sel&&sel.pi==pi&&Math.abs(j%RSEG-RSEG/2)<3,P}))});
- if(best){const h=ray.intersectObjects(pick,true)[0];if(h&&h.distance<best.P.distanceTo(cam.position)-.4)return null}
- return best}
-/* thin things are hard to hit with a pointer, so they pull the rope in: [point, name, colour, piece] */
-function ropeMagnets(){const out=[];
- for(const s of SUP){const cx=(s.x0+s.x1)/2,cz=(s.z0+s.z1)/2,dx=s.x1-s.x0,dz=s.z1-s.z0;if(Math.min(dx,dz)>.6||s.kind=='wall')continue;
-  if(s.kind=='post'){for(let y=1;y<s.top-.4;y+=.5)out.push([new THREE.Vector3(s.x1+.1,y,cz),`the pole at ${f1(y)} ft`,s.c]);out.push([new THREE.Vector3(s.x1+.05,s.top+.05,cz),'the pole top',s.c]);continue}
-  const L=Math.max(dx,dz),n=Math.max(1,Math.round(L*2)),nm=s.kind=='bar'?'the crossbar':'the structure';for(let i=0;i<=n;i++){const t=i/n;out.push([new THREE.Vector3(dx>dz?s.x0+dx*t:cx,s.top+.05,dx>dz?cz:s.z0+dz*t),nm,s.c])}}
- pieces.forEach((p,pi)=>{if(isWood(p))for(let s=-p.len/2;s<=p.len/2+.01;s+=.5)out.push([objs[pi].localToWorld(new THREE.Vector3(Math.max(-p.len/2+.15,Math.min(p.len/2-.15,s)),0,0)),NAME(p).toLowerCase(),'w',pi])});
- return out}
-/* what a rope end would do if it were let go here */
-function ropeTarget(e,near){setNdc(e);const m=mouse(e);pieces.forEach((p,i)=>objs[i].updateWorldMatrix(true,false));
- const h=ray.intersectObjects([structG,...objs.filter((o,i)=>pieces[i].t!='rope')],true).find(x=>x.face&&x.object.material.visible!==false&&!x.object.isSprite&&x.point.y>.2);
- let best=null;for(const[P,n,c,pi]of ropeMagnets()){const d=pxTo(P,m);if(d<18&&(!best||d<best.d)&&(!h||P.distanceTo(cam.position)<h.distance+1.2)&&(!near||P.distanceTo(near)<3))best={d,P,n,c,pi}}
- if(!best&&h&&(!near||h.point.distanceTo(near)<3)){const i=objs.findIndex(o=>{let q=h.object;while(q){if(q===o)return true;q=q.parent}return false}),p=pieces[i];
-  if(p)best=p.t=='man'?{P:new THREE.Vector3(p.x+.35,p.y+3.2,p.z+.35),n:`Man ${p.i+1}'s hands`,c:'w',pi:i}:p.t=='load'?{P:new THREE.Vector3(p.x,p.y+1.55,p.z),n:'the load',c:'w',pi:i}:{P:h.point.clone(),n:NAME(p).toLowerCase(),c:'w',pi:i};
-  else{const N=h.face.normal.clone().transformDirection(h.object.matrixWorld),q=h.point,s=SUP.filter(s=>q.x>=s.x0-.4&&q.x<=s.x1+.4&&q.z>=s.z0-.4&&q.z<=s.z1+.4&&q.y<=s.top+.15).sort((a,b)=>a.top-b.top)[0];
-   best={P:q.clone().addScaledVector(N,.1),n:s&&s.kind=='wall'?'the wall':s&&s.kind=='bench'?'the bench':s&&s.kind=='ring'?'the ring':s&&s.kind=='post'?`the pole at ${f1(q.y)} ft`:'the structure',c:paintOf(h.object)||(s?s.c:'w')}}}
- if(best){best.at={n:best.n};if(best.pi!=null){const l=objs[best.pi].worldToLocal(best.P.clone());Object.assign(best.at,{pi:best.pi,l:[l.x,l.y,l.z]})}return best}
- if(near)return null;
- const g=new THREE.Vector3();if(!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),g)||g.length()>90)return null;g.y=.1;return{P:g,c:'w'}}
-const paintOf=o=>{const k=Object.keys(matCache).find(k=>matCache[k]===o.material);return k?(PAINT[k]?k:PAINT[k.slice(1)]?k.slice(1):null):null};
 const setPt=(q,P)=>{q.x=P.x;q.y=P.y;q.z=P.z};
-/* rope tied to a man, the load or wood goes where they go */
-function ropeFollow(){pieces.forEach(p=>{if(p.t=='rope')for(const q of ropeChain(p))if(q.at&&q.at.pi!=null&&objs[q.at.pi]){const o=objs[q.at.pi];o.updateWorldMatrix(true,false);setPt(q,o.localToWorld(new THREE.Vector3(...q.at.l)))}})}
 const drawRopes=()=>pieces.forEach((p,i)=>{if(p.t=='rope'&&objs[i])drawRope(i)});
+const ropeI=()=>pieces.findIndex(p=>p.t=='rope');
+/* where a loop can hang from */
+function hangPoints(){const out=[];for(const s of SUP){if(s.c!='w'||s.top<3)continue;const cx=(s.x0+s.x1)/2,cz=(s.z0+s.z1)/2;
+  if(s.kind=='post')out.push({P:new THREE.Vector3(s.x1+.1,s.top-.1,cz),n:'the pole top'});
+  if(s.kind=='bar'){const L=s.z1-s.z0,n=Math.max(1,Math.floor(L/1.6));for(let k=0;k<n;k++)out.push({P:new THREE.Vector3(cx,s.top,s.z0+L*(k+.5)/n),n:'the crossbar'})}}
+ return out}
+/* a loop starts level with the nearest white surface, so wood lies flat from there into it */
+function loopStart(a){let y=null,bd=1e9;for(const s of SUP){if(s.c!='w'||s.kind=='post'||s.kind=='bar'||s.top<1||s.top>a.y-1.2)continue;const d=Math.hypot(Math.max(s.x0-a.x,0,a.x-s.x1),Math.max(s.z0-a.z,0,a.z-s.z1));if(d<bd-.01){bd=d;y=s.top}}return y??Math.min(4,a.y/2)}
+/* keeps the rope in one of its three states, and moves knots with whatever they are tied to */
+function ropeFollow(){for(const p of pieces)if(p.t=='rope'){const free=rd&&rd.p===p&&rd.free;
+  if(!free&&!p.a.at&&p.b.at){p.a=p.b;p.b={...p.a};delete p.b.at;delete p.ly}
+  for(const q of ropeChain(p))if(q.at&&q.at.pi!=null&&objs[q.at.pi]){const o=objs[q.at.pi];o.updateWorldMatrix(true,false);setPt(q,o.localToWorld(new THREE.Vector3(...q.at.l)))}
+  if(free)continue;
+  if(ropeCoil(p)){delete p.pts;delete p.ly;setPt(p.b,p.a)}
+  else if(ropeHangs(p)){delete p.pts;if(p.ly==null)p.ly=loopStart(p.a);p.ly=Math.max(.12,p.a.y-p.len+1,Math.min(p.a.y-.8,p.ly));setPt(p.b,{x:p.a.x,y:p.ly,z:p.a.z})}}}
 const layEnd=(q,p)=>{if(!q.at)q.y=supTop(q.x,q.z,q.y+.3,p).h+.1};
-function untie(){const p=pieces[sel.pi],q=p[sel.end];delete q.at;layEnd(q,p);dropBends(p)}
 /* a bend that no longer bends anything is removed */
 function dropBends(p){if(!p.pts)return;for(let k=p.pts.length-1;k>=0;k--){const c=ropeChain(p),q=V3(c[k+1]),d=new THREE.Line3(V3(c[k]),V3(c[k+2])).closestPointToPoint(q,true,new THREE.Vector3()).distanceTo(q);if(d<.35)p.pts.splice(k,1)}if(!p.pts.length)delete p.pts}
+
+/* ---- wood in the loop ---- */
+const woodAtLoop=(w,p)=>{const h=woodTopAt(w,p.b.x,p.b.z);return h==null?null:h-T[w.t]/Math.cos(w.tilt)};
+const inLoop=p=>!ropeHangs(p)?[]:pieces.filter(w=>{if(!isWood(w)||w.held)return false;const b=woodAtLoop(w,p);return b!=null&&b>p.b.y-.15&&b<p.b.y+1});
+/* finds a way to rest one end in the loop and the other on something solid; ref is the side to prefer */
+function layInLoop(w,ref,keep){const p=pieces[ropeI()];if(!p||!ropeHangs(p))return false;
+ const L=p.b,o={...w},hh=w.len/2,others=inLoop(p).filter(q=>q!==w),pv=violations();let best=null;
+ for(let k=0;k<72;k++){const a=k*Math.PI/36,ux=Math.cos(a),uz=Math.sin(a);
+  if(keep&&(ref.x-L.x)*ux+(ref.z-L.z)*uz<0)continue;
+  for(const inn of[.2,.5,1,1.8]){const far=w.len-inn,sp=supTop(L.x+ux*(far-.2),L.z+uz*(far-.2),L.y+3,w);if(sp.c!='w'&&sp.c!='wood'&&sp.c!='ground')continue;
+   const tl=Math.atan2(sp.h-L.y,far-.2);if(Math.abs(tl)>.75)continue;
+   const c=hh-inn;Object.assign(w,{x:L.x+ux*c*Math.cos(tl),z:L.z+uz*c*Math.cos(tl),y:L.y+Math.sin(tl)*c+T[w.t]/2+.35,yaw:Math.atan2(-uz,ux),tilt:tl,held:false});settleWood(w);
+   const b=woodAtLoop(w,p);if(b==null||b<L.y-.1||b>L.y+1||violations().some(t=>!pv.includes(t)))continue;
+   const side=ref?Math.hypot(w.x-ref.x,w.z-ref.z):0,crowd=others.some(q=>(q.x-L.x)*ux+(q.z-L.z)*uz>.5)?6:0,skew=Math.min(Math.abs(uz),1)*2;
+   const score=side+crowd+skew+Math.abs(tl)*3+inn*.5;if(!best||score<best.s)best={s:score,p:{...w}}}}
+ Object.assign(w,best?best.p:o);if(best&&Math.cos(w.yaw)<0){w.yaw+=Math.PI;w.tilt=-w.tilt}return!!best}
+function putInLoop(i){const w=pieces[i],s=snapAll(),pv=violations(),p=pieces[ropeI()],used=inLoop(p).some(q=>q!==w);
+ if(!layInLoop(w,used?null:{x:w.x,z:w.z})){warn([`From this loop the ${w.len} ft ${w.t} doesn't reach anything it can rest on. Move the loop, change its height, or use a longer piece.`],false,"It won't reach");return}
+ w.float=false;sync(i);if(guard(pv,s)){hideWarn();save();judge();highlight()}}
+/* wood let go near the loop goes into it */
+function loopFor(w){const p=pieces[ropeI()];if(!p||!ropeHangs(p)||p.b.y<.6)return null;const{ux,uz}=woodAxis(w),hh=w.len/2,s=Math.max(-hh,Math.min(hh,(p.b.x-w.x)*ux+(p.b.z-w.z)*uz));return Math.hypot(p.b.x-w.x-s*ux,p.b.z-w.z-s*uz)<1.8?p:null}
+
+/* ---- pointer ---- */
+function ropeAt(e){const m=mouse(e);setNdc(e);let best=null;const take=(d,max,r)=>{if(d<max&&(!best||d<best.d))best={d,...r}},each=f=>pieces.forEach((p,pi)=>p.t=='rope'&&f(p,pi));
+ each((p,pi)=>{if(sel&&sel.pi==pi&&ropeCoil(p))for(const h of hangPoints())take(pxTo(h.P,m),20,{pi,hang:h,P:h.P})});if(best)return best;
+ each((p,pi)=>{if(ropeCoil(p))take(pxTo(V3(p.a).setY(p.a.y+.5),m),26,{pi,end:'a',P:V3(p.a)});else{take(pxTo(V3(p.a),m),16,{pi,end:'a',P:V3(p.a)});take(pxTo(ropeHangs(p)?V3(p.b).setY(p.b.y-.85):V3(p.b),m),22,{pi,end:'b',P:V3(p.b)})}});if(best)return best;
+ each((p,pi)=>(p.pts||[]).forEach((q,k)=>take(pxTo(V3(q),m),14,{pi,k,P:V3(q)})));if(best)return best;
+ each((p,pi)=>{const two=p.a.at&&p.b.at;objs[pi].userData.S.forEach((P,j)=>take(pxTo(P,m),ropeCoil(p)?24:11,two?{pi,seg:Math.min((p.pts||[]).length,Math.floor(j/RSEG)),P}:{pi,end:ropeCoil(p)?'a':'b',P}))});
+ if(best){const h=ray.intersectObjects(pick,true)[0];if(h&&h.distance<best.P.distanceTo(cam.position)-.4)return null}
+ return best}
+const paintOf=o=>{const k=Object.keys(matCache).find(k=>matCache[k]===o.material);return k?(PAINT[k]?k:PAINT[k.slice(1)]?k.slice(1):null):null};
+/* what a rope end would be tied to if it were let go here */
+function ropeTarget(e,near){setNdc(e);const m=mouse(e),mags=hangPoints().map(h=>[h.P,h.n,null]);
+ for(const s of SUP)if(s.kind=='post'){for(let y=1;y<s.top-.9;y+=.5)mags.push([new THREE.Vector3(s.x1+.15,y,(s.z0+s.z1)/2),`the pole at ${f1(y)} ft`,null,s.c])}
+ pieces.forEach((p,pi)=>{objs[pi].updateWorldMatrix(true,false);if(isWood(p))for(let s=-p.len/2;s<=p.len/2+.01;s+=.5)mags.push([objs[pi].localToWorld(new THREE.Vector3(Math.max(-p.len/2+.15,Math.min(p.len/2-.15,s)),0,0)),NAME(p).toLowerCase(),pi])});
+ const h=ray.intersectObjects([structG,...objs.filter((o,i)=>pieces[i].t!='rope')],true).find(x=>x.face&&x.object.material.visible!==false&&!x.object.isSprite&&x.point.y>.2);
+ let best=null;for(const[P,n,pi,c]of mags){const d=pxTo(P,m);if(d<18&&(!best||d<best.d)&&(!h||P.distanceTo(cam.position)<h.distance+1.2)&&(!near||P.distanceTo(near)<3))best={d,P,n,c:c||'w',pi}}
+ if(!best&&h&&(!near||h.point.distanceTo(near)<3)){const i=objs.findIndex(o=>{let q=h.object;while(q){if(q===o)return true;q=q.parent}return false}),p=pieces[i];
+  if(p)best=p.t=='man'?{P:new THREE.Vector3(p.x+.35,p.y+3.2,p.z+.35),n:`Man ${p.i+1}'s hands`,c:'w',pi:i}:p.t=='load'?{P:new THREE.Vector3(p.x,p.y+1.55,p.z),n:'the load',c:'w',pi:i}:{P:h.point.clone(),n:NAME(p).toLowerCase(),c:'w',pi:i};
+  else{const N=h.face.normal.clone().transformDirection(h.object.matrixWorld),q=h.point,s=SUP.filter(s=>q.x>=s.x0-.4&&q.x<=s.x1+.4&&q.z>=s.z0-.4&&q.z<=s.z1+.4&&q.y<=s.top+.15).sort((a,b)=>a.top-b.top)[0],k=s&&s.kind;
+   best={P:q.clone().addScaledVector(N,.1),n:k=='wall'?'the wall':k=='post'?`the pole at ${f1(q.y)} ft`:k=='bench'?'the bench':k=='bar'?'the crossbar':'the structure',c:paintOf(h.object)||(s?s.c:'w'),flat:N.y>.7&&(!s||Math.min(s.x1-s.x0,s.z1-s.z0)>.6)}}}
+ if(best){best.at={n:best.n};if(best.pi!=null){const l=objs[best.pi].worldToLocal(best.P.clone());Object.assign(best.at,{pi:best.pi,l:[l.x,l.y,l.z]});if(isWood(pieces[best.pi]))best.at.h=best.P.y-T[pieces[best.pi].t]/2}return best}
+ if(near)return null;
+ const g=new THREE.Vector3();if(!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),g)||g.length()>90)return null;g.y=.1;return{P:g,c:'w',flat:true}}
 let tipT=null;
 function tip(e,text,cls){const t=$('ropeTip');clearTimeout(tipT);if(!text){t.hidden=true;return}t.hidden=false;t.textContent=text;t.className=cls||'';const m=mouse(e),w=cv.clientWidth;t.style.left=Math.min(m.x+18,w-230)+'px';t.style.top=(m.y+20)+'px'}
+function hangRope(pi,h){const s=snapAll(),pv=violations(),p=pieces[pi];p.a={x:h.P.x,y:h.P.y,z:h.P.z,at:{n:h.n}};p.b={...p.a};delete p.b.at;delete p.ly;delete p.pts;ropeDone(pv,s)}
 function ropeDown(e){const h=ropeAt(e);if(!h)return false;const p=pieces[h.pi];
+ if(h.hang){hangRope(h.pi,h.hang);return true}
  if(h.k!=null){const now=performance.now();if(ropeTap&&ropeTap.k==h.k&&now-ropeTap.t<450){ropeTap=null;const s=snapAll(),pv=violations();p.pts.splice(h.k,1);if(!p.pts.length)delete p.pts;ropeDone(pv,s);return true}ropeTap={k:h.k,t:now}}
- sel={pi:h.pi,end:h.end||(sel&&sel.pi==h.pi?sel.end:'a')};
- rd={...h,p,snap:snapAll(),prev:violations(),from:h.P.clone(),orig:ropeChain(p).map(V3),pts:(p.pts||[]).map(b=>({...b})),moved:false};
+ sel={pi:h.pi,end:'a'};
+ rd={...h,p,snap:snapAll(),prev:violations(),pts:(p.pts||[]).map(b=>({...b})),two:!!(p.a.at&&p.b.at),moved:false};
  controls.enabled=false;cv.setPointerCapture(e.pointerId);highlight();chip();objBtns();return true}
 function ropeMove(e){const p=rd.p;
  if(!rd.moved){if(Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<4)return;rd.moved=true;
-  if(!rd.end&&rd.k==null){if(!rd.mid&&!p.a.at&&!p.b.at)rd.whole=true;else{(p.pts=p.pts||[]).splice(rd.seg,0,{x:rd.P.x,y:rd.P.y,z:rd.P.z});rd.k=rd.seg}}}
- cv.style.cursor='grabbing';rd.bad=null;
- if(rd.whole){const t=ropeTarget(e);if(!t)return;const y=t.at?t.P.y:0;ropeChain(p).forEach((q,i)=>{const o=rd.orig[i];q.x=o.x+t.P.x-rd.from.x;q.z=o.z+t.P.z-rd.from.z;q.y=supTop(q.x,q.z,y+.4,p).h+.1});tip(e,'Move the whole rope')}
- else{const q=rd.end?p[rd.end]:p.pts[rd.k],old=V3(q);let t;delete q.at;
-  if(rd.end)t=ropeTarget(e);
-  else{const P=new THREE.Vector3(),n=cam.getWorldDirection(new THREE.Vector3());setNdc(e);if(!ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(n,rd.from),P))return;P.y=Math.max(P.y,supTop(P.x,P.z,P.y+.3,p).h+.1);t=ropeTarget(e,P)||{P,c:'w'}}
-  if(!t)return;setPt(q,t.P);
-  // pulling an end takes up the slack: bends that aren't hooked straighten out
-  if(rd.end){const pts=rd.pts;p.pts=pts.map(b=>({...b}));if(ropeLen(p)>p.len)p.pts=p.pts.filter(b=>b.at);if(!p.pts.length)delete p.pts}
-  const over=ropeLen(p)-p.len;
-  if(over>0){const need=ropeLen(p);let lo=0,hi=1;const b=rd.end?V3(rd.end=='a'?ropeChain(p)[1]:ropeChain(p).at(-2)):old;for(let i=0;i<12;i++){const m=(lo+hi)/2;setPt(q,b.clone().lerp(t.P,m));ropeLen(p)>p.len?hi=m:lo=m}setPt(q,b.clone().lerp(t.P,lo));tip(e,t.at?`Too far: needs ${f1(need)} ft, rope is ${p.len} ft`:'Rope is tight','bad')}
-  else if(t.c!='w'){rd.bad=t.c;tip(e,`${CN[t.c][0].toUpperCase()+CN[t.c].slice(1)}: rope can't touch it`,'bad')}
-  else if(t.at){q.at=t.at;tip(e,(rd.end?'Tie to ':'Hook on ')+t.n,'ok')}
-  else tip(e,rd.end?'Lay on the ground':'Bend here')}
+  if(!rd.end&&rd.k==null){(p.pts=p.pts||[]).splice(rd.seg,0,{x:rd.P.x,y:rd.P.y,z:rd.P.z});rd.k=rd.seg}}
+ cv.style.cursor='grabbing';rd.bad=null;rd.free=rd.two;
+ if(rd.end=='b'&&!rd.two){// the hanging loop: up and down its own line sets the height, elsewhere it can be tied
+  delete p.b.at;setNdc(e);const m=mouse(e),A=V3(p.a),G=A.clone().setY(0),a=toPx(A),g=toPx(G),dx=g.x-a.x,dy=g.y-a.y,t=Math.max(0,Math.min(1,((m.x-a.x)*dx+(m.y-a.y)*dy)/(dx*dx+dy*dy||1)));
+  if(Math.hypot(m.x-a.x-dx*t,m.y-a.y-dy*t)<45){const P=new THREE.Vector3();ray.ray.distanceSqToSegment(G,A,undefined,P);const near=SUP.filter(s=>s.c=='w'&&Math.abs(s.top-P.y)<.3).sort((q,r)=>Math.abs(q.top-P.y)-Math.abs(r.top-P.y))[0];p.ly=near?near.top:Math.round(P.y*4)/4;judge();tip(e,`Loop at ${f1(p.ly)} ft`,'ok');return}
+  rd.free=true}
+ const q=rd.end?p[rd.end]:p.pts[rd.k],old=V3(q);let t;delete q.at;
+ if(rd.end)t=ropeTarget(e);
+ else{const P=new THREE.Vector3(),n=cam.getWorldDirection(new THREE.Vector3());setNdc(e);if(!ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(n,rd.P),P))return;P.y=Math.max(P.y,supTop(P.x,P.z,P.y+.3,p).h+.1);t=ropeTarget(e,P)||{P,c:'w'}}
+ if(!t)return;if(t.flat&&rd.end=='a')delete t.at;setPt(q,t.P);
+ if(!rd.free&&rd.end=='a'){// carrying the rope: it hangs where it is dropped
+  if(t.c!='w'&&t.at){rd.bad=t.c;tip(e,`${CN[t.c][0].toUpperCase()+CN[t.c].slice(1)}: rope can't touch it`,'bad')}else if(t.at){q.at=t.at;delete p.ly;tip(e,`Hang a loop from ${t.n}`,'ok')}else tip(e,'Put the rope down here');judge();return}
+ // pulling an end takes up the slack: bends that aren't hooked straighten out
+ if(rd.end&&rd.pts.length){p.pts=rd.pts.map(b=>({...b}));if(ropeLen(p)>p.len)p.pts=p.pts.filter(b=>b.at);if(!p.pts.length)delete p.pts}
+ const over=ropeLen(p)-p.len;
+ if(over>0){const need=ropeLen(p),b=rd.end?V3(rd.end=='a'?ropeChain(p)[1]:ropeChain(p).at(-2)):old;let lo=0,hi=1;for(let i=0;i<12;i++){const m=(lo+hi)/2;setPt(q,b.clone().lerp(t.P,m));ropeLen(p)>p.len?hi=m:lo=m}setPt(q,b.clone().lerp(t.P,lo));tip(e,t.at?`Too far: needs ${f1(need)} ft, rope is ${p.len} ft`:'Rope is tight','bad')}
+ else if(t.c!='w'){rd.bad=t.c;tip(e,`${CN[t.c][0].toUpperCase()+CN[t.c].slice(1)}: rope can't touch it`,'bad')}
+ else if(t.at){q.at=t.at;tip(e,(rd.end?'Tie to ':'Hook on ')+t.n,'ok')}
+ else tip(e,rd.end?'Let go to untie this end':'Bend here');
  judge()}
 function ropeUp(){const d=rd,p=d.p;rd=null;controls.enabled=true;cv.style.cursor='';tip();
  if(!d.moved){highlight();chip();return}
  if(d.bad){restore(d.snap);warn([`The rope can't be tied to ${CN[d.bad]}.`],true);judge();highlight();return}
- if(d.end)layEnd(p[d.end],p);dropBends(p);ropeDone(d.prev,d.snap)}
-/* wood let go near a tied loop slides into it */
-function loopFor(w){let best=null;const{ux,uz}=woodAxis(w),hh=w.len/2-.25;for(const p of pieces)if(p.t=='rope'&&(p.a.at||p.b.at))for(const q of ropeChain(p)){if(q.y<=.6||q.at&&q.at.pi!=null)continue;
-  const s=Math.max(-hh,Math.min(hh,(q.x-w.x)*ux+(q.z-w.z)*uz)),dx=q.x-w.x-s*ux,dz=q.z-w.z-s*uz,d=Math.hypot(dx,dz);if(d<1.3&&q.y<w.y+1&&(!best||q.y>best.y+1||d<best.d))best={d,dx,dz,y:q.y}}return best}
-/* wood resting in a loop settles again when the loop moves */
-function ropeDone(prev,snap){pieces.forEach((q,i)=>{if(isWood(q)&&!q.held&&!q.float){settleWood(q);sync(i)}});if(guard(prev,snap)){hideWarn();save();judge();highlight()}}
-function ropeHover(e){if(mode!='gt'||play||e.buttons)return;cv.style.cursor=ropeAt(e)?'grab':''}
-const ropeEndText=q=>q.at?`tied to ${q.at.n}`:'loose';
-function ropeInfo(p){return`<b>Rope · ${f1(ropeLen(p))} of ${p.len} ft used</b>End 1: ${ropeEndText(p.a)}<br>End 2: ${ropeEndText(p.b)}<br><span style="opacity:.8">Drag 1 or 2 onto anything to tie it. ${p.a.at||p.b.at?'Pull the rope to bend it. Space unties the picked end.':'Pull a white dot to bend it.'}</span>${p.pts?'<br><button id="ropeStr" style="margin-top:6px">Straighten rope</button>':''}`}
-$('chip').addEventListener('click',e=>{if(e.target.id!='ropeStr'||!sel)return;const s=snapAll(),pv=violations();delete pieces[sel.pi].pts;ropeDone(pv,s)});
+ if(d.end=='a')layEnd(p.a,p);dropBends(p);ropeDone(d.prev,d.snap)}
+/* wood in the loop goes up and down with it, and settles again */
+function ropeDone(prev,snap){const i=ropeI(),p=pieces[i],o=snap[i];ropeFollow();
+ if(ropeHangs(p)&&o.a.at&&!o.b.at&&p.a.x==o.a.x&&p.a.z==o.a.z){const was={...p,b:o.b},ws=p.b.y==o.b.y?[]:inLoop(was).sort((q,r)=>woodAtLoop(q,was)-woodAtLoop(r,was)).map(w=>[w,{...w}]);
+  for(const[w]of ws)w.x=1e3;for(const[w,at]of ws){Object.assign(w,at);if(!layInLoop(w,at,true)){restore(snap);judge();highlight();warn([`At that height the ${w.t} no longer reaches from the loop to where it rests, so the loop went back.`],true,"It won't reach");return}}}
+ pieces.forEach((q,k)=>{if(isWood(q)&&!q.held&&!q.float){settleWood(q);sync(k)}});if(guard(prev,snap)){hideWarn();save();judge();highlight();objBtns()}}
+function ropeOff(){const p=pieces[ropeI()],s=snapAll(),pv=violations(),n=initPieces(cur).find(q=>q.t=='rope');p.a=n.a;p.b=n.b;delete p.pts;delete p.ly;ropeDone(pv,s)}
+function loopStep(d){const p=pieces[ropeI()];if(!ropeHangs(p))return;const s=snapAll(),pv=violations();p.ly=Math.round((p.b.y+d)*4)/4;ropeDone(pv,s)}
+function ropeHover(e){if(mode!='gt'||play||e.buttons)return;cv.style.cursor=ropeAt(e)?'pointer':''}
 
-function act(k){if(!sel)return;const s=snapAll(),pv=violations();act0(k);guard(pv,s)}
+/* ---- the card ---- */
+const rBtn=(k,t)=>`<button data-r="${k}">${t}</button>`;
+function ropeInfo(p){if(ropeCoil(p))return`<b>Rope · ${p.len} ft</b>${hangPoints().length?'<b class="st">1. Click a green + to hang a loop there.</b>You can also drag the rope onto it. Next you put the wood in the loop.':'Nothing here is high enough to hang a loop from. Drag the rope onto wood, the load or a man to tie it.'}`;
+ if(ropeHangs(p)){const inn=inLoop(p),w=pieces.map((q,i)=>[q,i]).filter(([q])=>isWood(q)&&!inn.includes(q));
+  return`<b>Loop at ${f1(p.b.y)} ft, from ${p.a.at.n}</b>${inn.length?`Holding ${inn.map(q=>NAME(q).toLowerCase()).join(' and ')}.`:''}${w.length?'<b class="st">2. Put wood in the loop:</b>':''}<div class="rb">${w.map(([q,i])=>rBtn('w'+i,`Put ${q.t} in loop`)).join('')}</div><div class="rb">${rBtn('up','Loop up')}${rBtn('dn','Loop down')}${rBtn('off','Take rope off')}</div>Drag ↕ onto wood, the load or a man to tie that end instead.`}
+ return`<b>Rope tied from ${p.a.at?p.a.at.n:'…'} to ${p.b.at?p.b.at.n:'…'}</b>${f1(ropeLen(p))} of ${p.len} ft used. Pull the rope to bend it.<div class="rb">${p.pts?rBtn('str','Straighten'):''}${rBtn('loop','Untie, hang a loop')}${rBtn('off','Take rope off')}</div>`}
+$('chip').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const k=b.dataset.r,p=pieces[ropeI()];if(k[0]=='w'){putInLoop(+k.slice(1));return}
+ if(k=='up')loopStep(.5);else if(k=='dn')loopStep(-.5);else if(k=='off')ropeOff();else{const s=snapAll(),pv=violations();delete p.pts;if(k=='loop'){delete p.b.at;delete p.ly}ropeDone(pv,s)}});
+
+function act(k){if(!sel)return;if(pieces[sel.pi].t=='rope'){act0(k);return}const s=snapAll(),pv=violations();act0(k);guard(pv,s)}
 function act0(k){if(!sel)return;const p=pieces[sel.pi],P0=tgt(sel);
- if(k=='up'){P0.y+=1;if(p.t!='rope')p.float=true}
- if(k=='dn'){P0.y=Math.max(0,P0.y-1);if(p.t!='rope')p.float=true}
+ if(p.t=='rope'){if(k=='up')loopStep(.5);if(k=='dn')loopStep(-.5);if(k=='drop')ropeOff();return}
+ if(k=='up'){P0.y+=1;p.float=true}
+ if(k=='dn'){P0.y=Math.max(0,P0.y-1);p.float=true}
  if(isWood(p)){if(k=='yl'||k=='yr'){p.yaw+=(k=='yl'?1:-1)*Math.PI/12;if(!p.held&&!p.float)settleWood(p)}
   if(k=='tu'||k=='td'){p.tilt=Math.max(-1.3,Math.min(1.3,p.tilt+(k=='tu'?1:-1)*Math.PI/36));p.float=!p.held}
   if(k=='hold'){p.held=!p.held;if(!p.held)settleWood(p);else p.float=false}}
- if(p.t=='rope'){if(k=='drop')untie();else delete P0.at}
- else if(k=='drop'){if(isWood(p)){p.held=false;settleWood(p)}else settlePoint(p)}
+ if(k=='drop'){if(isWood(p)){p.held=false;settleWood(p)}else settlePoint(p)}
  sync(sel.pi);save();judge();highlight()}
 const KB={r:'up',f:'dn',q:'yl',e:'yr',z:'tu',x:'td',h:'hold',' ':'drop'},MV={w:[0,1],s:[0,-1],a:[-1,0],d:[1,0]};
 function camAxes(){const f=new THREE.Vector3();cam.getWorldDirection(f);f.y=0;f.normalize();return{f,r:new THREE.Vector3(-f.z,0,f.x)}}
@@ -973,12 +1032,12 @@ function panCam(fx,fz){const{f,r}=camAxes(),st=Math.max(1,cam.position.distanceT
 function zoomCam(k){const d=cam.position.clone().sub(controls.target),n=Math.min(170,Math.max(5,d.length()*k));cam.position.copy(controls.target).add(d.setLength(n))}
 function fitView(){mode=='io'?ioCam('iso'):camView('iso')}
 function moveSel(fx,fz,big){const s=snapAll(),pv=violations();moveSel0(fx,fz,big);guard(pv,s)}
-function moveSel0(fx,fz,big){const p=pieces[sel.pi],P0=tgt(sel),{f,r}=camAxes(),st=big?2:.5;P0.x+=(r.x*fx+f.x*fz)*st;P0.z+=(r.z*fx+f.z*fz)*st;
- if(p.t=='rope')delete P0.at;
+function moveSel0(fx,fz,big){const p=pieces[sel.pi];if(p.t=='rope'&&!ropeCoil(p))return;const P0=tgt(sel),{f,r}=camAxes(),st=big?2:.5;P0.x+=(r.x*fx+f.x*fz)*st;P0.z+=(r.z*fx+f.z*fz)*st;
+ if(p.t=='rope')P0.y=supTop(P0.x,P0.z,P0.y+3,p).h+.06;
  else if(isWood(p)){if(!p.held){if(Math.abs(p.tilt)<.05){p.y=rideHeight(p,p.y-T[p.t]/2)}settleWood(p)}}
  else{p.y=rideHeight(p,p.y);settlePoint(p)}
  sync(sel.pi);save();judge();highlight()}
-function selList(){const out=[];pieces.forEach((p,i)=>{if(p.t=='rope'){out.push({pi:i,end:'a'},{pi:i,end:'b'})}else out.push({pi:i})});return out}
+function selList(){const out=[];pieces.forEach((p,i)=>{if(p.t=='rope'){out.push({pi:i,end:'a'})}else out.push({pi:i})});return out}
 function cycleSel(d){const L=selList();let i=sel?L.findIndex(s=>s.pi==sel.pi&&s.end==sel.end):-1;i=(i+d+L.length)%L.length;sel=L[i];highlight();chip();objBtns()}
 addEventListener('keydown',e=>{if(/TEXTAREA|SELECT|INPUT/.test(document.activeElement.tagName)||$('guide').classList.contains('open')||e.ctrlKey||e.metaKey||e.altKey)return;
  const key=e.key,lk=key.toLowerCase();
@@ -1009,8 +1068,7 @@ const strip=p=>{const{float,...r}=p;return r};
 function save(){if(cur&&!cur.var)ls.set('gto3d.p.'+cur.id,pieces.map(strip))}
 function load(id,keepCam){base=null;fuOpen=false;fuShown=false;fuI=0;loadSc(G.SC.find(s=>s.id==id)||G.SC[0],keepCam)}
 function loadSc(sc,keepCam){stopPlay();cur=sc;pickSel.value=(base||cur).id;buildScenario(cur);
- const saved=cur.var?null:ls.get('gto3d.p.'+cur.id,null);pieces=saved&&saved.length?saved:initPieces(cur);
- for(const p of pieces)if(p.t=='rope')for(const q of[p.a,p.b])if(saved&&!q.at&&q.y-supTop(q.x,q.z,q.y+.3,p).h>.5)q.at={n:'the structure'};
+ const saved=cur.var?null:ls.get('gto3d.p.'+cur.id,null);pieces=saved&&saved.length?saved:initPieces(cur);;
  if(!saved)for(const p of pieces){if(isWood(p))settleWood(p);else if(p.t!='rope')settlePoint(p)}
  sel=null;showSol=false;step=1;buildPieces();buildGhost();highlight();
  $('title').textContent=cur.t+(cur.var?' · GTO twist':'');$('tags').innerHTML=`<span class="tag ${cur.ty}">${cur.ty=='CT'?'Command task':cur.ty}</span><span class="tag">${cur.lv}</span>`;

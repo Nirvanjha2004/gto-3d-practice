@@ -37,13 +37,12 @@ Open `index.html` in a modern browser. It needs an internet connection, because 
 
 ### Rope
 
-The rope has two numbered ends. Yellow means loose, green means tied.
+1. **Hang a loop:** click the rope, then click a green **+** on a pole top or crossbar. The loop starts level with the nearest white surface.
+2. **Put wood in it:** press **Put balli in loop** or **Put plank in loop**, or drag the piece near the loop and let go. One end rests in the loop and the other on a bench, a structure or legal ground.
 
-- **Tie:** drag end 1 or 2 onto a pole, crossbar, bench, plank, balli, the load or a man. A label by the pointer says what will happen when you let go. Let go over the ground and the end lies there.
-- **Bend:** pull a tied rope, or a white dot on it. Over a pole or bar, the bend hooks on. Pull a bend straight, or double-click it, to remove it.
-- **Move:** pull a rope that isn't tied and the whole rope moves.
-- **Loop:** let go of a plank or balli near a tied end or bend, and it slides into the loop and rests there.
-- **Untie:** pick an end and press `Space`, or drag it away.
-- A tied rope follows the man, load or wood it is tied to. Spare rope stays in a coil. The rope can't touch red, yellow or blue.
+- **Height:** drag the yellow ↕ handle, or press `R` / `F`. Wood in the loop moves with it.
+- **Tie to something else:** drag ↕ onto a plank, balli, the load or a man. Wood tied to a rope from above is held up. With both ends tied, pull the rope to bend it.
+- **Take it off:** press `Space`. If wood in the loop would fall out of bounds, the move is undone.
+- The rope can't touch red, yellow or blue.
 
 The rules and obstacle types are compiled from coaching guides. Always follow your GTO's briefing.
