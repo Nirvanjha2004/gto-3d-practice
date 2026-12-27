@@ -58,3 +58,5 @@ Let go of any of them next to a structure, a plank, a candidate or the rope, and
 - **Load:** put it on a structure, give it to a candidate, slide it along a plank, or tie the rope to it.
 
 The rules and obstacle types are compiled from coaching guides. Always follow your GTO's briefing.
+
+The live site counts visits and which tasks are opened with [GoatCounter](https://www.goatcounter.com), without cookies. Local copies are not counted.

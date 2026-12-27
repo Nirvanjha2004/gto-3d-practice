@@ -110,6 +110,16 @@ section.g{padding-top:16px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>
+/* visitor count (GoatCounter, no cookies): only on the live site, never in local copies */
+window.gtoHit=()=>{};
+if(location.hostname=='nirvanjha2004.github.io'){
+ const seen=new Set(),wait=[],send=h=>window.goatcounter.count({path:h[0],title:h[1],event:true});
+ window.gtoHit=(path,title)=>{if(seen.has(path))return;seen.add(path);window.goatcounter?.count?send([path,title]):wait.push([path,title])};
+ const g=document.createElement('script');g.async=true;g.dataset.goatcounter='https://nirvanjha.goatcounter.com/count';g.src='https://gc.zgo.at/count.js';
+ g.onload=()=>wait.splice(0).forEach(send);document.head.append(g);
+}
+</script>
 </head>
 <body>
 <header>
@@ -1654,7 +1664,7 @@ function evalBeat(u){const b=play.beats[play.i],A=play.A,F=play.from,e=ease(Math
  for(const id in A)drawActor(A[id])}
 function seek(i){i=Math.max(0,Math.min(play.beats.length-1,i));for(const id in play.A){play.A[id].s=JSON.parse(JSON.stringify(play.A[id].init))}for(let k=0;k<i;k++){beginBeat(k);evalBeat(1)}beginBeat(i);evalBeat(0)}
 function showBeat(){const n=play.beats.length,b=play.beats[play.i];$('cap').hidden=false;$('cap').innerHTML=`<b>Step ${play.i+1} of ${n}</b>${b[0]}`;document.querySelectorAll('#steps li').forEach((li,j)=>li.classList.toggle('cur',j==play.i));const cl=document.querySelector('#steps li.cur');if(cl&&play.on)cl.scrollIntoView({block:'nearest'});$('pPlay').innerHTML=play.on?'Pause <kbd>Space</kbd>':(play.done?'Replay <kbd>Space</kbd>':'Play <kbd>Space</kbd>')}
-function startPlay(){if(mode!='gt')return;const beats=SCRIPTS[cur.id];if(!beats)return;sel=null;hideWarn();highlight();
+function startPlay(){if(mode!='gt')return;const beats=SCRIPTS[cur.id];if(!beats)return;gtoHit('solution/'+cur.id,'Solution: '+cur.t);sel=null;hideWarn();highlight();
  play={beats,A:playActors(),i:0,t:0,on:true,done:false,speed:+$('pSpeed').value,gap:0,fromLearn:watchFromLearn};watchFromLearn=false;pieceG.visible=false;ghostG.visible=false;
  $('tb').classList.add('play');$('chip').hidden=true;$('sol').hidden=false;$('solB2').textContent='■ Stop full solution';
  $('steps').innerHTML=beats.map(b=>`<li>${b[0]}</li>`).join('');seek(0);play.on=true;showBeat();camView('iso')}
@@ -1848,7 +1858,7 @@ function ioPose(T){const o=IOP[ipl.i],at=A=>{const x=Math.max(0,Math.min(A.lengt
  if(o.R){const r=at(o.R),pts=[new THREE.Vector3(o.rope[0][0],o.rope[0][1],0)];for(let i=0;i<8;i+=2)pts.push(new THREE.Vector3(r[i],r[i+1],0));ioRope.traverse(m=>m.geometry&&m.geometry.dispose());ioRope.clear();const m=new THREE.Mesh(tubePts(pts,.11),ropeMat);m.castShadow=true;ioRope.add(m)}}
 function ioFit(i,dir){const g=IOG[i],[x0,x1,h]=IOP[i].v,keep=[FITP,FITC],P=[];for(const x of[x0,x1])for(const y of[0,h])for(const z of[-3,i==8?5:3])P.push(new THREE.Vector3(x,y,z).add(g.position));FITP=P;FITC=new THREE.Box3().setFromPoints(P).getCenter(new THREE.Vector3());
  const f=fitPose(new THREE.Vector3(...(dir||[-7,8,26])));[FITP,FITC]=keep;zq=null;flyTo(f.pos,f.target)}
-function ioStart(i,all){if(ipl)ioStop(true);ioSel=i;ioBake(IOP[i]);ipl={i,T:0,b:-1,on:true,done:false,all:!!all,hold:0,rate:1};const g=IOG[i];g.add(ioAct);if(IOP[i].rope){g.add(ioRope);if(g.userData.rope)g.userData.rope.visible=false}ioIdle.visible=false;IOG.forEach(q=>q.visible=q==g);g.userData.sign.visible=false;
+function ioStart(i,all){gtoHit('obstacle/'+(i+1),'Obstacle: '+G.IO[i][1]);if(ipl)ioStop(true);ioSel=i;ioBake(IOP[i]);ipl={i,T:0,b:-1,on:true,done:false,all:!!all,hold:0,rate:1};const g=IOG[i];g.add(ioAct);if(IOP[i].rope){g.add(ioRope);if(g.userData.rope)g.userData.rope.visible=false}ioIdle.visible=false;IOG.forEach(q=>q.visible=q==g);g.userData.sign.visible=false;
  $('tb').classList.add('play');$('cap').classList.add('lo');$('chip').hidden=true;ioPanel(i);$('side').scrollTop=0;ioPose(0);ioBeat();ioFit(i)}
 function ioStop(keep){if(!ipl)return;const g=IOG[ipl.i];if(g.userData.rope)g.userData.rope.visible=true;ioAct.removeFromParent();ioRope.removeFromParent();ioIdle.visible=true;IOG.forEach(q=>q.visible=true);g.userData.sign.visible=true;ipl=null;$('cap').hidden=true;$('cap').classList.remove('lo');$('tb').classList.remove('play');if(!keep&&ioSel!=null&&mode=='io')ioPanel(ioSel)}
 function ioBeat(){const o=IOP[ipl.i];let b=o.B.findIndex(q=>ipl.T<q.t1-1e-6);if(b<0)b=o.B.length-1;ipl.b=b;$('cap').hidden=false;$('cap').innerHTML=`<b>${G.IO[ipl.i][1]} · step ${b+1} of ${o.B.length}</b>${o.beats[b][0]}`;
@@ -1872,8 +1882,8 @@ function setMode(m){stopPlay();ioSel=null;mode=m;gtRoot.visible=m=='gt';ioRoot.v
  $('mGT').classList.toggle('cur',m=='gt');$('mIO').classList.toggle('cur',m=='io');$('vw').querySelector('[data-cam=eye]').hidden=m=='io';
  if(m=='io'){setSun(-4,0,80);scene.fog.near=160;scene.fog.far=380;ioCam('iso');$('ioInfo').innerHTML='<p class="mut" style="margin:0">Click an obstacle in the scene or in the list to see how it is done.</p>';iol.querySelectorAll('button').forEach(b=>b.classList.remove('on'))}else{scene.fog.near=90;scene.fog.far=260;setSun(courseCx(),0,30);camView('iso')}chip()}
 $('mGT').onclick=()=>{location.hash=(cur||G.SC[0]).id};$('mIO').onclick=()=>{location.hash='individual-obstacles'};
-function route(){const h=location.hash.slice(1);if(h=='individual-obstacles'){if(mode!='io')setMode('io');return}
- const s=G.SC.find(x=>x.id==h);if(!cur||(s&&s.id!=cur.id))load(s?s.id:(cur?cur.id:G.SC[0].id));if(mode!='gt')setMode('gt')}
+function route(){const h=location.hash.slice(1);if(h=='individual-obstacles'){gtoHit('open/individual-obstacles','Individual obstacles');if(mode!='io')setMode('io');return}
+ const s=G.SC.find(x=>x.id==h);if(s)gtoHit('open/'+s.id,s.t);if(!cur||(s&&s.id!=cur.id))load(s?s.id:(cur?cur.id:G.SC[0].id));if(mode!='gt')setMode('gt')}
 addEventListener('hashchange',route);
 
 /* ---------- loop ---------- */
